@@ -62,8 +62,9 @@
     background:repeating-linear-gradient(115deg,transparent 0 14px,rgba(255,255,255,.35) 14px 20px,transparent 20px 34px);
     animation:shine 1.6s linear infinite}
   @keyframes shine{from{transform:translateX(-34px)}to{transform:translateX(34px)}}
-  .bar-fill.ot{background:linear-gradient(90deg,#a11f1f,#e05a4e);animation:pulse 1.2s ease-in-out infinite}
-  @keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
+  .bar-fill.ot{background:linear-gradient(90deg,#8f1414,#d93a1e,#f2762e,#f7b733,#d93a1e);
+    background-size:220% 100%;animation:flame 1.1s linear infinite}
+  @keyframes flame{from{background-position:0% 0}to{background-position:220% 0}}
   .bar-val{width:6.5em;font-variant-numeric:tabular-nums;color:#5c574a;white-space:nowrap}
   .placeholder{border:1.5px dashed #cfc4a6;border-radius:12px;padding:34px 16px;
     text-align:center;color:var(--muted);font-size:14px;line-height:1.9}
