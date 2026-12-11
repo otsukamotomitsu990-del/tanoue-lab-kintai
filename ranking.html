@@ -57,13 +57,10 @@
   .bar-name{width:5.2em;text-align:right;font-weight:700;white-space:nowrap}
   .bar-track{flex:1;background:#efe9da;border-radius:99px;height:14px;overflow:hidden}
   .bar-fill{height:100%;border-radius:99px;position:relative;overflow:hidden;
-    background:
-      radial-gradient(circle at 7px 50%, #f7dc8a 0 5px, #c9a13b 6px, #8a6d1f 7px, transparent 8px),
-      linear-gradient(90deg,#a37f24,var(--gold-lt));
-    background-size:18px 100%, 100% 100%;
+    background:linear-gradient(90deg,#a37f24,var(--gold-lt));
+    filter:saturate(.45) brightness(1.02);
     transition:width .8s cubic-bezier(.2,.8,.2,1)}
-  .bar-fill.live{animation:coins 1.2s linear infinite}
-  @keyframes coins{from{background-position:0 0,0 0}to{background-position:18px 0,0 0}}
+  .bar-fill.live{filter:none}
   .bar-fill.live::after{content:"";position:absolute;inset:0;
     background:repeating-linear-gradient(115deg,transparent 0 14px,rgba(255,255,255,.35) 14px 20px,transparent 20px 34px);
     animation:shine 1.6s linear infinite}
