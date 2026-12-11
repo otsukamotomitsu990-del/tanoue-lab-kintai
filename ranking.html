@@ -256,7 +256,8 @@ function render() {
       '<div class="streak-card"><div class="streak-emoji">' + evoEmoji(r.st) + '</div>' +
       '<div class="streak-name">' + (r.working ? '<span class="dot"></span>' : '') + esc(r.name) + '</div>' +
       '<div class="streak-days">' + r.st + '連勤目</div>' +
-      '<div class="streak-pay">' + Math.floor(r.pay).toLocaleString() + ' タノ</div></div>'
+      '<div class="streak-pay">' + Math.floor(r.pay).toLocaleString() + ' タノ</div>' +
+      (nextEvo(r.st) ? '<div class="streak-next">あと' + (nextEvo(r.st)[0] - r.st) + '日で <span class="silhouette">' + nextEvo(r.st)[1] + '</span></div>' : '<div class="streak-next">最終進化</div>') + '</div>'
     ).join("");
 
   const maxPay = rows.length ? rows[0].pay : 1;
