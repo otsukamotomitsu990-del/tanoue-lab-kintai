@@ -801,6 +801,16 @@
 
         function record(name, type) {
           if (submitting) return;
+          try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
+          try {
+            var lastKey = 'tanoue-lab-last-record';
+            var last = JSON.parse(window.localStorage.getItem(lastKey) || 'null');
+            if (last && last.name === name && last.type === type && Date.now() - last.at < 3 * 60 * 1000) {
+              showDone(name, type, new Date(last.at));
+              return;
+            }
+            window.localStorage.setItem(lastKey, JSON.stringify({ name: name, type: type, at: Date.now() }));
+          } catch (e) {}
           submitting = true;
           doneShown = false;
           var when = new Date();
