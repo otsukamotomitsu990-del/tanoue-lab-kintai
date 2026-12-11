@@ -247,10 +247,23 @@ function render() {
   const evoEmoji = st => st >= 8 ? "👑" : st >= 7 ? "🐉" : st >= 6 ? "🦁" : st >= 5 ? "🐺" : st >= 4 ? "🦊" : st >= 3 ? "🐥" : st >= 2 ? "🐣" : "🥚";
   const evoTiers = [[1,"🥚"],[2,"🐣"],[3,"🐥"],[4,"🦊"],[5,"🐺"],[6,"🦁"],[7,"🐉"],[8,"👑"]];
   const nextEvo = st => evoTiers.find(([d]) => d > st);
+  const isDead = name => {
+    const days = attendDays[name];
+    if (!days || !days.size) return false;
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (days.has(dayKey(d))) return false;
+    d.setDate(d.getDate() - 1);
+    return !days.has(dayKey(d));
+  };
   document.getElementById("streaks").innerHTML = rows
-    .map(r => ({ ...r, st: streakOf(r.name) }))
+    .map(r => ({ ...r, st: streakOf(r.name), dead: isDead(r.name) }))
     .sort((a, b) => b.st - a.st || b.pay - a.pay)
-    .map(r =>
+    .map(r => r.dead ?
+      '<div class="streak-card" style="filter:grayscale(.6);opacity:.75"><div class="streak-emoji">🪦</div>' +
+      '<div class="streak-name">' + esc(r.name) + '</div>' +
+      '<div style="font-size:11px;color:#8a8474;line-height:1.6;margin-top:6px">あなたの相棒は死にました。<br>またタマゴから育てましょう 🥚</div>' +
+      '<div class="streak-pay">' + Math.floor(r.pay).toLocaleString() + ' タノ</div></div>'
+    :
       '<div class="streak-card"><div class="streak-emoji">' + evoEmoji(r.st) + '</div>' +
       '<div class="streak-name">' + (r.working ? '<span class="dot"></span>' : '') + esc(r.name) + '</div>' +
       '<div class="streak-days">' + r.st + '連勤目</div>' +
