@@ -80,6 +80,15 @@
   .idea .meta{color:var(--muted);font-size:12px;margin-top:5px}
   .empty{color:var(--muted);text-align:center;padding:22px 0;font-size:14px}
   .updated{text-align:center;color:var(--muted);font-size:12px}
+  .streak-scroll{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 14px;
+    scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .streak-card{flex:0 0 128px;scroll-snap-align:start;text-align:center;
+    background:linear-gradient(180deg,#fffdf8,#f7efdb);border:1px solid var(--line);
+    border-radius:16px;padding:16px 10px 14px;box-shadow:0 3px 10px rgba(90,75,40,.07)}
+  .streak-emoji{font-size:44px;line-height:1.2}
+  .streak-name{font-weight:900;font-size:15px;margin-top:6px}
+  .streak-days{font-weight:900;color:var(--gold);font-size:14px;margin-top:2px}
+  .streak-pay{color:#8a8474;font-size:12px;margin-top:4px;font-variant-numeric:tabular-nums}
   .back{display:block;text-align:center;margin-top:18px;color:var(--navy);
     font-size:13px;font-weight:700;letter-spacing:.1em;text-decoration:none}
 </style>
@@ -128,11 +137,8 @@
 
   <section>
     <h2>連勤記録</h2>
-    <p class="cap">連続で研究室に来た日数（2連勤以上で炎が付きます）</p>
-    <table>
-      <thead><tr><th>名前</th><th style="text-align:right">獲得タノ</th><th style="text-align:right">連勤</th></tr></thead>
-      <tbody id="streaks"></tbody>
-    </table>
+    <p class="cap">連続で研究室に来た日数。連勤が続くほど進化します（横スクロール）</p>
+    <div class="streak-scroll" id="streaks"></div>
   </section>
 
   <p class="updated" id="updated"></p>
@@ -236,12 +242,17 @@ function render() {
     while (days.has(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
     return streak;
   };
-  document.getElementById("streaks").innerHTML = rows.map(r => {
-    const st = streakOf(r.name);
-    return '<tr><td class="name">' + (r.working ? '<span class="dot"></span>' : '') + esc(r.name) + '</td>' +
-      '<td class="pay">' + Math.floor(r.pay).toLocaleString() + '<small>タノ</small></td>' +
-      '<td style="text-align:right;font-weight:900">' + st + '連勤目' + (st >= 2 ? ' 🔥' : '') + '</td></tr>';
-  }).join("");
+  const evoEmoji = st => st >= 14 ? "👑" : st >= 10 ? "🦁" : st >= 7 ? "⚡" :
+    st >= 5 ? "🔥" : st >= 4 ? "🐥" : st >= 3 ? "🐣" : st >= 2 ? "🌱" : "🥚";
+  document.getElementById("streaks").innerHTML = rows
+    .map(r => ({ ...r, st: streakOf(r.name) }))
+    .sort((a, b) => b.st - a.st || b.pay - a.pay)
+    .map(r =>
+      '<div class="streak-card"><div class="streak-emoji">' + evoEmoji(r.st) + '</div>' +
+      '<div class="streak-name">' + (r.working ? '<span class="dot"></span>' : '') + esc(r.name) + '</div>' +
+      '<div class="streak-days">' + r.st + '連勤目</div>' +
+      '<div class="streak-pay">' + Math.floor(r.pay).toLocaleString() + ' タノ</div></div>'
+    ).join("");
 
   const maxPay = rows.length ? rows[0].pay : 1;
   document.getElementById("chart").innerHTML = rows.map(r =>
