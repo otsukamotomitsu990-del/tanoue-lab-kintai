@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>田上研究室 勤怠チェック</title>
+    <style>
+      :root {
+        --bg: #eef1f6;
+        --surface: #ffffff;
+        --surface-2: #f6f8fb;
+        --ink: #16213a;
+        --ink-soft: #5b6a85;
+        --line: #d9e0ec;
+        --navy: #14264d;
+        --navy-2: #1d3468;
+        --accent-in: #0d9d63;
+        --accent-in-dark: #0a7d4f;
+        --accent-out: #2f5fd0;
+        --accent-out-dark: #2450b4;
+        --grid-line: rgba(20, 38, 77, 0.055);
+        --shadow: 0 10px 30px rgba(20, 38, 77, 0.10), 0 2px 6px rgba(20, 38, 77, 0.06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1120;
+          --surface: #141d33;
+          --surface-2: #0f1830;
+          --ink: #eef2fa;
+          --ink-soft: #93a3c0;
+          --line: #263455;
+          --navy: #0d1730;
+          --navy-2: #16264d;
+          --accent-in: #12b374;
+          --accent-in-dark: #0d9d63;
+          --accent-out: #4a76e8;
+          --accent-out-dark: #2f5fd0;
+          --grid-line: rgba(140, 170, 255, 0.06);
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.35);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-font-smoothing: antialiased;
+      }
+      button { font-family: inherit; }
+      [hidden] { display: none !important; }
+
+      /* ---------- Header ---------- */
+      header {
+        background:
+          linear-gradient(var(--grid-line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+          linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+        background-size: 28px 28px, 28px 28px, cover;
+        color: #fff;
+        padding: calc(20px + env(safe-area-inset-top, 0px)) 20px 22px;
+      }
+      .header-inner {
+        max-width: 560px;
+        margin: 0 auto;
+        width: 100%;
+      }
+      .header-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .lab-mark {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+      .lab-badge {
+        flex: 0 0 auto;
+        width: 44px;
+        height: 44px;
+        border: 1.5px solid rgba(255, 255, 255, 0.55);
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+        font-size: 22px;
+        font-weight: 600;
+        line-height: 1;
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .lab-name {
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        line-height: 1.25;
+        white-space: nowrap;
+      }
+      .lab-sub {
+        font-size: 11.5px;
+        letter-spacing: 0.14em;
+        color: rgba(255, 255, 255, 0.72);
+        margin-top: 2px;
+      }
+      .status-pill {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: #fff;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 999px;
+        padding: 7px 12px;
+      }
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #3ddc84;
+        box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.55);
+        animation: pulse 2s ease-out infinite;
+      }
+      @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.55); }
+        70% { box-shadow: 0 0 0 8px rgba(61, 220, 132, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(61, 220, 132, 0); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .status-dot { animation: none; }
+        .spinner { animation: none; }
+      }
+      .header-system {
+        margin-top: 16px;
+        font-size: 13px;
+        letter-spacing: 0.22em;
+        color: rgba(255, 255, 255, 0.66);
+        font-weight: 500;
+      }
+
+      /* ---------- Main ---------- */
+      main {
+        flex: 1;
+        width: 100%;
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 22px 18px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      /* Clock card */
+      .clock-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 22px 22px 20px;
+        text-align: center;
+      }
+      .clock-date {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .clock-date .date {
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+      }
+      .clock-date .weekday {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--accent-out);
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 2px 10px;
+        letter-spacing: 0.1em;
+      }
+      .clock-time {
+        margin-top: 6px;
+        font-family: "SF Mono", "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        font-size: clamp(56px, 17vw, 84px);
+        line-height: 1.08;
+        letter-spacing: 0.01em;
+        color: var(--ink);
+      }
+      .clock-time .sec {
+        font-size: 0.42em;
+        color: var(--ink-soft);
+        margin-left: 4px;
+      }
+      .clock-caption {
+        margin-top: 4px;
+        font-size: 12px;
+        letter-spacing: 0.18em;
+        color: var(--ink-soft);
+        font-weight: 600;
+      }
+
+      /* Section heading */
+      .view { display: flex; flex-direction: column; gap: 16px; }
+      .view-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .view-title::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--line);
+      }
+      .view-note {
+        margin: -6px 0 0;
+        font-size: 13px;
+        color: var(--ink-soft);
+        line-height: 1.7;
+      }
+
+      /* Type banner (QR / NFC entry) */
+      .type-banner {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: 14.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: #fff;
+      }
+      .type-banner.is-in { background: linear-gradient(135deg, var(--accent-in) 0%, var(--accent-in-dark) 100%); }
+      .type-banner.is-out { background: linear-gradient(135deg, var(--accent-out) 0%, var(--accent-out-dark) 100%); }
+      .type-banner svg { width: 20px; height: 20px; flex: 0 0 auto; }
+
+      /* Name grid */
+      .name-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .name-btn {
+        appearance: none;
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        padding: 16px 10px;
+        font-size: 16.5px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        color: var(--ink);
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(20, 38, 77, 0.05);
+        transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+        -webkit-tap-highlight-color: transparent;
+        word-break: keep-all;
+      }
+      .name-btn:active { transform: scale(0.97); }
+      .name-btn:focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 2px;
+      }
+      .name-btn.selected {
+        border-color: var(--navy);
+        background: var(--surface-2);
+        box-shadow: inset 0 0 0 1px var(--navy);
+      }
+      @media (prefers-color-scheme: dark) {
+        .name-btn.selected { border-color: var(--accent-out); box-shadow: inset 0 0 0 1px var(--accent-out); }
+      }
+
+      /* Current member card */
+      .member-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 20px 22px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .member-avatar {
+        flex: 0 0 auto;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .member-info { flex: 1; min-width: 0; }
+      .member-name {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+      }
+      .member-name .honorific {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink-soft);
+        margin-left: 2px;
+      }
+      .member-sub {
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        margin-top: 2px;
+        letter-spacing: 0.04em;
+      }
+      .change-btn {
+        flex: 0 0 auto;
+        appearance: none;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 9px 14px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: var(--ink);
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .change-btn:active { transform: scale(0.96); }
+      .change-btn:focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 2px;
+      }
+
+      /* In / Out buttons */
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .btn {
+        appearance: none;
+        border: none;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        width: 100%;
+        min-height: 92px;
+        padding: 18px 20px;
+        border-radius: 18px;
+        color: #fff;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+        transition: transform 0.08s ease, filter 0.15s ease;
+        -webkit-tap-highlight-color: transparent;
+        text-align: left;
+      }
+      .btn:active { transform: scale(0.985); filter: brightness(0.96); }
+      .btn:focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 3px;
+      }
+      .btn-in { background: linear-gradient(135deg, var(--accent-in) 0%, var(--accent-in-dark) 100%); }
+      .btn-out { background: linear-gradient(135deg, var(--accent-out) 0%, var(--accent-out-dark) 100%); }
+      .btn-icon {
+        flex: 0 0 auto;
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        display: grid;
+        place-items: center;
+      }
+      .btn-icon svg { width: 28px; height: 28px; display: block; }
+      .btn-text { flex: 1; min-width: 0; }
+      .btn-label {
+        display: block;
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        line-height: 1.2;
+      }
+      .btn-sub {
+        display: block;
+        font-size: 12.5px;
+        color: rgba(255, 255, 255, 0.85);
+        margin-top: 3px;
+        letter-spacing: 0.04em;
+      }
+      .btn-arrow {
+        flex: 0 0 auto;
+        font-size: 22px;
+        color: rgba(255, 255, 255, 0.75);
+        font-weight: 300;
+      }
+
+      /* Sending */
+      .sending-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 44px 22px;
+        text-align: center;
+      }
+      .spinner {
+        width: 46px;
+        height: 46px;
+        margin: 0 auto 18px;
+        border-radius: 50%;
+        border: 4px solid var(--line);
+        border-top-color: var(--navy);
+        animation: spin 0.8s linear infinite;
+      }
+      @media (prefers-color-scheme: dark) {
+        .spinner { border-top-color: var(--accent-out); }
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .sending-text {
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+      }
+      .sending-sub {
+        margin-top: 6px;
+        font-size: 13px;
+        color: var(--ink-soft);
+      }
+
+      /* Done */
+      .done-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 30px 22px 26px;
+        text-align: center;
+      }
+      .done-icon {
+        width: 74px;
+        height: 74px;
+        margin: 0 auto 16px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: #fff;
+      }
+      .done-icon.is-in { background: linear-gradient(135deg, var(--accent-in) 0%, var(--accent-in-dark) 100%); }
+      .done-icon.is-out { background: linear-gradient(135deg, var(--accent-out) 0%, var(--accent-out-dark) 100%); }
+      .done-icon svg { width: 38px; height: 38px; display: block; }
+      .done-title {
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+      }
+      .done-detail {
+        margin: 18px auto 0;
+        max-width: 340px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface-2);
+        overflow: hidden;
+        text-align: left;
+      }
+      .done-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        font-size: 15px;
+      }
+      .done-row + .done-row { border-top: 1px solid var(--line); }
+      .done-row .k {
+        flex: 0 0 52px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: var(--ink-soft);
+      }
+      .done-row .v { font-weight: 700; letter-spacing: 0.03em; }
+      .done-type {
+        display: inline-block;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        color: #fff;
+        border-radius: 999px;
+        padding: 3px 12px;
+      }
+      .done-type.is-in { background: var(--accent-in); }
+      .done-type.is-out { background: var(--accent-out); }
+      .again-btn {
+        appearance: none;
+        margin-top: 22px;
+        width: 100%;
+        min-height: 56px;
+        border-radius: 14px;
+        border: none;
+        background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+        color: #fff;
+        font-size: 16.5px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+        transition: transform 0.08s ease, filter 0.15s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .again-btn:active { transform: scale(0.985); filter: brightness(1.1); }
+      .again-btn:focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 3px;
+      }
+
+      /* ---------- Footer ---------- */
+      footer {
+        text-align: center;
+        padding: 18px 16px 22px;
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        color: var(--ink-soft);
+      }
+      footer .foot-line {
+        width: 36px;
+        height: 2px;
+        background: var(--line);
+        margin: 0 auto 12px;
+        border-radius: 2px;
+      }
+
+      @media (min-width: 720px) {
+        main { padding-top: 30px; gap: 24px; }
+        .actions { flex-direction: row; }
+        .btn { min-height: 120px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; }
+        .btn-arrow { display: none; }
+        .name-grid { grid-template-columns: repeat(3, 1fr); }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-inner">
+        <div class="header-top">
+          <div class="lab-mark">
+            <div class="lab-badge" aria-hidden="true">田</div>
+            <div>
+              <div class="lab-name">田上研究室</div>
+              <div class="lab-sub">TANOUE LABORATORY</div>
+            </div>
+          </div>
+          <div class="status-pill"><span class="status-dot" aria-hidden="true"></span>受付中</div>
+        </div>
+        <div class="header-system">勤 怠 チ ェ ッ ク シ ス テ ム</div>
+      </div>
+    </header>
+
+    <main>
+      <section class="clock-card" aria-label="現在時刻">
+        <div class="clock-date">
+          <span class="date" id="dateText">----年--月--日</span>
+          <span class="weekday" id="weekdayText">-</span>
+        </div>
+        <div class="clock-time"><span id="timeText">--:--</span><span class="sec" id="secText">--</span></div>
+        <div class="clock-caption">現 在 時 刻</div>
+      </section>
+
+      <!-- 名前選択 -->
+      <section class="view" id="viewSelect" aria-label="名前の選択" hidden>
+        <div class="type-banner" id="typeBanner" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="typeBannerText"></span>
+        </div>
+        <h2 class="view-title">名前を選んでください</h2>
+        <div class="name-grid" id="nameGrid"></div>
+        <p class="view-note">一度選ぶと、この端末では次回から自動で選ばれます。</p>
+      </section>
+
+      <!-- 記録（名前選択済み） -->
+      <section class="view" id="viewReady" aria-label="入室・退室の記録" hidden>
+        <div class="member-card">
+          <div class="member-avatar" id="memberAvatar" aria-hidden="true">-</div>
+          <div class="member-info">
+            <div class="member-name"><span id="memberName"></span><span class="honorific">さん</span></div>
+            <div class="member-sub">名前を確認して記録してください</div>
+          </div>
+          <button type="button" class="change-btn" id="changeBtn">名前を変更</button>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-in" id="btnIn">
+            <span class="btn-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            </span>
+            <span class="btn-text">
+              <span class="btn-label">入室する</span>
+              <span class="btn-sub">研究室に着いたらタップ</span>
+            </span>
+            <span class="btn-arrow" aria-hidden="true">›</span>
+          </button>
+
+          <button type="button" class="btn btn-out" id="btnOut">
+            <span class="btn-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </span>
+            <span class="btn-text">
+              <span class="btn-label">退室する</span>
+              <span class="btn-sub">帰るときにタップ</span>
+            </span>
+            <span class="btn-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 送信中 -->
+      <section class="view" id="viewSending" aria-label="記録中" hidden>
+        <div class="sending-card">
+          <div class="spinner" aria-hidden="true"></div>
+          <div class="sending-text">記録しています…</div>
+          <div class="sending-sub" id="sendingSub"></div>
+        </div>
+      </section>
+
+      <!-- 完了 -->
+      <section class="view" id="viewDone" aria-label="記録完了" hidden>
+        <div class="done-card">
+          <div class="done-icon" id="doneIcon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="done-title">記録しました</div>
+          <div class="done-detail">
+            <div class="done-row"><span class="k">名前</span><span class="v" id="doneName"></span></div>
+            <div class="done-row"><span class="k">種別</span><span class="v"><span class="done-type" id="doneType"></span></span></div>
+            <div class="done-row"><span class="k">時刻</span><span class="v" id="doneTime"></span></div>
+          </div>
+          <button type="button" class="again-btn" id="againBtn">もう一度記録する</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="foot-line" aria-hidden="true"></div>
+      田上研究室 勤怠チェック
+    </footer>
+
+    <!-- 記録は裏側でGoogleフォームへ送信（画面は表示しない） -->
+    <form id="recordForm" method="post" target="recordFrame"
+      action="https://docs.google.com/forms/d/e/1FAIpQLSfpCbq9OMdWCv94OEEpzKN_Y_te971Xy3FhWuODbPNJo83nvg/formResponse" hidden>
+      <input type="hidden" name="entry.1497289413" id="fieldName" />
+      <input type="hidden" name="entry.1140672079" id="fieldType" />
+    </form>
+    <iframe name="recordFrame" id="recordFrame" title="" aria-hidden="true" tabindex="-1"
+      style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0;"></iframe>
+
+    <script>
+      (function () {
+        var MEMBERS = [
+          '大塚', 'Maxon', '榊原', '野島',
+          '才川', '吉岡', '中村い', '中村あ',
+          '佐藤', '加治屋', '川中', '廣田',
+          '植村', '池田', '長嶺', '鬼丸'
+        ];
+        var STORAGE_KEY = 'tanoue-lab-attendance-name';
+
+        var dateEl = document.getElementById('dateText');
+        var weekdayEl = document.getElementById('weekdayText');
+        var timeEl = document.getElementById('timeText');
+        var secEl = document.getElementById('secText');
+        var weekdays = ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'];
+
+        var viewSelect = document.getElementById('viewSelect');
+        var viewReady = document.getElementById('viewReady');
+        var viewSending = document.getElementById('viewSending');
+        var viewDone = document.getElementById('viewDone');
+        var nameGrid = document.getElementById('nameGrid');
+        var typeBanner = document.getElementById('typeBanner');
+        var typeBannerText = document.getElementById('typeBannerText');
+        var memberAvatar = document.getElementById('memberAvatar');
+        var memberName = document.getElementById('memberName');
+        var sendingSub = document.getElementById('sendingSub');
+        var doneIcon = document.getElementById('doneIcon');
+        var doneName = document.getElementById('doneName');
+        var doneType = document.getElementById('doneType');
+        var doneTime = document.getElementById('doneTime');
+        var form = document.getElementById('recordForm');
+        var fieldName = document.getElementById('fieldName');
+        var fieldType = document.getElementById('fieldType');
+        var frame = document.getElementById('recordFrame');
+
+        function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+        /* ---------- Clock ---------- */
+        function tick() {
+          var now = new Date();
+          dateEl.textContent = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
+          weekdayEl.textContent = weekdays[now.getDay()];
+          timeEl.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+          secEl.textContent = ':' + pad(now.getSeconds());
+        }
+        tick();
+        setInterval(tick, 1000);
+
+        /* ---------- State ---------- */
+        function getSavedName() {
+          try {
+            var v = window.localStorage.getItem(STORAGE_KEY);
+            return (v && MEMBERS.indexOf(v) !== -1) ? v : null;
+          } catch (e) { return null; }
+        }
+        function saveName(name) {
+          try { window.localStorage.setItem(STORAGE_KEY, name); } catch (e) {}
+        }
+
+        var params = new URLSearchParams(window.location.search);
+        var paramType = params.get('type');
+        var pendingType = (paramType === 'in') ? '入室' : (paramType === 'out') ? '退室' : null;
+        var paramNameRaw = params.get('name');
+        var paramName = (paramNameRaw && MEMBERS.indexOf(paramNameRaw) !== -1) ? paramNameRaw : null;
+
+        var currentName = getSavedName();
+        if (paramName) {
+          /* 個人QR（?name=...）で開いた場合は、その名前を優先して選択済みにする */
+          currentName = paramName;
+          saveName(paramName);
+        }
+        var submitting = false;
+        var doneShown = false;
+        var fallbackTimer = null;
+
+        function show(view) {
+          viewSelect.hidden = view !== viewSelect;
+          viewReady.hidden = view !== viewReady;
+          viewSending.hidden = view !== viewSending;
+          viewDone.hidden = view !== viewDone;
+        }
+
+        function showSelect() {
+          if (pendingType) {
+            typeBanner.hidden = false;
+            typeBanner.className = 'type-banner ' + (pendingType === '入室' ? 'is-in' : 'is-out');
+            typeBannerText.textContent = pendingType + 'の記録です。名前を選ぶと、そのまま記録します。';
+          } else {
+            typeBanner.hidden = true;
+          }
+          var btns = nameGrid.querySelectorAll('.name-btn');
+          for (var i = 0; i < btns.length; i++) {
+            btns[i].classList.toggle('selected', btns[i].getAttribute('data-name') === currentName);
+          }
+          show(viewSelect);
+        }
+
+        function showReady() {
+          memberName.textContent = currentName;
+          memberAvatar.textContent = currentName.charAt(0);
+          show(viewReady);
+        }
+
+        function showDone(name, type, when) {
+          if (doneShown) return;
+          doneShown = true;
+          submitting = false;
+          if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+          doneIcon.className = 'done-icon ' + (type === '入室' ? 'is-in' : 'is-out');
+          doneName.textContent = name;
+          doneType.textContent = type;
+          doneType.className = 'done-type ' + (type === '入室' ? 'is-in' : 'is-out');
+          doneTime.textContent =
+            when.getFullYear() + '年' + (when.getMonth() + 1) + '月' + when.getDate() + '日 ' +
+            pad(when.getHours()) + ':' + pad(when.getMinutes()) + ':' + pad(when.getSeconds());
+          show(viewDone);
+          window.scrollTo(0, 0);
+        }
+
+        function record(name, type) {
+          if (submitting) return;
+          submitting = true;
+          doneShown = false;
+          var when = new Date();
+          fieldName.value = name;
+          fieldType.value = type;
+          sendingSub.textContent = name + ' さんの「' + type + '」を送信しています';
+          show(viewSending);
+          window.scrollTo(0, 0);
+          form.submit();
+          /* iframeの読み込み完了で完了画面へ。万一イベントが取れない場合も4秒で進む */
+          fallbackTimer = setTimeout(function () { showDone(name, type, when); }, 4000);
+          frame.onload = function () { showDone(name, type, when); };
+        }
+
+        /* ---------- Name grid ---------- */
+        MEMBERS.forEach(function (name) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'name-btn';
+          b.textContent = name;
+          b.setAttribute('data-name', name);
+          b.addEventListener('click', function () {
+            currentName = name;
+            saveName(name);
+            if (pendingType) {
+              var t = pendingType;
+              pendingType = null;
+              record(name, t);
+            } else {
+              showReady();
+              window.scrollTo(0, 0);
+            }
+          });
+          nameGrid.appendChild(b);
+        });
+
+        /* ---------- Actions ---------- */
+        document.getElementById('btnIn').addEventListener('click', function () {
+          if (currentName) record(currentName, '入室');
+        });
+        document.getElementById('btnOut').addEventListener('click', function () {
+          if (currentName) record(currentName, '退室');
+        });
+        document.getElementById('changeBtn').addEventListener('click', function () {
+          pendingType = null;
+          showSelect();
+          window.scrollTo(0, 0);
+        });
+        document.getElementById('againBtn').addEventListener('click', function () {
+          if (currentName) { showReady(); } else { showSelect(); }
+          window.scrollTo(0, 0);
+        });
+
+        /* ---------- Initial view ---------- */
+        if (pendingType && currentName) {
+          /* QR / NFC：開いた瞬間に自動で記録 */
+          var t0 = pendingType;
+          pendingType = null;
+          record(currentName, t0);
+        } else if (currentName) {
+          showReady();
+        } else {
+          showSelect();
+        }
+      })();
+    </script>
+  </body>
+</html>
