@@ -79,7 +79,7 @@
   <h1>タノを稼ごう</h1>
   <div class="rule"></div>
   <p class="sub">田上研究室 給与ランキング</p>
-  <p class="rate">時給 1,200 タノ ／ 1日合計8時間超は 1.5倍</p>
+  <p class="rate">時給 1,200 タノ ／ 1日合計8時間超は 1.5倍 ／ 連続16時間で上限</p>
 </header>
 <main>
   <a class="idea-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSdL1hlp6CHbVunRHhFJI8ZGieNLUYjnJLeteXNCLygeu-H-KQ/viewform" target="_blank" rel="noopener">
@@ -171,7 +171,8 @@ function render() {
   const rows = Object.entries(result).map(([name, ss]) => {
     let hours = 0, pay = 0, working = false, overtime = false;
     const byDay = {};
-    for (const [s, e, og] of ss) {
+    for (const [s, e0, og] of ss) {
+      const e = new Date(Math.min(e0, s.getTime() + 16 * 3600000));
       hours += (e - s) / 3600000;
       if (og) working = true;
       let cur = new Date(s);
