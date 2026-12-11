@@ -45,6 +45,10 @@
   .rank{font-weight:800;font-size:18px;width:2.2em;color:#b9b09a}
   tr:nth-child(1) .rank{color:var(--gold);font-size:22px}
   .name{font-weight:700}
+  .odo{display:inline-flex;font-variant-numeric:tabular-nums}
+  .odo .dg{display:inline-block;height:1em;overflow:hidden;line-height:1}
+  .odo .col{display:block;transition:transform .8s ease}
+  .odo .col span{display:block;height:1em}
   .crown{color:var(--gold);font-size:24px;margin-right:5px;vertical-align:-3px}
   .badge{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.12em;
     padding:2px 8px;border-radius:99px;margin-left:8px;vertical-align:2px}
@@ -188,6 +192,29 @@ async function load() {
   }
   render();
 }
+const prevPay = {};
+function odoHTML(key, val) {
+  const cur = Math.floor(val).toLocaleString();
+  const old = prevPay[key] || cur;
+  prevPay[key] = cur;
+  let html = '<span class="odo">';
+  for (let i = 0; i < cur.length; i++) {
+    const ch = cur[i];
+    if (!/\d/.test(ch)) { html += '<span>' + ch + '</span>'; continue; }
+    const prev = old[old.length - cur.length + i];
+    if (prev === ch) { html += '<span class="dg"><span class="col"><span>' + ch + '</span></span></span>'; continue; }
+    let d = prev && /\d/.test(prev) ? +prev : 0;
+    const target = +ch; let seq = "", steps = 0;
+    while (true) { seq += '<span>' + d + '</span>'; if (d === target) break; d = (d + 1) % 10; steps++; }
+    html += '<span class="dg"><span class="col" data-steps="' + steps + '">' + seq + '</span></span>';
+  }
+  return html + '</span>';
+}
+function animateOdo() {
+  requestAnimationFrame(() => document.querySelectorAll('.odo .col[data-steps]').forEach(n => {
+    n.style.transform = 'translateY(-' + n.dataset.steps + 'em)';
+  }));
+}
 function render() {
   const now = new Date();
   const open = {}, result = {};
@@ -233,8 +260,9 @@ function render() {
       ((r.overtime ? '<span class="badge over">残業中</span>' : '') + (r.night ? '<span class="badge night">🌙 夜勤1.25倍</span>' : '') + (!r.overtime && !r.night && r.working ? '<span class="badge work">勤務中</span>' : '')) + '</td>' +
     '<td class="num">' + r.hours.toFixed(1) + 'h</td><td class="num">' + r.count + '回</td>' +
     '<td class="pay">' + Math.floor(r.pay).toLocaleString() + '<small>タノ</small></td></tr>'
-  ).join("") + '<tr style="border-top:2px solid var(--gold)"><td colspan="4" style="font-weight:900;padding-top:14px">💵 研究室全体の合計タノ</td><td class="pay" style="padding-top:14px">' + rows.reduce((a,r)=>a+r.pay,0).toLocaleString('ja-JP',{minimumFractionDigits:1,maximumFractionDigits:1}) + '<small>タノ</small></td></tr>' : '<tr><td colspan="5" class="empty">まだ記録がありません</td></tr>';
+  ).join("") + '<tr style="border-top:2px solid var(--gold)"><td colspan="4" style="font-weight:900;padding-top:14px">💵 研究室全体の合計タノ</td><td class="pay" style="padding-top:14px">' + odoHTML('__total', rows.reduce((a,r)=>a+r.pay,0)) + '<small>タノ</small></td></tr>' : '<tr><td colspan="5" class="empty">まだ記録がありません</td></tr>';
 
+  animateOdo();
   // 連勤計算
   const dayKey = d => d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate();
   const attendDays = {};
@@ -302,7 +330,7 @@ async function loadIdeas() {
 load(); loadIdeas();
 setInterval(load, 30000);
 setInterval(loadIdeas, 30000);
-setInterval(render, 100);
+setInterval(render, 1000);
 </script>
 </body>
 </html>
