@@ -79,7 +79,7 @@
   <h1>タノを稼ごう</h1>
   <div class="rule"></div>
   <p class="sub">田上研究室 給与ランキング</p>
-  <p class="rate">時給 1,200 タノ ／ 連続8時間超は 1.5倍</p>
+  <p class="rate">時給 1,200 タノ ／ 1日合計8時間超は 1.5倍</p>
 </header>
 <main>
   <a class="idea-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSdL1hlp6CHbVunRHhFJI8ZGieNLUYjnJLeteXNCLygeu-H-KQ/viewform" target="_blank" rel="noopener">
@@ -170,12 +170,20 @@ function render() {
   for (const name in open) (result[name] = result[name] || []).push([open[name], now, true]);
   const rows = Object.entries(result).map(([name, ss]) => {
     let hours = 0, pay = 0, working = false, overtime = false;
+    const byDay = {};
     for (const [s, e, og] of ss) {
       const h = (e - s) / 3600000;
       hours += h;
-      pay += Math.min(h, 8) * HOURLY + Math.max(h - 8, 0) * HOURLY * 1.5;
-      if (og) { working = true; if (h > 8) overtime = true; }
+      const day = s.getFullYear() + "/" + (s.getMonth()+1) + "/" + s.getDate();
+      byDay[day] = (byDay[day] || 0) + h;
+      if (og) working = true;
     }
+    for (const day in byDay) {
+      const h = byDay[day];
+      pay += Math.min(h, 8) * HOURLY + Math.max(h - 8, 0) * HOURLY * 1.5;
+    }
+    const todayKey = now.getFullYear() + "/" + (now.getMonth()+1) + "/" + now.getDate();
+    if (working && (byDay[todayKey] || 0) > 8) overtime = true;
     return { name, hours, pay, count: ss.length, working, overtime };
   }).sort((a,b) => b.pay - a.pay);
 
