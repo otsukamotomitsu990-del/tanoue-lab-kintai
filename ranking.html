@@ -1,15 +1,107 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>田上研究室 給与ランキング</title>
 <style>
-body{font-family:"Hiragino Sans",sans-serif;margin:24px;color:#1a1a2e}
-h1{text-align:center;font-size:22px}
-.note{text-align:center;color:#555;font-size:13px}
-table{margin:16px auto;border-collapse:collapse;min-width:520px}
-th,td{padding:10px 16px;border-bottom:1px solid #ddd;text-align:left}
-th{background:#16213e;color:#fff}
-.pay{font-weight:bold;text-align:right}
-</style></head><body>
-<h1>田上研究室 給与ランキング</h1>
-<p class="note">時給1,200タノ／連続8時間超は1.5倍（1,800タノ）　2026年12月11日 12:29時点</p>
-<table><tr><th>順位</th><th>名前</th><th>滞在時間</th><th>出勤</th><th>給与</th></tr><tr><td>1</td><td>大塚（勤務中）</td><td>0.3時間</td><td>1回</td><td class='pay'>318タノ</td></tr><tr><td>2</td><td>中村あ（勤務中）</td><td>0.0時間</td><td>1回</td><td class='pay'>53タノ</td></tr><tr><td>3</td><td>廣田（勤務中）</td><td>0.0時間</td><td>1回</td><td class='pay'>51タノ</td></tr><tr><td>4</td><td>池田（勤務中）</td><td>0.0時間</td><td>1回</td><td class='pay'>10タノ</td></tr></table>
-</body></html>
+  body { font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; margin: 0; background: #f2f4f8; color: #1a1a2e; }
+  header { background: #16213e; color: #fff; padding: 20px; text-align: center; }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: .1em; }
+  header p { margin: 6px 0 0; font-size: 13px; color: #b8c4de; }
+  main { max-width: 640px; margin: 20px auto; padding: 0 16px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  th { background: #16213e; color: #fff; padding: 12px; font-size: 14px; text-align: left; }
+  td { padding: 12px; border-bottom: 1px solid #eee; }
+  .rank { font-weight: bold; width: 3em; }
+  .pay { font-weight: bold; text-align: right; font-variant-numeric: tabular-nums; }
+  .working { color: #1a9e6b; font-size: 12px; font-weight: bold; }
+  .updated { text-align: center; color: #888; font-size: 12px; margin-top: 12px; }
+  .back { display: block; text-align: center; margin: 16px 0; color: #2563eb; text-decoration: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>田上研究室 給与ランキング</h1>
+  <p>時給1,200タノ／連続8時間超は1.5倍（1,800タノ）</p>
+</header>
+<main>
+  <table>
+    <thead><tr><th>順位</th><th>名前</th><th>滞在時間</th><th>出勤</th><th style="text-align:right">給与</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="5">読み込み中…</td></tr></tbody>
+  </table>
+  <p class="updated" id="updated"></p>
+  <a class="back" href="./">勤怠チェックへ戻る</a>
+</main>
+<script>
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
+const HOURLY = 1200;
+let events = [];
+function parseCSV(text) {
+  const rows = []; let row = [], cur = "", inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"') { if (text[i+1] === '"') { cur += '"'; i++; } else inQ = false; }
+      else cur += c;
+    } else if (c === '"') inQ = true;
+    else if (c === ',') { row.push(cur); cur = ""; }
+    else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ""; }
+    else if (c !== '\r') cur += c;
+  }
+  if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+function parseTime(s) {
+  const m = s.match(/(\d+)\/(\d+)\/(\d+)\s+(\d+):(\d+)(?::(\d+))?/);
+  if (!m) return null;
+  return new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5], +(m[6]||0));
+}
+async function load() {
+  try {
+    const res = await fetch(CSV_URL + "&t=" + Date.now());
+    const text = await res.text();
+    const rows = parseCSV(text).slice(1);
+    events = rows.map(r => ({ t: parseTime(r[0]), name: (r[1]||"").trim(), type: (r[2]||"").trim() }))
+                 .filter(e => e.t && e.name && (e.type === "入室" || e.type === "退室"))
+                 .sort((a,b) => a.t - b.t);
+    document.getElementById("updated").textContent =
+      "最終更新 " + new Date().toLocaleTimeString("ja-JP") + "（30秒ごとに自動更新）";
+  } catch (e) {
+    document.getElementById("updated").textContent = "データの取得に失敗しました";
+  }
+  render();
+}
+function render() {
+  const now = new Date();
+  const open = {}, result = {};
+  for (const e of events) {
+    if (e.type === "入室") { if (!(e.name in open)) open[e.name] = e.t; }
+    else if (e.name in open) {
+      (result[e.name] = result[e.name] || []).push([open[e.name], e.t, false]);
+      delete open[e.name];
+    }
+  }
+  for (const name in open) (result[name] = result[name] || []).push([open[name], now, true]);
+  const rows = Object.entries(result).map(([name, ss]) => {
+    let hours = 0, pay = 0, working = false;
+    for (const [s, e, og] of ss) {
+      const h = (e - s) / 3600000;
+      hours += h;
+      pay += Math.min(h, 8) * HOURLY + Math.max(h - 8, 0) * HOURLY * 1.5;
+      working = working || og;
+    }
+    return { name, hours, pay, count: ss.length, working };
+  }).sort((a,b) => b.pay - a.pay);
+  document.getElementById("rows").innerHTML = rows.length ? rows.map((r, i) =>
+    '<tr><td class="rank">' + (i+1) + '</td><td>' + r.name + (r.working ? ' <span class="working">勤務中</span>' : '') + '</td>' +
+    '<td>' + r.hours.toFixed(1) + '時間</td><td>' + r.count + '回</td>' +
+    '<td class="pay">' + Math.floor(r.pay).toLocaleString() + 'タノ</td></tr>'
+  ).join("") : '<tr><td colspan="5">まだ記録がありません</td></tr>';
+}
+load();
+setInterval(load, 30000);
+setInterval(render, 1000);
+</script>
+</body>
+</html>
