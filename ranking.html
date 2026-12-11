@@ -244,10 +244,8 @@ function render() {
     while (days.has(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
     return streak;
   };
-  const evoEmoji = st => st >= 21 ? "👑" : st >= 14 ? "🐉" : st >= 12 ? "🐯" :
-    st >= 10 ? "🦁" : st >= 8 ? "🐺" : st >= 7 ? "🦊" : st >= 6 ? "🍗" :
-    st >= 5 ? "🔥" : st >= 4 ? "🐔" : st >= 3 ? "🐥" : st >= 2 ? "🐣" : "🥚";
-  const evoTiers = [[1,"🥚"],[2,"🐣"],[3,"🐥"],[4,"🐔"],[5,"🔥"],[6,"🍗"],[7,"🦊"],[8,"🐺"],[10,"🦁"],[12,"🐯"],[14,"🐉"],[21,"👑"]];
+  const evoEmoji = st => st >= 21 ? "👑" : st >= 14 ? "🐉" : st >= 10 ? "🦁" : st >= 7 ? "🐺" : st >= 5 ? "🦊" : st >= 3 ? "🐥" : st >= 2 ? "🐣" : "🥚";
+  const evoTiers = [[1,"🥚"],[2,"🐣"],[3,"🐥"],[5,"🦊"],[7,"🐺"],[10,"🦁"],[14,"🐉"],[21,"👑"]];
   const nextEvo = st => evoTiers.find(([d]) => d > st);
   document.getElementById("streaks").innerHTML = rows
     .map(r => ({ ...r, st: streakOf(r.name) }))
