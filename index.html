@@ -794,6 +794,7 @@
           doneTime.textContent =
             when.getFullYear() + '年' + (when.getMonth() + 1) + '月' + when.getDate() + '日 ' +
             pad(when.getHours()) + ':' + pad(when.getMinutes()) + ':' + pad(when.getSeconds());
+          if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
           show(viewDone);
           window.scrollTo(0, 0);
         }
