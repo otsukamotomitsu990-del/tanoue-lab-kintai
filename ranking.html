@@ -126,6 +126,15 @@
     <div id="ideas" class="empty">読み込み中…</div>
   </section>
 
+  <section>
+    <h2>連勤記録</h2>
+    <p class="cap">連続で研究室に来た日数（2連勤以上で炎が付きます）</p>
+    <table>
+      <thead><tr><th>名前</th><th style="text-align:right">獲得タノ</th><th style="text-align:right">連勤</th></tr></thead>
+      <tbody id="streaks"></tbody>
+    </table>
+  </section>
+
   <p class="updated" id="updated"></p>
   <a class="back" href="./">勤怠チェックへ戻る</a>
 </main>
@@ -212,6 +221,27 @@ function render() {
     '<td class="num">' + r.hours.toFixed(1) + 'h</td><td class="num">' + r.count + '回</td>' +
     '<td class="pay">' + Math.floor(r.pay).toLocaleString() + '<small>タノ</small></td></tr>'
   ).join("") : '<tr><td colspan="5" class="empty">まだ記録がありません</td></tr>';
+
+  // 連勤計算
+  const dayKey = d => d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate();
+  const attendDays = {};
+  for (const e of events) {
+    if (e.type === "入室") (attendDays[e.name] = attendDays[e.name] || new Set()).add(dayKey(e.t));
+  }
+  const streakOf = name => {
+    const days = attendDays[name] || new Set();
+    let streak = 0;
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
+    while (days.has(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
+    return streak;
+  };
+  document.getElementById("streaks").innerHTML = rows.map(r => {
+    const st = streakOf(r.name);
+    return '<tr><td class="name">' + (r.working ? '<span class="dot"></span>' : '') + esc(r.name) + '</td>' +
+      '<td class="pay">' + Math.floor(r.pay).toLocaleString() + '<small>タノ</small></td>' +
+      '<td style="text-align:right;font-weight:900">' + st + '連勤目' + (st >= 2 ? ' 🔥' : '') + '</td></tr>';
+  }).join("");
 
   const maxPay = rows.length ? rows[0].pay : 1;
   document.getElementById("chart").innerHTML = rows.map(r =>
