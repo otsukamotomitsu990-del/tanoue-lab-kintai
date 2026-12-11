@@ -211,9 +211,10 @@ function odoHTML(key, val) {
   return html + '</span>';
 }
 function animateOdo() {
-  requestAnimationFrame(() => document.querySelectorAll('.odo .col[data-steps]').forEach(n => {
-    n.style.transform = 'translateY(-' + n.dataset.steps + 'em)';
-  }));
+  requestAnimationFrame(() => requestAnimationFrame(() =>
+    document.querySelectorAll('.odo .col[data-steps]').forEach(n => {
+      n.style.transform = 'translateY(-' + n.dataset.steps + 'em)';
+    })));
 }
 function render() {
   const now = new Date();
