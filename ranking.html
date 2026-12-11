@@ -172,11 +172,16 @@ function render() {
     let hours = 0, pay = 0, working = false, overtime = false;
     const byDay = {};
     for (const [s, e, og] of ss) {
-      const h = (e - s) / 3600000;
-      hours += h;
-      const day = s.getFullYear() + "/" + (s.getMonth()+1) + "/" + s.getDate();
-      byDay[day] = (byDay[day] || 0) + h;
+      hours += (e - s) / 3600000;
       if (og) working = true;
+      let cur = new Date(s);
+      while (cur < e) {
+        const midnight = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 1);
+        const segEnd = midnight < e ? midnight : e;
+        const day = cur.getFullYear() + "/" + (cur.getMonth()+1) + "/" + cur.getDate();
+        byDay[day] = (byDay[day] || 0) + (segEnd - cur) / 3600000;
+        cur = segEnd;
+      }
     }
     for (const day in byDay) {
       const h = byDay[day];
