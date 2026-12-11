@@ -216,7 +216,7 @@ function render() {
         const before = byDay[day] || 0;
         const otH = Math.max(before + segH - 8, 0) - Math.max(before - 8, 0);
         const isNight = cur.getHours() >= 22 || cur.getHours() < 5;
-        pay += segH * HOURLY + otH * HOURLY * 0.5 + (isNight ? segH * HOURLY * 0.25 : 0);
+        pay += (segH - otH) * HOURLY * (isNight ? 1.25 : 1) + otH * HOURLY * 1.5;
         byDay[day] = before + segH;
         cur = segEnd;
       }
@@ -230,7 +230,7 @@ function render() {
   document.getElementById("rows").innerHTML = rows.length ? rows.map((r, i) =>
     '<tr><td class="rank">' + (i+1) + '</td>' +
     '<td class="name">' + (i===0 ? '<span class="crown">♛</span>' : '') + esc(r.name) +
-      (r.overtime ? '<span class="badge over">残業中</span>' : r.night ? '<span class="badge night">🌙 夜勤1.25倍</span>' : r.working ? '<span class="badge work">勤務中</span>' : '') + '</td>' +
+      ((r.overtime ? '<span class="badge over">残業中</span>' : '') + (r.night ? '<span class="badge night">🌙 夜勤1.25倍</span>' : '') + (!r.overtime && !r.night && r.working ? '<span class="badge work">勤務中</span>' : '')) + '</td>' +
     '<td class="num">' + r.hours.toFixed(1) + 'h</td><td class="num">' + r.count + '回</td>' +
     '<td class="pay">' + Math.floor(r.pay).toLocaleString() + '<small>タノ</small></td></tr>'
   ).join("") : '<tr><td colspan="5" class="empty">まだ記録がありません</td></tr>';
