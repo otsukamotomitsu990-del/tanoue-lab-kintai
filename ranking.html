@@ -260,7 +260,7 @@ function render() {
     '<td class="name">' + (i===0 ? '<span class="crown">♛</span>' : '') + esc(r.name) +
       ((r.overtime ? '<span class="badge over">残業中</span>' : '') + (r.night ? '<span class="badge night">🌙 夜勤1.25倍</span>' : '') + (!r.overtime && !r.night && r.working ? '<span class="badge work">勤務中</span>' : '')) + '</td>' +
     '<td class="num">' + r.hours.toFixed(1) + 'h</td><td class="num">' + r.count + '回</td>' +
-    '<td class="pay">' + Math.floor(r.pay).toLocaleString() + '<small>タノ</small></td></tr>'
+    '<td class="pay">' + odoHTML(r.name, r.pay) + '<small>タノ</small></td></tr>'
   ).join("") + '<tr style="border-top:2px solid var(--gold)"><td colspan="4" style="font-weight:900;padding-top:14px">💵 研究室全体の合計タノ</td><td class="pay" style="padding-top:14px">' + odoHTML('__total', rows.reduce((a,r)=>a+r.pay,0)) + '<small>タノ</small></td></tr>' : '<tr><td colspan="5" class="empty">まだ記録がありません</td></tr>';
 
   animateOdo();
