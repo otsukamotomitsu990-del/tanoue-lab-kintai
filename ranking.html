@@ -62,7 +62,7 @@
   <div class="chart">
     <h2>💬 みんなのアイデア</h2>
     <p class="sub">投稿されたアイデアはここに一覧表示されます。</p>
-    <div id="ideas" style="color:#8a97ad;font-size:14px;text-align:center;padding:20px 0">まだアイデアがありません。最初の投稿をどうぞ！</div>
+    <div id="ideas" style="font-size:14px">読み込み中…</div>
   </div>
   <p class="updated" id="updated"></p>
   <a class="back" href="./">勤怠チェックへ戻る</a>
@@ -141,6 +141,24 @@ function render() {
     '<div class="bar-val">' + Math.floor(r.pay).toLocaleString() + 'タノ</div></div>'
   ).join("");
 }
+const IDEAS_CSV = "https://docs.google.com/spreadsheets/d/1CqEWQVp0Wx7icRksft0QNOD06DFmD5dY-S2oqPFsnbc/gviz/tq?tqx=out:csv&gid=1856421336";
+async function loadIdeas() {
+  try {
+    const res = await fetch(IDEAS_CSV + "&t=" + Date.now());
+    const rows = parseCSV(await res.text()).slice(1)
+      .map(r => ({ t: r[0], name: (r[1]||"").trim(), idea: (r[2]||"").trim() }))
+      .filter(r => r.idea);
+    document.getElementById("ideas").innerHTML = rows.length ? rows.slice().reverse().map(r =>
+      '<div style="border-bottom:1px solid #eee;padding:10px 2px">' +
+      '<div style="white-space:pre-wrap">' + r.idea.replace(/</g,"&lt;") + '</div>' +
+      '<div style="color:#8a97ad;font-size:12px;margin-top:4px">' + (r.name ? r.name.replace(/</g,"&lt;") + ' ・ ' : '') + r.t + '</div></div>'
+    ).join("") : '<div style="color:#8a97ad;text-align:center;padding:20px 0">まだアイデアがありません。最初の投稿をどうぞ！</div>';
+  } catch (e) {
+    document.getElementById("ideas").innerHTML = '<div style="color:#8a97ad;text-align:center;padding:20px 0">アイデアの取得に失敗しました</div>';
+  }
+}
+loadIdeas();
+setInterval(loadIdeas, 30000);
 load();
 setInterval(load, 30000);
 setInterval(render, 1000);
