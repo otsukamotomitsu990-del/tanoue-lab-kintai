@@ -95,9 +95,9 @@
     border-radius:16px;padding:16px 10px 14px;box-shadow:0 3px 10px rgba(90,75,40,.07)}
   .streak-emoji{font-size:44px;line-height:1.2}
   .streak-name{font-weight:900;font-size:15px;margin-top:6px}
-  .streak-days{font-weight:900;color:var(--gold);font-size:14px;margin-top:2px}
-  .streak-pay{color:#8a8474;font-size:12px;margin-top:4px;font-variant-numeric:tabular-nums}
-  .streak-next{color:#b3a888;font-size:11px;margin-top:8px}
+  .streak-days{font-weight:900;color:#7a5c14;font-size:14px;margin-top:2px}
+  .streak-pay{color:#6b6250;font-size:12px;margin-top:4px;font-variant-numeric:tabular-nums}
+  .streak-next{color:#8a7a52;font-size:11px;margin-top:8px}
   .silhouette{filter:brightness(0);opacity:.32;font-size:15px;vertical-align:-2px}
   .back{display:block;text-align:center;margin-top:18px;color:var(--navy);
     font-size:13px;font-weight:700;letter-spacing:.1em;text-decoration:none}
@@ -327,7 +327,7 @@ function render() {
     while (days.has(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
     return streak;
   };
-  const cardStyle = st => st >= 8 ? 'background:linear-gradient(115deg,#b8912f,#e8c96a,#fff3c4,#e8c96a,#b8912f);border:2px solid #8a6d1f;box-shadow:0 10px 26px rgba(184,145,47,.55)'
+  const cardStyle = st => st >= 8 ? 'color:#3a2c08;background:linear-gradient(115deg,#b8912f,#e8c96a,#fff3c4,#e8c96a,#b8912f);border:2px solid #8a6d1f;box-shadow:0 10px 26px rgba(184,145,47,.55)'
     : st >= 6 ? 'background:linear-gradient(160deg,#ffe9a8,#e8c96a);border:2px solid #b8912f;box-shadow:0 6px 18px rgba(184,145,47,.35)'
     : st >= 4 ? 'background:linear-gradient(160deg,#fff8e6,#f3e2b3);border:1px solid #e0c87e'
     : st >= 2 ? 'background:linear-gradient(160deg,#fffdf8,#f7ecd2);border:1px solid #e5ddcb' : '';
@@ -384,6 +384,7 @@ async function loadIdeas() {
   }
 }
 const UPDATES = [
+  "（12月12日19時40分 システムアップデート）連勤の相棒カードが成長に合わせて豪華になりました",
   "（12月12日15時 システムアップデート）退勤漏れのまま翌日出勤できなくなる不具合を修正しました（16時間で自動退勤）",
   "（12月12日14時40分 システムアップデート）日ごとの推移グラフを追加しました",
   "（12月12日14時45分 システムアップデート）連勤の相棒にコメントが付きました",
