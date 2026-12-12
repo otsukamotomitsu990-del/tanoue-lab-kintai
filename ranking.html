@@ -118,6 +118,7 @@
   <p class="rate">時給 1,200 タノ ／ 1日合計8時間超は 1.5倍 ／ 夜勤（22時〜5時）は 1.25倍 ／ 連続16時間で自動退勤</p>
 </header>
 <main>
+  <div id="updates" style="text-align:center;font-size:12px;color:#8a8474;margin:0 0 14px;min-height:1.4em;transition:opacity .6s"></div>
   <section>
     <h2>累計資産ランキング</h2>
     <p class="cap">リアルタイム集計 ・ 勤務中の給与は1秒ごとに増えます<br>※記録の反映には数分かかることがあります<br>※16時間を超えると自動で退勤扱いになり、「退勤漏れ？」バッジがつきます</p>
@@ -378,6 +379,19 @@ async function loadIdeas() {
     document.getElementById("ideas").textContent = "アイデアの取得に失敗しました";
   }
 }
+const UPDATES = [
+  "🆕 退勤漏れのまま翌日出勤できなくなる不具合を修正しました（16時間で自動退勤）",
+  "🆕 日ごとの推移グラフを追加しました",
+  "🆕 連勤の相棒にコメントが付きました",
+  "🆕 アイデア投稿は「みんなのアイデア」からどうぞ"
+];
+(function(){
+  const el = document.getElementById("updates");
+  let i = 0;
+  const show = () => { el.style.opacity = 0; setTimeout(() => { el.textContent = UPDATES[i % UPDATES.length]; el.style.opacity = 1; i++; }, 600); };
+  el.textContent = UPDATES[0]; i = 1;
+  setInterval(show, 5000);
+})();
 load(); loadIdeas();
 setInterval(load, 30000);
 setInterval(loadIdeas, 30000);
