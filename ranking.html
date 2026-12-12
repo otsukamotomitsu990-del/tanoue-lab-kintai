@@ -308,7 +308,7 @@ function render() {
 
   const maxPay = rows.length ? rows[0].pay : 1;
   document.getElementById("chart").innerHTML = rows.map(r =>
-    '<div class="bar-row"><div class="bar-name">' + (r.working ? '<span class="dot"></span>' : '') + esc(r.name) + '</div>' +
+    '<div class="bar-row"><div class="bar-name">' + (r.missed ? '<span class="dot" style="background:#b5b5b5"></span>' : r.working ? '<span class="dot"></span>' : '') + esc(r.name) + '</div>' +
     '<div class="bar-track"><div class="bar-fill' + (r.missed ? '' : r.overtime ? ' ot' : r.night ? ' night' : '') + (r.working && !r.missed ? ' live' : '') + '" style="width:' + Math.max(r.pay / maxPay * 100, 2) + '%"></div></div>' +
     '<div class="bar-val' + (r.working && !r.missed ? ' live' : '') + '">' + Math.floor(r.pay).toLocaleString() + ' タノ</div></div>'
   ).join("");
