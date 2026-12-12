@@ -120,7 +120,7 @@
 <main>
   <section>
     <h2>累計資産ランキング</h2>
-    <p class="cap">リアルタイム集計 ・ 勤務中の給与は1秒ごとに増えます<br>※記録の反映には数分かかることがあります<br>※16時間を超えると加算が止まり、「退勤漏れ？」バッジがつきます</p>
+    <p class="cap">リアルタイム集計 ・ 勤務中の給与は1秒ごとに増えます<br>※記録の反映には数分かかることがあります<br>※16時間を超えると自動で退勤扱いになり、「退勤漏れ？」バッジがつきます</p>
     <table>
       <thead><tr><th>順位</th><th>名前</th><th>滞在</th><th>出勤</th><th style="text-align:right">給与</th></tr></thead>
       <tbody id="rows"><tr><td colspan="5" class="empty">読み込み中…</td></tr></tbody>
@@ -236,7 +236,13 @@ function render() {
   const now = new Date();
   const open = {}, result = {};
   for (const e of events) {
-    if (e.type === "入室") { if (!(e.name in open)) open[e.name] = e.t; }
+    if (e.type === "入室") {
+      if (e.name in open && e.t - open[e.name] > 16 * 3600000) {
+        (result[e.name] = result[e.name] || []).push([open[e.name], new Date(open[e.name].getTime() + 16 * 3600000), false]);
+        delete open[e.name];
+      }
+      if (!(e.name in open)) open[e.name] = e.t;
+    }
     else if (e.name in open) {
       (result[e.name] = result[e.name] || []).push([open[e.name], e.t, false]);
       delete open[e.name];
