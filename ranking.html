@@ -325,6 +325,7 @@ function render() {
     while (days.has(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
     return streak;
   };
+  const evoComment = st => st >= 8 ? "王の風格。みんなの憧れだね" : st >= 7 ? "伝説になったね" : st >= 6 ? "すっかり立派になったね" : st >= 5 ? "頼もしくなってきた" : st >= 4 ? "元気に育ってるね" : st >= 3 ? "よちよち歩き、かわいい" : st >= 2 ? "生まれたて。明日も会いに来てね" : "これから育ててね。明日生まれるよ";
   const evoEmoji = st => st >= 8 ? "👑" : st >= 7 ? "🐉" : st >= 6 ? "🦁" : st >= 5 ? "🐺" : st >= 4 ? "🦊" : st >= 3 ? "🐥" : st >= 2 ? "🐣" : "🥚";
   const evoTiers = [[1,"🥚"],[2,"🐣"],[3,"🐥"],[4,"🦊"],[5,"🐺"],[6,"🦁"],[7,"🐉"],[8,"👑"]];
   const nextEvo = st => evoTiers.find(([d]) => d > st);
@@ -348,6 +349,7 @@ function render() {
       '<div class="streak-card"><div class="streak-emoji">' + evoEmoji(r.st) + '</div>' +
       '<div class="streak-name">' + (r.working ? '<span class="dot"></span>' : '') + esc(r.name) + '</div>' +
       '<div class="streak-days">' + r.st + '連勤目</div>' +
+      '<div style="font-size:11px;color:#8a8474;line-height:1.5;margin-top:2px">' + evoComment(r.st) + '</div>' +
       '<div class="streak-pay">' + Math.floor(r.pay).toLocaleString() + ' タノ</div>' +
       (nextEvo(r.st) ? '<div class="streak-next">あと' + (nextEvo(r.st)[0] - r.st) + '日で <span class="silhouette">' + nextEvo(r.st)[1] + '</span></div>' : '<div class="streak-next">最終進化</div>') + '</div>'
     ).join("");
