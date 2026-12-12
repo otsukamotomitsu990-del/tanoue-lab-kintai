@@ -56,6 +56,7 @@
   .badge.over{color:#fff;background:var(--red)}
   .badge.night{color:#3d4a7a;background:#e3e7f5}
   .badge.missed{color:#fff;background:#8a8474}
+  .proxy-btn{display:inline-block;font-size:10px;font-weight:900;color:#5c574a;background:#fff;border:1px solid #cfc6ad;border-radius:99px;padding:3px 9px;margin-left:6px;cursor:pointer;font-family:inherit}
   .num{font-variant-numeric:tabular-nums;color:#5c574a}
   .pay{font-weight:900;text-align:right;font-variant-numeric:tabular-nums;font-size:16px}
   .pay small{font-size:11px;color:var(--gold);font-weight:700;margin-left:2px}
@@ -153,6 +154,11 @@
   <p class="updated" id="updated"></p>
   <a class="back" href="./">勤怠チェックへ戻る</a>
 </main>
+<form id="proxyForm" method="post" target="proxyFrame" action="https://docs.google.com/forms/d/e/1FAIpQLSfpCbq9OMdWCv94OEEpzKN_Y_te971Xy3FhWuODbPNJo83nvg/formResponse" hidden>
+  <input type="hidden" name="entry.1497289413" id="proxyName">
+  <input type="hidden" name="entry.1140672079" value="退室">
+</form>
+<iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
 const IDEAS_CSV = "https://docs.google.com/spreadsheets/d/1CqEWQVp0Wx7icRksft0QNOD06DFmD5dY-S2oqPFsnbc/gviz/tq?tqx=out:csv&gid=1856421336";
@@ -185,6 +191,7 @@ async function load() {
     const rows = parseCSV(await res.text()).slice(1);
     events = rows.map(r => ({ t: parseTime(r[0]), name: (r[1]||"").trim(), type: (r[2]||"").trim() }))
                  .filter(e => e.t && e.name && (e.type === "入室" || e.type === "退室"))
+                 .map(e => ({ ...e, name: e.name.replace(/（代理：.*）$/, "") }))
                  .sort((a,b) => a.t - b.t);
     document.getElementById("updated").textContent =
       "最終更新 " + new Date().toLocaleTimeString("ja-JP") + "（30秒ごとに自動更新）";
@@ -192,6 +199,14 @@ async function load() {
     document.getElementById("updated").textContent = "データの取得に失敗しました";
   }
   render();
+}
+function proxyOut(name) {
+  const who = prompt(name + "さんを代理で退勤させます。あなたの名前を入力してください（記録に残ります）");
+  if (!who) return;
+  if (!confirm(name + "さんを退勤させますか？（代理：" + who + "）")) return;
+  document.getElementById("proxyName").value = name + "（代理：" + who.trim() + "）";
+  document.getElementById("proxyForm").submit();
+  alert(name + "さんの退勤を記録しました。反映まで数分かかることがあります。");
 }
 const prevPay = {};
 function odoHTML(key, val) {
@@ -259,7 +274,7 @@ function render() {
   document.getElementById("rows").innerHTML = rows.length ? rows.map((r, i) =>
     '<tr><td class="rank">' + (i+1) + '</td>' +
     '<td class="name">' + (i===0 ? '<span class="crown">♛</span>' : '') + esc(r.name) +
-      ((r.missed ? '<span class="badge missed">退勤漏れ？</span>' : '') + (r.overtime && !r.missed ? '<span class="badge over">残業中</span>' : '') + (r.night && !r.missed ? '<span class="badge night">🌙 夜勤1.25倍</span>' : '') + (!r.overtime && !r.night && !r.missed && r.working ? '<span class="badge work">勤務中</span>' : '')) + '</td>' +
+      ((r.missed ? '<span class="badge missed">退勤漏れ？</span><button type="button" class="proxy-btn" onclick="proxyOut(\'' + esc(r.name) + '\')">代理で退勤</button>' : '') + (r.overtime && !r.missed ? '<span class="badge over">残業中</span>' : '') + (r.night && !r.missed ? '<span class="badge night">🌙 夜勤1.25倍</span>' : '') + (!r.overtime && !r.night && !r.missed && r.working ? '<span class="badge work">勤務中</span>' : '')) + '</td>' +
     '<td class="num">' + r.hours.toFixed(1) + 'h</td><td class="num">' + r.count + '回</td>' +
     '<td class="pay">' + odoHTML(r.name, r.pay) + '<small>タノ</small></td></tr>'
   ).join("") + '<tr style="border-top:2px solid var(--gold)"><td colspan="4" style="font-weight:900;padding-top:14px">💵 研究室全体の合計タノ</td><td class="pay" style="padding-top:14px">' + odoHTML('__total', rows.reduce((a,r)=>a+r.pay,0)) + '<small>タノ</small></td></tr>' : '<tr><td colspan="5" class="empty">まだ記録がありません</td></tr>';
