@@ -118,11 +118,6 @@
   <p class="rate">時給 1,200 タノ ／ 1日合計8時間超は 1.5倍 ／ 夜勤（22時〜5時）は 1.25倍 ／ 連続16時間で上限</p>
 </header>
 <main>
-  <a class="idea-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSdL1hlp6CHbVunRHhFJI8ZGieNLUYjnJLeteXNCLygeu-H-KQ/viewform" target="_blank" rel="noopener">
-    <div><b>タノの使い道、アイデア募集中</b><br><span>稼いだタノを何に使うか、みんなで決めよう</span></div>
-    <div class="arrow">→</div>
-  </a>
-
   <section>
     <h2>累計資産ランキング</h2>
     <p class="cap">リアルタイム集計 ・ 勤務中の給与は1秒ごとに増えます<br>※記録の反映には数分かかることがあります<br>※16時間を超えると加算が止まり、「退勤漏れ？」バッジがつきます</p>
@@ -372,7 +367,7 @@ async function loadIdeas() {
     el.innerHTML = rows.length ? rows.slice().reverse().map(r =>
       '<div class="idea"><div class="body">' + esc(r.idea) + '</div>' +
       '<div class="meta">' + (r.name ? esc(r.name) + ' ・ ' : '') + esc(r.t) + '</div></div>'
-    ).join("") : 'まだアイデアがありません。最初の投稿をどうぞ。';
+    ).join("") + '<a class="idea-btn" style="margin-top:14px" href="https://docs.google.com/forms/d/e/1FAIpQLSdL1hlp6CHbVunRHhFJI8ZGieNLUYjnJLeteXNCLygeu-H-KQ/viewform" target="_blank" rel="noopener"><div><b>タノの使い道、アイデア募集中</b><br><span>稼いだタノを何に使うか、みんなで決めよう</span></div><div class="arrow">→</div></a>' : 'まだアイデアがありません。<a href="https://docs.google.com/forms/d/e/1FAIpQLSdL1hlp6CHbVunRHhFJI8ZGieNLUYjnJLeteXNCLygeu-H-KQ/viewform" target="_blank" rel="noopener" style="color:var(--gold);font-weight:900">最初の投稿をどうぞ →</a>';
   } catch (e) {
     document.getElementById("ideas").textContent = "アイデアの取得に失敗しました";
   }
