@@ -868,8 +868,24 @@
           window.scrollTo(0, 0);
         });
 
-        /* ---------- Initial view ---------- */
-        if (pendingType && currentName) {
+        /* ---------- NFCトグル ---------- */
+        if (params.get('toggle') && currentName) {
+          show(viewSending);
+          sendingSub.textContent = currentName + ' さんの状態を確認しています';
+          fetch('https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv&_=' + Date.now())
+            .then(function (r) { return r.text(); })
+            .then(function (csv) {
+              var lines = csv.trim().split(/\r?\n/).slice(1);
+              var lastType = null, lastAt = 0;
+              lines.forEach(function (line) {
+                var c = line.split(',');
+                if (c[1] === currentName) { lastType = c[2]; lastAt = new Date(c[0].replace(/\//g, '-')).getTime(); }
+              });
+              var working = lastType === '入室' && Date.now() - lastAt < 16 * 3600 * 1000;
+              record(currentName, working ? '退室' : '入室');
+            })
+            .catch(function () { showReady(); });
+        } else if (pendingType && currentName) {
           /* QR / NFC：開いた瞬間に自動で記録 */
           var t0 = pendingType;
           pendingType = null;
