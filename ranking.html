@@ -55,6 +55,7 @@
   .badge.work{color:var(--green);background:#e2f2e9}
   .badge.over{color:#fff;background:var(--red)}
   .badge.night{color:#3d4a7a;background:#e3e7f5}
+  .badge.missed{color:#fff;background:#8a8474}
   .num{font-variant-numeric:tabular-nums;color:#5c574a}
   .pay{font-weight:900;text-align:right;font-variant-numeric:tabular-nums;font-size:16px}
   .pay small{font-size:11px;color:var(--gold);font-weight:700;margin-left:2px}
@@ -228,12 +229,12 @@ function render() {
   }
   for (const name in open) (result[name] = result[name] || []).push([open[name], now, true]);
   const rows = Object.entries(result).map(([name, ss]) => {
-    let hours = 0, pay = 0, working = false, overtime = false;
+    let hours = 0, pay = 0, working = false, overtime = false, missed = false;
     const byDay = {};
     for (const [s, e0, og] of ss) {
       const e = new Date(Math.min(e0, s.getTime() + 16 * 3600000));
       hours += (e - s) / 3600000;
-      if (og) working = true;
+      if (og) { working = true; if (now - s > 16 * 3600000) missed = true; }
       let cur = new Date(s);
       while (cur < e) {
         const bounds = [5, 22, 24].map(h => new Date(cur.getFullYear(), cur.getMonth(), cur.getDate(), h));
@@ -252,13 +253,13 @@ function render() {
     const todayKey = now.getFullYear() + "/" + (now.getMonth()+1) + "/" + now.getDate();
     if (working && (byDay[todayKey] || 0) > 8) overtime = true;
     const night = working && (now.getHours() >= 22 || now.getHours() < 5);
-    return { name, hours, pay, count: ss.length, working, overtime, night };
+    return { name, hours, pay, count: ss.length, working, overtime, night, missed };
   }).sort((a,b) => b.pay - a.pay);
 
   document.getElementById("rows").innerHTML = rows.length ? rows.map((r, i) =>
     '<tr><td class="rank">' + (i+1) + '</td>' +
     '<td class="name">' + (i===0 ? '<span class="crown">♛</span>' : '') + esc(r.name) +
-      ((r.overtime ? '<span class="badge over">残業中</span>' : '') + (r.night ? '<span class="badge night">🌙 夜勤1.25倍</span>' : '') + (!r.overtime && !r.night && r.working ? '<span class="badge work">勤務中</span>' : '')) + '</td>' +
+      ((r.missed ? '<span class="badge missed">退勤漏れ？</span>' : '') + (r.overtime && !r.missed ? '<span class="badge over">残業中</span>' : '') + (r.night && !r.missed ? '<span class="badge night">🌙 夜勤1.25倍</span>' : '') + (!r.overtime && !r.night && r.working ? '<span class="badge work">勤務中</span>' : '')) + '</td>' +
     '<td class="num">' + r.hours.toFixed(1) + 'h</td><td class="num">' + r.count + '回</td>' +
     '<td class="pay">' + odoHTML(r.name, r.pay) + '<small>タノ</small></td></tr>'
   ).join("") + '<tr style="border-top:2px solid var(--gold)"><td colspan="4" style="font-weight:900;padding-top:14px">💵 研究室全体の合計タノ</td><td class="pay" style="padding-top:14px">' + odoHTML('__total', rows.reduce((a,r)=>a+r.pay,0)) + '<small>タノ</small></td></tr>' : '<tr><td colspan="5" class="empty">まだ記録がありません</td></tr>';
