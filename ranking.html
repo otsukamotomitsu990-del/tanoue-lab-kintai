@@ -327,6 +327,10 @@ function render() {
     while (days.has(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
     return streak;
   };
+  const cardStyle = st => st >= 8 ? 'background:linear-gradient(115deg,#b8912f,#e8c96a,#fff3c4,#e8c96a,#b8912f);border:2px solid #8a6d1f;box-shadow:0 10px 26px rgba(184,145,47,.55)'
+    : st >= 6 ? 'background:linear-gradient(160deg,#ffe9a8,#e8c96a);border:2px solid #b8912f;box-shadow:0 6px 18px rgba(184,145,47,.35)'
+    : st >= 4 ? 'background:linear-gradient(160deg,#fff8e6,#f3e2b3);border:1px solid #e0c87e'
+    : st >= 2 ? 'background:linear-gradient(160deg,#fffdf8,#f7ecd2);border:1px solid #e5ddcb' : '';
   const evoComment = st => st >= 8 ? "王の風格。みんなの憧れだね" : st >= 7 ? "伝説になったね" : st >= 6 ? "すっかり立派になったね" : st >= 5 ? "頼もしくなってきた" : st >= 4 ? "元気に育ってるね" : st >= 3 ? "よちよち歩き、かわいい" : st >= 2 ? "生まれたて。明日も会いに来てね" : "これから育ててね。明日生まれるよ";
   const evoEmoji = st => st >= 8 ? "👑" : st >= 7 ? "🐉" : st >= 6 ? "🦁" : st >= 5 ? "🐺" : st >= 4 ? "🦊" : st >= 3 ? "🐥" : st >= 2 ? "🐣" : "🥚";
   const evoTiers = [[1,"🥚"],[2,"🐣"],[3,"🐥"],[4,"🦊"],[5,"🐺"],[6,"🦁"],[7,"🐉"],[8,"👑"]];
@@ -348,7 +352,7 @@ function render() {
       '<div style="font-size:11px;color:#8a8474;line-height:1.6;margin-top:6px">あなたの相棒は死にました。<br>またタマゴから育てましょう 🥚</div>' +
       '<div class="streak-pay">' + Math.floor(r.pay).toLocaleString() + ' タノ</div></div>'
     :
-      '<div class="streak-card"><div class="streak-emoji">' + evoEmoji(r.st) + '</div>' +
+      '<div class="streak-card" style="' + cardStyle(r.st) + '"><div class="streak-emoji">' + evoEmoji(r.st) + '</div>' +
       '<div class="streak-name">' + (r.working ? '<span class="dot"></span>' : '') + esc(r.name) + '</div>' +
       '<div class="streak-days">' + r.st + '連勤目</div>' +
       '<div style="font-size:11px;color:#8a8474;line-height:1.5;margin-top:2px">' + evoComment(r.st) + '</div>' +
