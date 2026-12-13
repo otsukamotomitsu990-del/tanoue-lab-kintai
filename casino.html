@@ -194,6 +194,7 @@ $("spin").onclick=async()=>{
     $("center").style.background=result===0?"#1e7d46":isRed?"#c0392b":"#1b2334";
     $("center").style.color="#fff";
     $("result").textContent=result+(result===0?"（緑）":isRed?"（赤）":"（黒）")+"　"+(win?"🎉 +"+net.toLocaleString()+"タノ":"💸 "+net.toLocaleString()+"タノ");
+    if(win)celebrate();
     showBalance();
     spinning=false;$("spin").disabled=false;
   },3100);
@@ -208,4 +209,13 @@ $("spin").onclick=async()=>{
   }).join(",")+")";
 })();
 loadAll();
-</script></main></body></html>
+</script></main><style>@keyframes tanoRainbow{0%{opacity:0;background-position:0% 50%}15%{opacity:.85}33%{opacity:0}48%{opacity:.85}66%{opacity:0}82%{opacity:.85}100%{opacity:0;background-position:100% 50%}}</style>
+<script>
+window.celebrate=function(){
+  let f=document.getElementById("tano-flash");
+  if(!f){f=document.createElement("div");f.id="tano-flash";
+    f.style.cssText="position:fixed;inset:0;opacity:0;pointer-events:none;z-index:999;background:linear-gradient(120deg,#ff0000,#ff7f00,#ffff00,#00c853,#2979ff,#7b1fa2,#ff0000);background-size:300% 300%";
+    document.body.appendChild(f);}
+  f.style.animation="none";void f.offsetWidth;f.style.animation="tanoRainbow 1.8s ease-out";
+};
+</script></body></html>

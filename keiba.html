@@ -126,7 +126,7 @@ function betProb(type,picks,probs){
   }
   return 0;
 }
-const BET_TYPES={tan:{label:"単勝",need:1},fuku:{label:"複勝",need:1},wide:{label:"ワイド",need:2},umaren:{label:"馬連",need:2},umatan:{label:"馬単",need:2},sanrentan:{label:"三連単",need:3},sanrenpuku:{label:"三連複",need:3}}};
+const BET_TYPES={tan:{label:"単勝",need:1},fuku:{label:"複勝",need:1},wide:{label:"ワイド",need:2},umaren:{label:"馬連",need:2},umatan:{label:"馬単",need:2},sanrentan:{label:"三連単",need:3},sanrenpuku:{label:"三連複",need:3}};
 let betType="tan",picks=[0];
 function keibaPayout(desc){
   const parts=desc.split("|");
@@ -456,6 +456,7 @@ function runRace(pick,amount,myType,myPicks,odds){
     const payout=win?Math.floor(amount*odds):0;
     casinoNet[sel.value]=(casinoNet[sel.value]||0)+payout;
     $("result").textContent="1着 "+horses[order[0]].name+"　2着 "+horses[order[1]].name+"　3着 "+horses[order[2]].name+"　"+(win?"🎉 +"+(payout-amount).toLocaleString()+"タノ":"💸 -"+amount.toLocaleString()+"タノ");
+    if(win)celebrate();
     showBalance();
     const probs=horses.map(h=>h.prob);
     const pay=(type,pk)=>Math.floor(100*Math.max(1.1,Math.round(0.8/betProb(type,pk,probs)*10)/10));
@@ -488,4 +489,13 @@ loadAll();
 (function(){const n=new Date();const closed=n.getHours()<8||(n.getHours()===8&&n.getMinutes()<30)||n.getHours()>=22;
 if(closed){const el=document.getElementById("closed-banner");if(el)el.style.display="block";
 document.querySelectorAll("a").forEach(a=>{if(a.href.includes("race.html")||a.href.includes("keiba.html")){a.style.opacity=".45";a.style.filter="grayscale(.6)";}});}})();
+</script><style>@keyframes tanoRainbow{0%{opacity:0;background-position:0% 50%}15%{opacity:.85}33%{opacity:0}48%{opacity:.85}66%{opacity:0}82%{opacity:.85}100%{opacity:0;background-position:100% 50%}}</style>
+<script>
+window.celebrate=function(){
+  let f=document.getElementById("tano-flash");
+  if(!f){f=document.createElement("div");f.id="tano-flash";
+    f.style.cssText="position:fixed;inset:0;opacity:0;pointer-events:none;z-index:999;background:linear-gradient(120deg,#ff0000,#ff7f00,#ffff00,#00c853,#2979ff,#7b1fa2,#ff0000);background-size:300% 300%";
+    document.body.appendChild(f);}
+  f.style.animation="none";void f.offsetWidth;f.style.animation="tanoRainbow 1.8s ease-out";
+};
 </script></body></html>
