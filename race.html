@@ -460,12 +460,12 @@ async function makeRaceKeep(){
 }
 loadAll();
 (function(){
-  const demoStart=new Date();demoStart.setHours(2,26,0,0);
+  const demoStart=new Date();demoStart.setHours(2,27,0,0);
   if(Date.now()<demoStart.getTime()-120000||Date.now()>demoStart.getTime()+300000)return;
   const iv=setInterval(()=>{
     const remain=demoStart.getTime()-Date.now();
     if(remain>0){$("result").textContent="デモレース発走まで "+Math.ceil(remain/1000)+"秒（掛金なし）";}
-    else{clearInterval(iv);$("result").textContent="デモレース スタート！（掛金なし）";runRace(0,0,"tan",[0],1);}
+    else if(horses.length){clearInterval(iv);$("result").textContent="デモレース スタート！（掛金なし）";runRace(0,0,"tan",[0],1);}
   },250);
 })();
 
