@@ -377,7 +377,7 @@ function runRace(pick,amount,myType,myPicks,odds){
   const form=$("formation");form.hidden=false;
   const frameCols=["#ffffff","#222222","#e33b3b","#3366cc","#ffcc33","#33aa33","#ff8800","#ff99cc"];
   form.innerHTML='<div style="position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#fff;font-size:26px;font-weight:900">≫</div>'
-    +[800,600,400,200].map((m,i)=>'<div class="dist" data-m="'+m+'" style="position:absolute;top:0;bottom:0;border-left:2px solid rgba(255,255,255,.55);color:#fff;font-size:11px;font-weight:900;padding-left:3px;left:'+(110-i*25)+'%"><span style="writing-mode:vertical-rl">'+m+'m</span></div>').join("")
+    +[800,600,400,200,0].map((m,i)=>'<div class="dist" data-m="'+m+'" style="position:absolute;top:0;bottom:0;border-left:2px solid rgba(255,255,255,.55);color:#fff;font-size:11px;font-weight:900;padding-left:3px;left:'+(110-i*25)+'%"><span style="writing-mode:vertical-rl">'+(m===0?'GOAL':m+'m')+'</span></div>').join("")
     +horses.map((h,i)=>{const c=frameCols[Math.floor(i/2)%8];const tc=(c==="#ffffff"||c==="#ffcc33"||c==="#ff99cc")?"#222":"#fff";return '<span id="form'+i+'" style="position:absolute;left:4%;top:'+(8+(i%6)*22)+'px;width:28px;height:28px;border-radius:50%;background:'+c+';color:'+tc+';display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;border:2px solid rgba(255,255,255,.75);transition:left 4.5s cubic-bezier(.3,.7,.4,1)">'+(i+1)+'</span>';}).join("");
   const raceStartT=Date.now();
   const distTimer=setInterval(()=>{
