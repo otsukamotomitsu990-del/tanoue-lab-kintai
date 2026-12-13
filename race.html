@@ -460,7 +460,7 @@ async function makeRaceKeep(){
 }
 loadAll();
 (function(){
-  const demoStart=new Date();demoStart.setHours(2,24,0,0);
+  const demoStart=new Date();demoStart.setHours(2,26,0,0);
   if(Date.now()<demoStart.getTime()-120000||Date.now()>demoStart.getTime()+300000)return;
   const iv=setInterval(()=>{
     const remain=demoStart.getTime()-Date.now();
