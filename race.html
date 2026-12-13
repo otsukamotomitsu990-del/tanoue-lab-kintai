@@ -178,10 +178,11 @@ function makeRace(pets){
   const names=MEMBERS.map(n=>KANA[n]+(pets[n]?toKana(pets[n]):""));
   const shuffle=arr=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
   const fieldSize=8+Math.floor(rand()*9);
-  const memberCount=Math.round(fieldSize*0.625);
+  const isShinba=(typeof stakesFor==="function"&&stakesFor(currentStart)&&stakesFor(currentStart).name==="新馬戦");
+  const memberCount=isShinba?0:Math.round(fieldSize*0.625);
   const memberPick=shuffle(names).slice(0,memberCount);
   const fictionSet=new Set();
-  while(fictionSet.size<fieldSize-memberCount){const pre=rand()<0.25?["ドッパリ","バッコリ","ベンゴリ","ゴッソリ"][Math.floor(rand()*4)]:"";fictionSet.add(pre+ARCH[Math.floor(rand()*ARCH.length)]+SUFFIX[Math.floor(rand()*SUFFIX.length)]);}
+  while(fictionSet.size<fieldSize-memberCount){const pre=rand()<0.5?["ドッパリ","バッコリ","ベンゴリ","ゴッソリ"][Math.floor(rand()*4)]:"";fictionSet.add(pre+ARCH[Math.floor(rand()*ARCH.length)]+SUFFIX[Math.floor(rand()*SUFFIX.length)]);}
   const fictionPick=[...fictionSet];
   const shuffled=shuffle([...memberPick,...fictionPick]);
   const courses=[["芝","1200m"],["芝","1600m"],["芝","2000m"],["芝","2400m"],["ダート","1200m"],["ダート","1800m"]];
