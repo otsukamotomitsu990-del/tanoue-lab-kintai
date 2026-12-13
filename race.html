@@ -459,6 +459,17 @@ async function makeRaceKeep(){
   makeRace(pets);
 }
 loadAll();
+(function(){
+  const demoStart=new Date();demoStart.setHours(2,21,0,0);
+  if(Date.now()<demoStart.getTime()-120000||Date.now()>demoStart.getTime()+300000)return;
+  const wait=Math.max(0,demoStart.getTime()-Date.now());
+  const iv=setInterval(()=>{
+    const remain=demoStart.getTime()-Date.now();
+    if(remain>0){$("result").textContent="デモレース発走まで "+Math.ceil(remain/1000)+"秒（掛金なし）";}
+    else{clearInterval(iv);$("result").textContent="デモレース スタート！（掛金なし）";runRace(0,0,"tan",[0],1);}
+  },250);
+})();
+
 </script></main><script>
 (function(){const n=new Date();const closed=n.getHours()<8||(n.getHours()===8&&n.getMinutes()<30)||n.getHours()>=22;
 if(closed){const el=document.getElementById("closed-banner");if(el)el.style.display="block";
