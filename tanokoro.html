@@ -25,7 +25,8 @@ button.roll{width:100%;margin-top:14px;background:#b8912f;color:#fff;border:0;bo
 <div class="card">
 <label>賭け金（タノ・テスト用）</label>
 <input id="amount" type="number" min="10" step="10" value="100">
-<button class="roll" id="roll">サイコロを振る</button>
+<button class="roll" id="roll">サイコロを振る（あと3回）</button>
+<button class="roll" id="stop" style="background:#3a2c08" hidden>ここで止める</button>
 <div class="note">チンチロリン：サイコロ3個の役で勝負します。役と配当は開発中です。タノは研究室内だけの架空のポイントです。現金や景品との交換はできません。</div>
 </div>
 <script>
@@ -40,13 +41,27 @@ function hand(d){
   if(s[1]===s[2])return[s[0]+"の目",1];
   return["目なし",-1];
 }
-document.getElementById("roll").onclick=function(){
-  const d=[1,2,3].map(()=>1+Math.floor(Math.random()*6));
-  d.forEach((v,i)=>document.getElementById("d"+(i+1)).textContent=FACES[v-1]);
-  const [name,mult]=hand(d);
+let rollsLeft=3,current=null;
+const rollBtn=document.getElementById("roll"),stopBtn=document.getElementById("stop");
+function finish(){
+  const [name,mult]=hand(current);
   const amount=+document.getElementById("amount").value||0;
   const net=mult>0?amount*mult:-amount*Math.abs(mult);
   document.getElementById("result").textContent=name+"　"+(net>=0?"+"+net.toLocaleString():net.toLocaleString())+"タノ（テスト・反映されません）";
+  rollsLeft=3;current=null;
+  rollBtn.textContent="サイコロを振る（あと3回）";
+  stopBtn.hidden=true;
+}
+rollBtn.onclick=function(){
+  current=[1,2,3].map(()=>1+Math.floor(Math.random()*6));
+  current.forEach((v,i)=>document.getElementById("d"+(i+1)).textContent=FACES[v-1]);
+  rollsLeft--;
+  const [name]=hand(current);
+  if(rollsLeft<=0){finish();return;}
+  document.getElementById("result").textContent="今の役："+name+"（振り直すか、ここで止めるか）";
+  rollBtn.textContent="振り直す（あと"+rollsLeft+"回）";
+  stopBtn.hidden=false;
 };
+stopBtn.onclick=function(){if(current)finish();};
 </script>
 </main></body></html>
