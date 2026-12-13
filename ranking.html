@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>タノを稼ごう — 田上研究室 累計資産ランキング</title>
+<title>タノを稼ごう — 田上研究室 総資産ランキング</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -114,13 +114,13 @@
   <p class="eyebrow">TANOUE LABORATORY</p>
   <h1>タノを稼ごう</h1>
   <div class="rule"></div>
-  <p class="sub">田上研究室 累計資産ランキング</p>
+  <p class="sub">田上研究室 総資産ランキング</p>
   <p class="rate">時給 1,200 タノ ／ 1日合計8時間超は 1.5倍 ／ 早朝（6時〜10時）は 1.25倍 ／ 連続16時間で自動退勤</p>
 </header>
 <main>
   <div id="updates" style="text-align:center;font-size:12px;color:#8a8474;margin:0 0 14px;min-height:1.4em;transition:opacity .6s"></div>
   <section>
-    <h2>累計資産ランキング</h2>
+    <h2>総資産ランキング</h2>
     <p class="cap">リアルタイム集計 ・ 勤務中の給与は1秒ごとに増えます<br>※記録の反映には数分かかることがあります<br>※16時間を超えると自動で退勤扱いになり、「退勤漏れ？」バッジがつきます</p>
     <table>
       <thead><tr><th>順位</th><th>名前</th><th>滞在</th><th>出勤</th><th style="text-align:right">給与</th></tr></thead>
@@ -170,7 +170,7 @@
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
 const IDEAS_CSV = "https://docs.google.com/spreadsheets/d/1CqEWQVp0Wx7icRksft0QNOD06DFmD5dY-S2oqPFsnbc/gviz/tq?tqx=out:csv&gid=1856421336";
 const HOURLY = 1200;
-let events = []; let petNames = {};
+let events = []; let petNames = {}; let casinoNet = {};
 function parseCSV(text) {
   const rows = []; let row = [], cur = "", inQ = false;
   for (let i = 0; i < text.length; i++) {
@@ -207,6 +207,14 @@ async function load() {
         if (c[1]) petNames[c[1]] = c[2] || "";
       });
     } catch (e) {}
+    try {
+      const cr = await fetch("https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591&t=" + Date.now());
+      casinoNet = {};
+      (await cr.text()).trim().split(/\r?\n/).slice(1).forEach(line => {
+        const c = line.split(",").map(x => x.replace(/^"|"$/g, "").trim());
+        if (c[1]) casinoNet[c[1]] = (casinoNet[c[1]] || 0) + (+c[2] || 0);
+      });
+    } catch (e) {}
     document.getElementById("updated").textContent =
       "最終更新 " + new Date().toLocaleTimeString("ja-JP") + "（30秒ごとに自動更新）";
   } catch (e) {
@@ -215,6 +223,14 @@ async function load() {
       (await pr.text()).trim().split(/\r?\n/).slice(1).forEach(line => {
         const c = line.split(",").map(x => x.replace(/^"|"$/g, "").trim());
         if (c[1]) petNames[c[1]] = c[2] || "";
+      });
+    } catch (e) {}
+    try {
+      const cr = await fetch("https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591&t=" + Date.now());
+      casinoNet = {};
+      (await cr.text()).trim().split(/\r?\n/).slice(1).forEach(line => {
+        const c = line.split(",").map(x => x.replace(/^"|"$/g, "").trim());
+        if (c[1]) casinoNet[c[1]] = (casinoNet[c[1]] || 0) + (+c[2] || 0);
       });
     } catch (e) {}
     document.getElementById("updated").textContent = "データの取得に失敗しました";
@@ -295,16 +311,16 @@ function render() {
     const todayKey = now.getFullYear() + "/" + (now.getMonth()+1) + "/" + now.getDate();
     if (working && (byDay[todayKey] || 0) > 8) overtime = true;
     const night = working && (now.getHours() >= 6 && now.getHours() < 10);
-    return { name, hours, pay, count: ss.length, working, overtime, night, missed, payByDay };
-  }).sort((a,b) => b.pay - a.pay);
+    return { name, hours, pay, casino: casinoNet[name] || 0, total: pay + (casinoNet[name] || 0), count: ss.length, working, overtime, night, missed, payByDay };
+  }).sort((a,b) => b.total - a.total);
 
   document.getElementById("rows").innerHTML = rows.length ? rows.map((r, i) =>
     '<tr><td class="rank">' + (i+1) + '</td>' +
     '<td class="name">' + (i===0 ? '<span class="crown">♛</span>' : '') + esc(r.name) +
       ((r.missed ? '<span class="badge missed">退勤漏れ？</span>' : '') + (r.overtime && !r.missed ? '<span class="badge over">残業中</span>' : '') + (r.night && !r.missed ? '<span class="badge night">🌅 早朝1.25倍</span>' : '') + (!r.overtime && !r.night && !r.missed && r.working ? '<span class="badge work">勤務中</span>' : '')) + '</td>' +
     '<td class="num">' + r.hours.toFixed(1) + 'h</td><td class="num">' + r.count + '回</td>' +
-    '<td class="pay">' + odoHTML(r.name, r.pay) + '<small>タノ</small></td></tr>'
-  ).join("") + '<tr style="border-top:2px solid var(--gold)"><td colspan="4" style="font-weight:900;padding-top:14px">💵 研究室全体の合計タノ</td><td class="pay" style="padding-top:14px">' + odoHTML('__total', rows.reduce((a,r)=>a+r.pay,0)) + '<small>タノ</small></td></tr>' : '<tr><td colspan="5" class="empty">まだ記録がありません</td></tr>';
+    '<td class="pay">' + odoHTML(r.name, r.total) + '<small>タノ</small>' + (r.casino ? '<div style="font-size:11px;font-weight:700;color:' + (r.casino > 0 ? '#1e7d46' : '#c0392b') + '">カジノ ' + (r.casino > 0 ? '+' : '') + r.casino.toLocaleString() + '</div>' : '') + '</td></tr>'
+  ).join("") + '<tr style="border-top:2px solid var(--gold)"><td colspan="4" style="font-weight:900;padding-top:14px">💵 研究室全体の合計タノ</td><td class="pay" style="padding-top:14px">' + odoHTML('__total', rows.reduce((a,r)=>a+r.total,0)) + '<small>タノ</small></td></tr>' : '<tr><td colspan="5" class="empty">まだ記録がありません</td></tr>';
 
   animateOdo();
   // 日ごとの推移（累計線グラフ）
