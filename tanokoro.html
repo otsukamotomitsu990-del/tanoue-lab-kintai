@@ -62,8 +62,8 @@ function finish(){
   let net;
   if(h.rank>parent.rank)net=amount*h.mult;
   else if(h.rank<parent.rank)net=-amount*(h.name==="ヒフミ"?2:parent.mult);
-  else net=-amount;
-  document.getElementById("result").textContent="あなたの役："+h.name+"　"+(net>=0?"勝ち +"+net.toLocaleString():"負け "+net.toLocaleString())+"タノ（テスト・反映されません）";
+  else net=0;
+  document.getElementById("result").textContent="あなたの役："+h.name+"　"+(net>0?"勝ち +"+net.toLocaleString():net<0?"負け "+net.toLocaleString():"引き分け（賭け金返却）")+"タノ（テスト・反映されません）";
   rollsLeft=3;current=null;parent=null;
   rollBtn.textContent="サイコロを振る（あと3回）";
   stopBtn.hidden=true;
