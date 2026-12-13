@@ -206,15 +206,31 @@ function makeRace(pets){
   if(window._raceTimer)clearTimeout(window._raceTimer);
   window._raceTimer=setTimeout(()=>runRace(0,0,"tan",[window._winner],1),Math.max(0,currentStart.getTime()-Date.now()));
 }
+function stakesFor(start){
+  const NAMES=["タノステークス","田上記念","バトラカカップ","ゼミ室ステークス","シメキリ記念","コーヒーカップ","模型制作ステークス","朝活記念","連勤ステークス","総資産カップ","西中洲ステークス","大橋記念","九大カップ","芸工ステークス","修論記念","ゼミ発表カップ","図面ステークス","模型記念","徹夜カップ","早起きステークス","昼休み記念","夕焼けカップ","金曜ステークス","月曜記念","週末カップ","卒業ステークス","就活記念","内定カップ","研究室ステークス","先輩記念","後輩カップ"];
+  const d=new Date(start.getFullYear(),start.getMonth(),start.getDate());
+  const dow=(d.getDay()+6)%7;
+  const monday=new Date(d.getTime()-dow*86400000);
+  const weekSeed=Math.floor(monday.getTime()/86400000);
+  const r=rng(weekSeed*7919+13);
+  const slots=[];
+  for(let day=0;day<7;day++)for(let i=0;i<40;i++)slots.push(day*40+i);
+  for(let i=slots.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
+  const names=[...NAMES];
+  for(let i=names.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[names[i],names[j]]=[names[j],names[i]];}
+  const plan={};
+  const grades=[...Array(2).fill("TⅠ"),...Array(4).fill("TⅡ"),...Array(8).fill("TⅢ")];
+  grades.forEach((g,i)=>{plan[slots[i]]={name:names[i],grade:g};});
+  const slot=dow*40+((start.getHours()-9)*3+start.getMinutes()/20);
+  return plan[slot]||null;
+}
 function updateClock(){
   if(!currentStart)return;
   const now=new Date(),deadline=new Date(currentStart.getTime()-60000);
   const fmt=d=>d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");
   const remain=Math.max(0,Math.floor((deadline-now)/1000));
-  const stakesNames=["タノステークス","田上記念","バトラカカップ","ゼミ室ステークス","シメキリ記念","コーヒーカップ","模型制作ステークス","朝活記念","連勤ステークス","総資産カップ"];
-  const sr=rng(Math.floor(currentStart.getTime()/60000)+777)();
-  const grade=sr<0.03?"TⅠ":sr<0.08?"TⅡ":sr<0.18?"TⅢ":"";
-  const stakes=grade?"　🏆 "+stakesNames[Math.floor(sr*100)%stakesNames.length]+"（"+grade+"）":"";
+  const stakesInfo=stakesFor(currentStart);
+  const stakes=stakesInfo?"　🏆 "+stakesInfo.name+"（"+stakesInfo.grade+"）":"";
   const cond=stakes+(window._raceCond?("　"+window._raceCond.course.join(" ")+"　天気："+window._raceCond.weather[0]+"　馬場："+window._raceCond.weather[1]):"");
   $("clock").textContent="次のレースは"+fmt(currentStart)+"から（"+raceLabel(currentStart)+"）"+cond+"　投票締め切りまで "+Math.floor(remain/60)+"分"+String(remain%60).padStart(2,"0")+"秒";
   if(remain<=0&&!racing&&Date.now()>currentStart.getTime()+70000)makeRaceKeep();
