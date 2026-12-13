@@ -39,7 +39,7 @@ button.start:disabled{opacity:.5}
 <b style="display:block;margin-top:14px">出走馬（タップで選択）</b><div id="horses"></div>
 <label style="display:block;margin-top:12px">賭け金（タノ）</label>
 <input id="amount" type="number" min="10" max="3000" step="10" value="100">
-<button class="start" id="start">投票する</button>
+<button class="start" id="start">まとめて投票する</button>
 <div class="note">勝ち負けはカジノ収支に記録されます。</div>
 </div>
 <form id="betform" method="post" target="frame" action="https://docs.google.com/forms/d/e/1FAIpQLSeKYSnwnjFUfA92M_gQnMpvno0vPwOIG3LM_WJM5xjbVo-Wkw/formResponse" hidden>
@@ -234,7 +234,8 @@ function updateClock(){
   const remain=Math.max(0,Math.floor((deadline-now)/1000));
   const stakesNames=["タノステークス","田上記念","バトラカカップ","ゼミ室ステークス","シメキリ記念","コーヒーカップ","模型制作ステークス","朝活記念","連勤ステークス","総資産カップ"];
   const sr=rng(Math.floor(currentStart.getTime()/60000)+777)();
-  const stakes=sr<0.18?"　🏆 "+stakesNames[Math.floor(sr*100)%stakesNames.length]:"";
+  const grade=sr<0.03?"TⅠ":sr<0.08?"TⅡ":sr<0.18?"TⅢ":"";
+  const stakes=grade?"　🏆 "+stakesNames[Math.floor(sr*100)%stakesNames.length]+"（"+grade+"）":"";
   const cond=stakes+(window._raceCond?("　"+window._raceCond.course.join(" ")+"　天気："+window._raceCond.weather[0]+"　馬場："+window._raceCond.weather[1]):"");
   $("clock").textContent="次のレースは"+fmt(currentStart)+"から（"+raceLabel(currentStart)+"）"+cond+"　投票締め切りまで "+Math.floor(remain/60)+"分"+String(remain%60).padStart(2,"0")+"秒";
   if(remain<=0&&!racing&&Date.now()>currentStart.getTime()+70000)makeRaceKeep();
@@ -334,6 +335,20 @@ async function hashPin(n,pin){
   const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("tano-casino:"+n+":"+pin));
   return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
 }
+let cart=[];
+function renderCart(){
+  const el=$("cart");
+  el.innerHTML=cart.length?'<div style="margin:8px 0">'+cart.map((c,i)=>'<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12)"><span>'+BET_TYPES[c.type].label+" "+c.picks.map(x=>(x+1)+"番").join("→")+"　"+c.amount.toLocaleString()+"タノ（"+c.odds+"倍）</span><button data-i="+i+' style="background:none;border:none;color:#e88;cursor:pointer;font-family:inherit">削除</button></div>').join("")+'<div style="text-align:right;font-weight:900;color:#e8c96a;padding-top:6px">合計 '+cart.reduce((a,c)=>a+c.amount,0).toLocaleString()+'タノ</div></div>':"";
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.i,1);renderCart();});
+}
+$("addcart").onclick=()=>{
+  if(picks.length!==BET_TYPES[betType].need){$("result").textContent=BET_TYPES[betType].need+"頭選んでください";return;}
+  const amount=Math.floor(+$("bet").value||0);
+  if(amount<10||amount>3000){$("result").textContent="掛け金は10〜3,000タノです";return;}
+  cart.push({type:betType,picks:[...picks],odds:currentOdds(),amount});
+  picks=[];renderHorses();renderCart();
+  $("result").textContent="リストに追加しました。別の買い方も続けて選べます";
+};
 $("start").onclick=async()=>{
   if(racing)return;
   const n=sel.value,pin=$("pin").value.trim(),amount=+$("amount").value;
