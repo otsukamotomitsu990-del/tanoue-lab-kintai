@@ -489,13 +489,13 @@ loadAll();
 (function(){const n=new Date();const closed=n.getHours()<8||(n.getHours()===8&&n.getMinutes()<30)||n.getHours()>=22;
 if(closed){const el=document.getElementById("closed-banner");if(el)el.style.display="block";
 document.querySelectorAll("a").forEach(a=>{if(a.href.includes("race.html")||a.href.includes("keiba.html")){a.style.opacity=".45";a.style.filter="grayscale(.6)";}});}})();
-</script><style>@keyframes tanoRainbow{0%{opacity:0;background-position:0% 50%}15%{opacity:.85}33%{opacity:0}48%{opacity:.85}66%{opacity:0}82%{opacity:.85}100%{opacity:0;background-position:100% 50%}}</style>
+</script><style>@keyframes tanoRainbow{0%{opacity:0;background-position:0% 50%}25%{opacity:.85}50%{opacity:0}75%{opacity:.85}100%{opacity:0;background-position:100% 50%}}</style>
 <script>
 window.celebrate=function(){
   let f=document.getElementById("tano-flash");
   if(!f){f=document.createElement("div");f.id="tano-flash";
     f.style.cssText="position:fixed;inset:0;opacity:0;pointer-events:none;z-index:999;background:linear-gradient(120deg,#ff0000,#ff7f00,#ffff00,#00c853,#2979ff,#7b1fa2,#ff0000);background-size:300% 300%";
     document.body.appendChild(f);}
-  f.style.animation="none";void f.offsetWidth;f.style.animation="tanoRainbow 1.8s ease-out";
+  f.style.animation="none";void f.offsetWidth;f.style.animation="tanoRainbow 0.9s ease-out";
 };
 </script></body></html>
