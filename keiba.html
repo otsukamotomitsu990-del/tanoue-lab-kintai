@@ -456,7 +456,7 @@ function runRace(pick,amount,myType,myPicks,odds){
     const payout=win?Math.floor(amount*odds):0;
     casinoNet[sel.value]=(casinoNet[sel.value]||0)+payout;
     $("result").textContent="1着 "+horses[order[0]].name+"　2着 "+horses[order[1]].name+"　3着 "+horses[order[2]].name+"　"+(win?"🎉 +"+(payout-amount).toLocaleString()+"タノ":"💸 -"+amount.toLocaleString()+"タノ");
-    if(win)celebrate();
+    if(win)celebrate(payout);
     showBalance();
     const probs=horses.map(h=>h.prob);
     const pay=(type,pk)=>Math.floor(100*Math.max(1.1,Math.round(0.8/betProb(type,pk,probs)*10)/10));
@@ -489,13 +489,31 @@ loadAll();
 (function(){const n=new Date();const closed=n.getHours()<8||(n.getHours()===8&&n.getMinutes()<30)||n.getHours()>=22;
 if(closed){const el=document.getElementById("closed-banner");if(el)el.style.display="block";
 document.querySelectorAll("a").forEach(a=>{if(a.href.includes("race.html")||a.href.includes("keiba.html")){a.style.opacity=".45";a.style.filter="grayscale(.6)";}});}})();
-</script><style>@keyframes tanoRainbow{0%{opacity:0;background-position:0% 50%}25%{opacity:.85}50%{opacity:0}75%{opacity:.85}100%{opacity:0;background-position:100% 50%}}</style>
+</script><style>
+@keyframes tanoFall{0%{transform:translateY(-30px) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(360deg);opacity:0}}
+.tano-coin{position:fixed;top:-24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a8,#e8c96a 60%,#b8912f);animation:tanoFall linear forwards;pointer-events:none;z-index:999}
+</style>
 <script>
-window.celebrate=function(){
-  let f=document.getElementById("tano-flash");
-  if(!f){f=document.createElement("div");f.id="tano-flash";
-    f.style.cssText="position:fixed;inset:0;opacity:0;pointer-events:none;z-index:999;background:linear-gradient(120deg,#ff0000,#ff7f00,#ffff00,#00c853,#2979ff,#7b1fa2,#ff0000);background-size:300% 300%";
-    document.body.appendChild(f);}
-  f.style.animation="none";void f.offsetWidth;f.style.animation="tanoRainbow 0.9s ease-out";
+window.celebrate=function(amount){
+  amount=amount||0;
+  const n=amount<1000?8:amount<5000?20:amount<10000?45:70;
+  const size=amount<1000?10:amount<5000?13:amount<10000?16:19;
+  for(let i=0;i<n;i++){
+    const c=document.createElement("div");c.className="tano-coin";
+    const s=size*(0.7+Math.random()*0.6);
+    c.style.width=s+"px";c.style.height=s+"px";
+    c.style.left=(Math.random()*96)+"vw";
+    c.style.animationDuration=(1.4+Math.random())+"s";
+    c.style.animationDelay=(Math.random()*0.5)+"s";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3200);
+  }
+  if(amount>=10000){
+    const f=document.createElement("div");
+    f.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:998;background:linear-gradient(120deg,#ff0000,#ff7f00,#ffff00,#00c853,#2979ff,#7b1fa2);opacity:0;transition:opacity .18s";
+    document.body.appendChild(f);
+    [0,300,600].forEach((t,i)=>setTimeout(()=>f.style.opacity=i%2?"0":"0.55",t));
+    setTimeout(()=>{f.style.opacity="0";setTimeout(()=>f.remove(),300);},900);
+  }
 };
 </script></body></html>
