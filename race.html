@@ -461,6 +461,19 @@ async function makeRaceKeep(){
 }
 loadAll();
 (function(){
+  const times=[[2,40],[3,0]];
+  times.forEach(([h,m])=>{
+    const demoStart=new Date();demoStart.setHours(h,m,0,0);
+    if(Date.now()<demoStart.getTime()-600000||Date.now()>demoStart.getTime())return;
+    const iv=setInterval(()=>{
+      const remain=demoStart.getTime()-Date.now();
+      if(remain>0){$("result").textContent="デモレース発走まで "+Math.floor(remain/60000)+":"+String(Math.floor(remain/1000)%60).padStart(2,"0")+"（掛金なし）";}
+      else if(horses.length){clearInterval(iv);$("result").textContent="デモレース スタート！（掛金なし）";runRace(0,0,"tan",[0],1);}
+    },250);
+  });
+})();
+
+(function(){
   try{
     const last=JSON.parse(localStorage.getItem("tano-last-result")||"null");
     if(last){
