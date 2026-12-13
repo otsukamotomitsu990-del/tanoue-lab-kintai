@@ -172,7 +172,7 @@
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
 const IDEAS_CSV = "https://docs.google.com/spreadsheets/d/1CqEWQVp0Wx7icRksft0QNOD06DFmD5dY-S2oqPFsnbc/gviz/tq?tqx=out:csv&gid=1856421336";
 const HOURLY = 1200;
-let events = []; let petNames = {}; let casinoNet = {};
+let events = []; let petNames = {}; let casinoNet = {}; let daycareDays = {};
 function keibaPayout(desc){
   const parts=(desc||"").split("|");
   if(parts[0]!=="KEIBA"&&parts[0]!=="KEIBA2")return 0;
@@ -239,10 +239,11 @@ async function load() {
     } catch (e) {}
     try {
       const cr = await fetch("https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591&t=" + Date.now());
-      casinoNet = {};
+      casinoNet = {}; daycareDays = {};
       (await cr.text()).trim().split(/\r?\n/).slice(1).forEach(line => {
         const c = line.split(",").map(x => x.replace(/^"|"$/g, "").trim());
         if (c[1]) casinoNet[c[1]] = (casinoNet[c[1]] || 0) + (+c[2] || 0) + keibaPayout(c[3] || "");
+        if (c[1] && (c[3] || "").startsWith("DAYCARE|")) (daycareDays[c[1]] = daycareDays[c[1]] || new Set()).add(c[3].split("|")[1]);
       });
     } catch (e) {}
     document.getElementById("updated").textContent =
@@ -257,10 +258,11 @@ async function load() {
     } catch (e) {}
     try {
       const cr = await fetch("https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591&t=" + Date.now());
-      casinoNet = {};
+      casinoNet = {}; daycareDays = {};
       (await cr.text()).trim().split(/\r?\n/).slice(1).forEach(line => {
         const c = line.split(",").map(x => x.replace(/^"|"$/g, "").trim());
         if (c[1]) casinoNet[c[1]] = (casinoNet[c[1]] || 0) + (+c[2] || 0) + keibaPayout(c[3] || "");
+        if (c[1] && (c[3] || "").startsWith("DAYCARE|")) (daycareDays[c[1]] = daycareDays[c[1]] || new Set()).add(c[3].split("|")[1]);
       });
     } catch (e) {}
     document.getElementById("updated").textContent = "データの取得に失敗しました";
@@ -385,6 +387,7 @@ function render() {
   for (const e of events) {
     if (e.type === "入室") (attendDays[e.name] = attendDays[e.name] || new Set()).add(dayKey(e.t));
   }
+  for (const n in daycareDays) daycareDays[n].forEach(d => (attendDays[n] = attendDays[n] || new Set()).add(d));
   const streakOf = name => {
     const days = attendDays[name] || new Set();
     let streak = 0;

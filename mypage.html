@@ -35,6 +35,11 @@ button{width:100%;margin-top:10px;background:#1b2334;color:#e8c96a;border:0;bord
 </div></div>
 <div class="card"><b>よくいる時間帯</b><div class="bars" id="bars"></div><div class="hours" id="hourlabels"></div>
 <div class="note" id="peakhour"></div></div>
+<div class="card"><b>🏠 タノモンセンター</b>
+<div class="note" style="margin-top:6px">1日5,000タノで相棒をお預かり。預けた日は来なくても死なず、お腹も空きません（連勤も維持）。</div>
+<input type="date" id="dcdate" style="margin-top:10px">
+<button id="dcbtn" style="width:100%;margin-top:10px;background:#b8912f;color:#fff;border:0;border-radius:12px;padding:13px;font-weight:900;font-family:inherit">この日に預ける（5,000タノ）</button>
+<div class="note" id="dcmsg"></div></div>
 <div class="card"><b>相棒に名前をつける</b>
 <div style="margin-top:10px"><input id="petinput" maxlength="12" placeholder="相棒の名前"></div>
 <button id="petsave">保存する</button>
@@ -156,5 +161,19 @@ document.getElementById("petsave").onclick=()=>{
   document.getElementById("petnote").textContent="保存しました。反映まで数分かかることがあります。";
   loadPet();
 };
+const dc=document.getElementById("dcdate");
+const tomorrow=new Date(Date.now()+86400000);
+dc.value=tomorrow.getFullYear()+"-"+String(tomorrow.getMonth()+1).padStart(2,"0")+"-"+String(tomorrow.getDate()).padStart(2,"0");
+document.getElementById("dcbtn").onclick=()=>{
+  if(!dc.value)return;
+  const f=document.createElement("form");f.method="post";f.target="dcframe";
+  f.action="https://docs.google.com/forms/d/e/1FAIpQLSeKYSnwnjFUfA92M_gQnMpvno0vPwOIG3LM_WJM5xjbVo-Wkw/formResponse";
+  const add=(n,v)=>{const i=document.createElement("input");i.name=n;i.value=v;f.appendChild(i);};
+  const d=new Date(dc.value+"T00:00:00");
+  const key=d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate();
+  add("entry.1868926729",name);add("entry.1626875731",-5000);add("entry.1570598213","DAYCARE|"+key);
+  document.body.appendChild(f);f.submit();
+  document.getElementById("dcmsg").textContent=key+" にお預かりしました（-5,000タノ）";
+};
 main();
-</script></main></body></html>
+</script><iframe name="dcframe" hidden></iframe></main></body></html>
