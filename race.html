@@ -176,9 +176,11 @@ function makeRace(pets){
   const rand=rng(Math.floor(currentStart.getTime()/60000));
   const names=MEMBERS.map(n=>KANA[n]+(pets[n]?toKana(pets[n]):""));
   const shuffle=arr=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-  const memberPick=shuffle(names).slice(0,10);
+  const fieldSize=8+Math.floor(rand()*9);
+  const memberCount=Math.round(fieldSize*0.625);
+  const memberPick=shuffle(names).slice(0,memberCount);
   const fictionSet=new Set();
-  while(fictionSet.size<6)fictionSet.add(ARCH[Math.floor(rand()*ARCH.length)]+SUFFIX[Math.floor(rand()*SUFFIX.length)]);
+  while(fictionSet.size<fieldSize-memberCount)fictionSet.add(ARCH[Math.floor(rand()*ARCH.length)]+SUFFIX[Math.floor(rand()*SUFFIX.length)]);
   const fictionPick=[...fictionSet];
   const shuffled=shuffle([...memberPick,...fictionPick]);
   const courses=[["芝","1200m"],["芝","1600m"],["芝","2000m"],["芝","2400m"],["ダート","1200m"],["ダート","1800m"]];
@@ -193,7 +195,7 @@ function makeRace(pets){
     const style=styles[hn%4];
     const turfGood=hn%3!==0; // 芝得意かどうか
     const mudGood=(hn>>3)%3===0; // 道悪得意
-    let strength=Math.exp((rand()-0.5)*2.2);
+    let strength=Math.exp((rand()-0.5)*3.4);
     if(course[0]==="芝"&&turfGood)strength*=1.25;
     if(course[0]==="ダート"&&!turfGood)strength*=1.25;
     if(weather[1]!=="良"&&mudGood)strength*=1.3;
