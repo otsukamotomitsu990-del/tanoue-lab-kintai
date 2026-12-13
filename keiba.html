@@ -25,7 +25,7 @@ button.start:disabled{opacity:.5}
 </style></head><body><main>
 <a href="./ranking.html">← ランキングに戻る</a>　<a href="./race.html">🏟 レース観戦へ →</a>
 <h1>🐎 田上競馬場 投票所</h1>
-<div class="note">16頭立て。単勝・複勝・ワイド・馬連・馬単・三連単・三連複。当たればオッズ倍（賭け金込み）。1回の上限3,000タノ。9時〜22時に20分ごと発走、投票締め切りは発走1分前。</div><a href="./race.html" style="display:block;text-align:center;background:#b8912f;color:#fff;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-top:12px">🏟 レース観戦へ →</a><div class="card"><b>本日のレース（タップで選択）</b><div id="schedule" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"></div></div><div id="clock" style="font-weight:900;font-size:17px;margin-top:10px"></div>
+<div class="note">16頭立て。単勝・複勝・ワイド・馬連・馬単・三連単・三連複。当たればオッズ倍（賭け金込み）。1回の上限3,000タノ。9時〜22時に20分ごと発走、投票締め切りは発走1分前。</div><a href="./race.html" style="display:block;text-align:center;background:#b8912f;color:#fff;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-top:12px">🏟 レース観戦へ →</a><div class="card"><b>本日のレース（タップで選択）</b><div id="schedule" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"></div></div><div id="closed-banner" style="display:none;background:#c0392b;color:#fff;border-radius:12px;padding:16px;font-weight:900;text-align:center;margin-top:12px;font-size:17px">本日は閉場<br><span style="font-size:13px;font-weight:700">投票場は朝8:30開場、9:00から発走</span></div><div id="clock" style="font-weight:900;font-size:17px;margin-top:10px"></div>
 <div id="track" hidden></div>
 <div id="result"></div><div class="card"><b>あなたの投票（次のレース）</b><div id="mybets" class="note">確認中…</div></div><div id="payout"></div><div id="commentary" style="margin-top:10px;background:rgba(255,253,248,.08);border-radius:12px;padding:12px;font-size:14px;line-height:1.8;min-height:3em"></div>
 <div class="card">
@@ -235,7 +235,7 @@ function updateClock(){
   const stakesNames=["タノステークス","田上記念","バトラカカップ","ゼミ室ステークス","シメキリ記念","コーヒーカップ","模型制作ステークス","朝活記念","連勤ステークス","総資産カップ"];
   const sr=rng(Math.floor(currentStart.getTime()/60000)+777)();
   const stakes=sr<0.18?"　🏆 "+stakesNames[Math.floor(sr*100)%stakesNames.length]:"";
-  const cond=stakes+(window._raceCond?("　"+window._raceCond.course.join(" ")+"　天気："+window._raceCond.weather[0]+"　馬場："+window._raceCond.weather[1]:"");
+  const cond=stakes+(window._raceCond?("　"+window._raceCond.course.join(" ")+"　天気："+window._raceCond.weather[0]+"　馬場："+window._raceCond.weather[1]):"");
   $("clock").textContent="次のレースは"+fmt(currentStart)+"から（"+raceLabel(currentStart)+"）"+cond+"　投票締め切りまで "+Math.floor(remain/60)+"分"+String(remain%60).padStart(2,"0")+"秒";
   if(remain<=0&&!racing&&Date.now()>currentStart.getTime()+70000)makeRaceKeep();
 }
@@ -428,4 +428,8 @@ async function makeRaceKeep(){
   makeRace(pets);
 }
 loadAll();
-</script></main></body></html>
+</script></main><script>
+(function(){const n=new Date();const closed=n.getHours()<8||(n.getHours()===8&&n.getMinutes()<30)||n.getHours()>=22;
+if(closed){const el=document.getElementById("closed-banner");if(el)el.style.display="block";
+document.querySelectorAll("a").forEach(a=>{if(a.href.includes("race.html")||a.href.includes("keiba.html")){a.style.opacity=".45";a.style.filter="grayscale(.6)";}});}})();
+</script></body></html>

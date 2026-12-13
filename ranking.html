@@ -497,6 +497,7 @@ setInterval(render, 1000);
 </script>
 <script>
 (function(){const n=new Date();const closed=n.getHours()<8||(n.getHours()===8&&n.getMinutes()<30)||n.getHours()>=22;
-if(closed){const el=document.getElementById("keiba-btn");if(el)el.textContent="🐎 田上競馬場（本日は閉場、朝9:00から発走）";}})();
+if(closed){const el=document.getElementById("keiba-btn");if(el){el.textContent="🐎 田上競馬場（本日は閉場、朝9:00から発走）";el.closest("a").style.opacity=".45";el.closest("a").style.filter="grayscale(.6)";}
+document.querySelectorAll("a").forEach(a=>{if(a.href.includes("race.html")){a.style.opacity=".45";a.style.filter="grayscale(.6)";}});}})();
 </script></body>
 </html>
