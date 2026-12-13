@@ -281,8 +281,12 @@ async function showMyBets(){
   const n=sel.value;
   try{
     const r=await fetch(BET_CSV+"&t="+Date.now());
-    const rows=(await r.text()).trim().split(/\r?\n/).slice(1).map(clean)
+    let rows=(await r.text()).trim().split(/\r?\n/).slice(1).map(clean)
       .filter(c=>c[1]===n&&(c[3]||"").startsWith("KEIBA2|"+currentStart.toISOString()));
+    const local=JSON.parse(localStorage.getItem("tano-my-bets")||"[]")
+      .filter(b=>b.name===n&&b.start===currentStart.toISOString());
+    const seen=new Set(rows.map(c=>c[3]));
+    local.forEach(b=>{if(!seen.has(b.desc))rows.push(["",n,"",b.desc]);});
     $("mybets").innerHTML=rows.length?rows.map(c=>{
       const parts=c[3].split("|");
       return BET_TYPES[parts[2]].label+" "+parts[3].split(" ").map(i=>(+i+1)+"番").join("→")+"　"+(+parts[5]).toLocaleString()+"タノ（"+parts[4]+"倍）";
@@ -313,7 +317,10 @@ $("start").onclick=async()=>{
   $("bfname").value=n;$("bfnet").value=-amount;
   $("bfdesc").value="KEIBA2|"+currentStart.toISOString()+"|"+myType+"|"+myPicks.join(" ")+"|"+odds+"|"+amount+"|"+horses.map(x=>x.prob.toFixed(4)).join(" ");
   $("betform").submit();
-  showBalance();
+  const myBets=JSON.parse(localStorage.getItem("tano-my-bets")||"[]");
+  myBets.push({name:n,start:currentStart.toISOString(),desc:$("bfdesc").value});
+  localStorage.setItem("tano-my-bets",JSON.stringify(myBets.slice(-50)));
+  showBalance();showMyBets();
   const wait=currentStart.getTime()-Date.now();
   $("result").textContent=raceLabel(currentStart)+" "+BET_TYPES[myType].label+" "+myPicks.map(i=>horses[i].name).join("→")+"に"+amount.toLocaleString()+"タノ投票しました。発走までお待ちください";
   $("start").disabled=true;
