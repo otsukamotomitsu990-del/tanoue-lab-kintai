@@ -20,7 +20,11 @@ button.roll{width:100%;margin-top:14px;background:#b8912f;color:#fff;border:0;bo
 <a href="./ranking.html">← ランキングに戻る</a>
 <h1>たのころ</h1>
 <div class="beta">⚠ ベータ版・作成中です<br>今はテスト中なので、賭けたタノは記録されず、残高にも反映されません。</div>
-<div class="dice"><div class="die" id="d1">?</div><div class="die" id="d2">?</div><div class="die" id="d3">?</div></div>
+<div style="font-weight:900;color:#cbbd8f">親（CPU）</div>
+<div class="dice" style="margin:12px 0"><div class="die" id="p1" style="width:64px;height:64px;font-size:40px">?</div><div class="die" id="p2" style="width:64px;height:64px;font-size:40px">?</div><div class="die" id="p3" style="width:64px;height:64px;font-size:40px">?</div></div>
+<div id="parent-result" style="font-weight:700;min-height:1.4em"></div>
+<div style="font-weight:900;color:#cbbd8f;margin-top:16px">あなた</div>
+<div class="dice" style="margin:12px 0"><div class="die" id="d1">?</div><div class="die" id="d2">?</div><div class="die" id="d3">?</div></div>
 <div id="result"></div>
 <div class="card">
 <label>賭け金（タノ・テスト用）</label>
@@ -33,32 +37,45 @@ button.roll{width:100%;margin-top:14px;background:#b8912f;color:#fff;border:0;bo
 const FACES=["⚀","⚁","⚂","⚃","⚄","⚅"];
 function hand(d){
   const s=[...d].sort((a,b)=>a-b);
-  if(s[0]===1&&s[1]===1&&s[2]===1)return["ピンゾロ",5];
-  if(s[0]===s[1]&&s[1]===s[2])return["ゾロ目",3];
-  if(s[0]===4&&s[1]===5&&s[2]===6)return["シゴロ",2];
-  if(s[0]===1&&s[1]===2&&s[2]===3)return["ヒフミ",-2];
-  if(s[0]===s[1])return[s[2]+"の目",1];
-  if(s[1]===s[2])return[s[0]+"の目",1];
-  return["目なし",-1];
+  if(s[0]===1&&s[1]===1&&s[2]===1)return{name:"ピンゾロ",rank:100,mult:5};
+  if(s[0]===s[1]&&s[1]===s[2])return{name:"ゾロ目",rank:90,mult:3};
+  if(s[0]===4&&s[1]===5&&s[2]===6)return{name:"シゴロ",rank:80,mult:2};
+  if(s[0]===1&&s[1]===2&&s[2]===3)return{name:"ヒフミ",rank:-10,mult:2};
+  if(s[0]===s[1])return{name:s[2]+"の目",rank:s[2],mult:1};
+  if(s[1]===s[2])return{name:s[0]+"の目",rank:s[0],mult:1};
+  return{name:"目なし",rank:0,mult:1};
 }
-let rollsLeft=3,current=null;
+const rollDice=()=>[1,2,3].map(()=>1+Math.floor(Math.random()*6));
+let rollsLeft=3,current=null,parent=null;
 const rollBtn=document.getElementById("roll"),stopBtn=document.getElementById("stop");
+function showDice(prefix,d){d.forEach((v,i)=>document.getElementById(prefix+(i+1)).textContent=FACES[v-1]);}
+function parentRoll(){
+  let d=rollDice(),h=hand(d),tries=1;
+  while(h.rank===0&&tries<3){d=rollDice();h=hand(d);tries++;}
+  showDice("p",d);
+  document.getElementById("parent-result").textContent="親の役："+h.name;
+  return h;
+}
 function finish(){
-  const [name,mult]=hand(current);
+  const h=hand(current);
   const amount=+document.getElementById("amount").value||0;
-  const net=mult>0?amount*mult:-amount*Math.abs(mult);
-  document.getElementById("result").textContent=name+"　"+(net>=0?"+"+net.toLocaleString():net.toLocaleString())+"タノ（テスト・反映されません）";
-  rollsLeft=3;current=null;
+  let net;
+  if(h.rank>parent.rank)net=amount*h.mult;
+  else if(h.rank<parent.rank)net=-amount*(h.name==="ヒフミ"?2:parent.mult);
+  else net=-amount;
+  document.getElementById("result").textContent="あなたの役："+h.name+"　"+(net>=0?"勝ち +"+net.toLocaleString():"負け "+net.toLocaleString())+"タノ（テスト・反映されません）";
+  rollsLeft=3;current=null;parent=null;
   rollBtn.textContent="サイコロを振る（あと3回）";
   stopBtn.hidden=true;
 }
 rollBtn.onclick=function(){
-  current=[1,2,3].map(()=>1+Math.floor(Math.random()*6));
-  current.forEach((v,i)=>document.getElementById("d"+(i+1)).textContent=FACES[v-1]);
+  if(!parent)parent=parentRoll();
+  current=rollDice();
+  showDice("d",current);
   rollsLeft--;
-  const [name]=hand(current);
-  if(rollsLeft<=0){finish();return;}
-  document.getElementById("result").textContent="今の役："+name+"（振り直すか、ここで止めるか）";
+  const h=hand(current);
+  if(h.rank!==0||rollsLeft<=0){finish();return;}
+  document.getElementById("result").textContent="目なし。振り直せるよ";
   rollBtn.textContent="振り直す（あと"+rollsLeft+"回）";
   stopBtn.hidden=false;
 };
