@@ -292,7 +292,10 @@ function renderBetTypes(){
 function renderHorses(){
   $("horses").innerHTML=horses.map((h,i)=>{
     const pi=picks.indexOf(i);
-    return '<div class="horse'+(pi>=0?' sel':'')+'" data-i="'+i+'"><span class="num">'+(i+1)+'</span>🐎 '+h.name+' <small style="color:#cbbd8f">'+h.style+(h.turfGood?'・芝得意':'・ダート得意')+(h.mudGood?'・道悪得意':'')+'</small>'+(pi>=0?' <b style="color:#e8c96a">'+(betType==="sanrentan"?(pi+1)+"着":"✓")+'</b>':'')+'<span class="odds">'+h.odds.toFixed(1)+'倍</span></div>';
+    const FRAME=[["#ffffff","#14161c"],["#14161c","#ffffff"],["#d92323","#ffffff"],["#1d4fa1","#ffffff"],["#f2c200","#14161c"],["#1e7a4f","#ffffff"],["#e67e22","#ffffff"],["#f2a7c3","#14161c"]];
+    const fc=FRAME[i%8];
+    const pop=[...horses].sort((a,b)=>a.odds-b.odds).indexOf(h)+1;
+    return '<div class="horse'+(pi>=0?' sel':'')+'" data-i="'+i+'"><span style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:'+fc[0]+';color:'+fc[1]+';font-weight:900;font-size:17px;margin-right:8px;border:1px solid rgba(0,0,0,.25)">'+(i+1)+'</span>🐎 '+h.name+' <small style="color:#cbbd8f">'+h.style+(h.turfGood?'・芝得意':'・ダート得意')+(h.mudGood?'・道悪得意':'')+'</small>'+(pi>=0?' <b style="color:#e8c96a">'+(betType==="sanrentan"?(pi+1)+"着":"✓")+'</b>':'')+'<span class="odds">'+h.odds.toFixed(1)+'倍 <small style="color:#cbbd8f">'+pop+'番人気</small></span></div>';
   }).join("");
   document.querySelectorAll(".horse").forEach(el=>el.onclick=()=>{
     const i=+el.dataset.i,need=BET_TYPES[betType].need;
