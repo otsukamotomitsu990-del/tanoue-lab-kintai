@@ -227,11 +227,11 @@ function stakesFor(start){
     const t=new Date(monday.getTime()+day*86400000);
     t.setHours(9,0,0,0);t.setMinutes(i*20);
     const sr=rng(Math.floor(t.getTime()/60000)+777)();
-    const grade=sr<0.03?"TⅠ":sr<0.08?"TⅡ":sr<0.18?"TⅢ":"";
+    const grade=sr<0.03?"TⅠ":sr<0.08?"TⅡ":sr<0.18?"TⅢ":sr<0.23?"新馬戦":"";
     if(grade){
       let nm=names[idx%names.length];
       if(grade==="TⅠ"&&nm.endsWith("ステークス"))nm=nm.replace(/ステークス$/,"記念");
-      if(t.getTime()===start.getTime())result={name:nm,grade};
+      if(t.getTime()===start.getTime())result={name:grade==="新馬戦"?"新馬戦":nm,grade:grade==="新馬戦"?"":grade};
       idx++;
     }
   }
@@ -243,7 +243,7 @@ function updateClock(){
   const fmt=d=>d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");
   const remain=Math.max(0,Math.floor((deadline-now)/1000));
   const stakesInfo=stakesFor(currentStart);
-  const stakes=stakesInfo?"　🏆 "+stakesInfo.name+"（"+stakesInfo.grade+"）":"";
+  const stakes=stakesInfo?"　🏆 "+stakesInfo.name+(stakesInfo.grade?"（"+stakesInfo.grade+"）":""):"";
   const cond=stakes+(window._raceCond?("　"+window._raceCond.course.join(" ")+"　天気："+window._raceCond.weather[0]+"　馬場："+window._raceCond.weather[1]):"");
   $("clock").textContent="次のレースは"+fmt(currentStart)+"から（"+raceLabel(currentStart)+"）"+cond+"　投票締め切りまで "+Math.floor(remain/60)+"分"+String(remain%60).padStart(2,"0")+"秒";
   if(remain<=0&&!racing&&Date.now()>currentStart.getTime()+70000)makeRaceKeep();
