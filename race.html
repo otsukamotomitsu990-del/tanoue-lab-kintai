@@ -112,7 +112,7 @@ function betProb(type,picks,probs){
   }
   return 0;
 }
-const BET_TYPES={tan:{label:"単勝",need:1},fuku:{label:"複勝",need:1},wide:{label:"ワイド",need:2},umaren:{label:"馬連",need:2},umatan:{label:"馬単",need:2},sanrentan:{label:"三連単",need:3},sanrenpuku:{label:"三連複",need:3}};
+const BET_TYPES={tan:{label:"単勝",need:1},fuku:{label:"複勝",need:1},wide:{label:"ワイド",need:2},umaren:{label:"馬連",need:2},umatan:{label:"馬単",need:2},sanrentan:{label:"三連単",need:3},sanrenpuku:{label:"三連複",need:3},wakuren:{label:"枠連",need:2}};
 let betType="tan",picks=[0];
 function keibaPayout(desc){
   const parts=desc.split("|");
@@ -136,6 +136,7 @@ function keibaPayout(desc){
     else if(type==="umatan")win=order[0]===pk[0]&&order[1]===pk[1];
     else if(type==="sanrentan")win=top3.join()===pk.join();
     else if(type==="sanrenpuku")win=[...top3].sort().join()===[...pk].sort().join();
+    else if(type==="wakuren")win=top3.slice(0,2).map(x=>Math.floor(x/2)).sort().join()===[...pk].sort().join();
     return win?Math.floor(amount*odds):0;
   }
   return 0;

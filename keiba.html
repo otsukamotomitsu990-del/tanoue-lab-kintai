@@ -107,6 +107,12 @@ function betProb(type,picks,probs){
     }
     return pr;
   }
+  if(type==="wakuren"){
+    const fp=[0,0,0,0,0,0,0,0];
+    p.forEach((v,i)=>fp[Math.floor(i/2)]+=v);
+    const [a,b]=picks;
+    return fp[a]*fp[b]/(1-fp[a])+fp[b]*fp[a]/(1-fp[b]);
+  }
   if(type==="sanrentan"){
     const [a,b,c]=picks;
     return p[a]*p[b]/(1-p[a])*p[c]/(1-p[a]-p[b]);
@@ -120,7 +126,7 @@ function betProb(type,picks,probs){
   }
   return 0;
 }
-const BET_TYPES={tan:{label:"単勝",need:1},fuku:{label:"複勝",need:1},wide:{label:"ワイド",need:2},umaren:{label:"馬連",need:2},umatan:{label:"馬単",need:2},sanrentan:{label:"三連単",need:3},sanrenpuku:{label:"三連複",need:3}};
+const BET_TYPES={tan:{label:"単勝",need:1},fuku:{label:"複勝",need:1},wide:{label:"ワイド",need:2},umaren:{label:"馬連",need:2},umatan:{label:"馬単",need:2},sanrentan:{label:"三連単",need:3},sanrenpuku:{label:"三連複",need:3},wakuren:{label:"枠連",need:2}};
 let betType="tan",picks=[0];
 function keibaPayout(desc){
   const parts=desc.split("|");
@@ -144,6 +150,7 @@ function keibaPayout(desc){
     else if(type==="umatan")win=order[0]===pk[0]&&order[1]===pk[1];
     else if(type==="sanrentan")win=top3.join()===pk.join();
     else if(type==="sanrenpuku")win=[...top3].sort().join()===[...pk].sort().join();
+    else if(type==="wakuren")win=top3.slice(0,2).map(x=>Math.floor(x/2)).sort().join()===[...pk].sort().join();
     return win?Math.floor(amount*odds):0;
   }
   return 0;
@@ -286,19 +293,20 @@ function renderBetTypes(){
   document.querySelectorAll("#bettypes button").forEach(b=>b.onclick=()=>{betType=b.dataset.t;picks=[];renderBetTypes();renderHorses();});
   const need=BET_TYPES[betType].need;
   $("picknote").textContent=picks.length<need
-    ? BET_TYPES[betType].label+"：あと"+(need-picks.length)+"頭選んでね"+(betType==="sanrentan"?"（1着→2着→3着の順）":"")
-    : BET_TYPES[betType].label+" "+picks.map(i=>(i+1)+"番"+horses[i].name).join(" → ")+"　オッズ "+currentOdds().toFixed(1)+"倍";
+    ? BET_TYPES[betType].label+"：あと"+(need-picks.length)+(betType==="wakuren"?"枠":"頭")+"選んでね"+(betType==="sanrentan"?"（1着→2着→3着の順）":"")
+    : BET_TYPES[betType].label+" "+picks.map(i=>betType==="wakuren"?(i+1)+"枠":(i+1)+"番"+horses[i].name).join(" → ")+"　オッズ "+currentOdds().toFixed(1)+"倍";
 }
 function renderHorses(){
   $("horses").innerHTML=horses.map((h,i)=>{
     const pi=picks.indexOf(i);
     const FRAME=[["#ffffff","#14161c"],["#14161c","#ffffff"],["#d92323","#ffffff"],["#1d4fa1","#ffffff"],["#f2c200","#14161c"],["#1e7a4f","#ffffff"],["#e67e22","#ffffff"],["#f2a7c3","#14161c"]];
-    const fc=FRAME[i%8];
+    const fc=FRAME[Math.floor(i/2)];
     const pop=[...horses].sort((a,b)=>a.odds-b.odds).indexOf(h)+1;
     return '<div class="horse'+(pi>=0?' sel':'')+'" data-i="'+i+'"><span style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:'+fc[0]+';color:'+fc[1]+';font-weight:900;font-size:17px;margin-right:8px;border:1px solid rgba(0,0,0,.25)">'+(i+1)+'</span>🐎 '+h.name+' <small style="color:#cbbd8f">'+h.style+(h.turfGood?'・芝得意':'・ダート得意')+(h.mudGood?'・道悪得意':'')+'</small>'+(pi>=0?' <b style="color:#e8c96a">'+(betType==="sanrentan"?(pi+1)+"着":"✓")+'</b>':'')+'<span class="odds">'+h.odds.toFixed(1)+'倍 <small style="color:#cbbd8f">'+pop+'番人気</small></span></div>';
   }).join("");
   document.querySelectorAll(".horse").forEach(el=>el.onclick=()=>{
-    const i=+el.dataset.i,need=BET_TYPES[betType].need;
+    let i=+el.dataset.i;const need=BET_TYPES[betType].need;
+    if(betType==="wakuren")i=Math.floor(i/2);
     if(picks.includes(i))picks=picks.filter(x=>x!==i);
     else{picks.push(i);if(picks.length>need)picks.shift();}
     selected=picks[0]??0;
