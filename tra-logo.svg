@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 180">
+  <circle cx="90" cy="90" r="78" fill="none" stroke="#2fbf8f" stroke-width="14"/>
+  <path d="M35 105 L125 55 L135 78 L70 112 L125 112 L155 150 L128 158 L95 128 L45 128 Z" fill="#2fbf8f"/>
+  <text x="195" y="128" font-family="Georgia, 'Times New Roman', serif" font-size="96" font-weight="700" fill="#2fbf8f" letter-spacing="2">TRA</text>
+</svg>
