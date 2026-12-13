@@ -407,10 +407,12 @@ function runRace(pick,amount,myType,myPicks,odds){
   $("commentary").textContent="";
   lines.forEach(([t,text])=>setTimeout(()=>{$("commentary").textContent="🎙 "+text;},t));
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const finishOrder=orderFor(currentStart,horses.map(h=>h.prob));
     horses.forEach((h,i)=>{
       const el=$("run"+i);
-      el.style.transitionDuration=(i===winner?52:53+Math.random()*5)+"s";
-      const target=(i===winner?88:55+Math.random()*30);
+      const rank=finishOrder.indexOf(i);
+      el.style.transitionDuration=(52+rank*0.45)+"s";
+      const target=92-rank*2.2;
       el.style.left=target+"%";
       const fe=$("form"+i);if(fe){fe.style.transitionDuration=el.style.transitionDuration;fe.style.left=target+"%";}
     });
