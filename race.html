@@ -177,8 +177,8 @@ function raceLabel(start){
   return block+num+"R";
 }
 let currentStart=null;
-function makeRace(pets){
-  currentStart=nextRace();
+function makeRace(pets,startOverride){
+  currentStart=startOverride||nextRace();
   const rand=rng(Math.floor(currentStart.getTime()/60000));
   const names=MEMBERS.map(n=>KANA[n]+(pets[n]?toKana(pets[n]):""));
   const shuffle=arr=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -214,6 +214,7 @@ function makeRace(pets){
   const total=horses.reduce((a,h)=>a+h.strength,0);
   horses.forEach(h=>{h.prob=h.strength/total;h.odds=Math.max(1.1,Math.round(0.8/h.prob*10)/10);});
   window._winner=winnerFor(currentStart,horses.map(h=>h.prob));
+  if(startOverride)return horses;
   renderHorses();
   updateClock();
   if(window._raceTimer)clearTimeout(window._raceTimer);
@@ -291,6 +292,18 @@ async function loadAll(){
   const pets={};
   try{const r=await fetch(PET_CSV+"&t="+Date.now());(await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1])pets[c[1]]=c[2];});}catch(e){}
   makeRace(pets);
+  (function(){
+    const prev=new Date(currentStart.getTime()-20*60000);
+    const now=new Date();
+    if(prev.getHours()>=9&&prev.getHours()<=22&&now.getTime()>prev.getTime()+70000&&now.getTime()<currentStart.getTime()-600000){
+      const savedStart=currentStart,savedHorses=horses,savedCond=window._raceCond,savedWinner=window._winner;
+      const prevHorses=makeRace(pets,prev);
+      const order=orderFor(prev,prevHorses.map(h=>h.prob));
+      $("result").textContent="前レース（"+raceLabel(prev)+"）結果：1着 "+prevHorses[order[0]].name+"　2着 "+prevHorses[order[1]].name+"　3着 "+prevHorses[order[2]].name;
+      currentStart=savedStart;horses=savedHorses;window._raceCond=savedCond;window._winner=savedWinner;
+      renderHorses();updateClock();
+    }
+  })();
   try{const r=await fetch(PIN_CSV+"&t="+Date.now());(await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1])pins[c[1]]=c[2];});}catch(e){}
   try{const r=await fetch(BET_CSV+"&t="+Date.now());(await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1])casinoNet[c[1]]=(casinoNet[c[1]]||0)+(+c[2]||0)+keibaPayout(c[3]||"");});}catch(e){}
   const res=await fetch(CSV_URL+"&t="+Date.now());
