@@ -25,7 +25,7 @@ button.start:disabled{opacity:.5}
 </style></head><body><main>
 <a href="./ranking.html">← ランキングに戻る</a>
 <h1>🐎 田上競馬場</h1>
-<div class="note">16頭立て。単勝・複勝・ワイド・馬連・三連単。当たればオッズ倍（賭け金込み）。1回の上限3,000タノ。毎日20分ごと発走、投票締め切りは発走1分前。</div><div id="clock" style="font-weight:900;font-size:17px;margin-top:10px"></div>
+<div class="note">16頭立て。単勝・複勝・ワイド・馬連・三連単・三連複。当たればオッズ倍（賭け金込み）。1回の上限3,000タノ。毎日20分ごと発走、投票締め切りは発走1分前。</div><div id="clock" style="font-weight:900;font-size:17px;margin-top:10px"></div>
 <div id="track" hidden></div>
 <div id="result"></div><div id="commentary" style="margin-top:10px;background:rgba(255,253,248,.08);border-radius:12px;padding:12px;font-size:14px;line-height:1.8;min-height:3em"></div>
 <div class="card">
@@ -103,9 +103,16 @@ function betProb(type,picks,probs){
     const [a,b,c]=picks;
     return p[a]*p[b]/(1-p[a])*p[c]/(1-p[a]-p[b]);
   }
+  if(type==="sanrenpuku"){
+    const perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+    return perms.reduce((sum,perm)=>{
+      const [a,b,c]=perm.map(i=>picks[i]);
+      return sum+p[a]*p[b]/(1-p[a])*p[c]/(1-p[a]-p[b]);
+    },0);
+  }
   return 0;
 }
-const BET_TYPES={tan:{label:"単勝",need:1},fuku:{label:"複勝",need:1},wide:{label:"ワイド",need:2},umaren:{label:"馬連",need:2},sanrentan:{label:"三連単",need:3}};
+const BET_TYPES={tan:{label:"単勝",need:1},fuku:{label:"複勝",need:1},wide:{label:"ワイド",need:2},umaren:{label:"馬連",need:2},sanrentan:{label:"三連単",need:3},sanrenpuku:{label:"三連複",need:3}};
 let betType="tan",picks=[0];
 function keibaPayout(desc){
   const parts=desc.split("|");
@@ -127,6 +134,7 @@ function keibaPayout(desc){
     else if(type==="wide")win=pk.every(x=>top3.includes(x));
     else if(type==="umaren")win=top3.slice(0,2).sort().join()=== [...pk].sort().join();
     else if(type==="sanrentan")win=top3.join()===pk.join();
+    else if(type==="sanrenpuku")win=[...top3].sort().join()===[...pk].sort().join();
     return win?Math.floor(amount*odds):0;
   }
   return 0;
@@ -308,6 +316,7 @@ function runRace(pick,amount,myType,myPicks,odds){
     else if(myType==="wide")win=myPicks.every(x=>top3.includes(x));
     else if(myType==="umaren")win=top3.slice(0,2).sort().join()===[...myPicks].sort().join();
     else if(myType==="sanrentan")win=top3.join()===myPicks.join();
+    else if(myType==="sanrenpuku")win=[...top3].sort().join()===[...myPicks].sort().join();
     const payout=win?Math.floor(amount*odds):0;
     casinoNet[sel.value]=(casinoNet[sel.value]||0)+payout;
     $("result").textContent="1着 "+horses[order[0]].name+"　2着 "+horses[order[1]].name+"　3着 "+horses[order[2]].name+"　"+(win?"🎉 +"+(payout-amount).toLocaleString()+"タノ":"💸 -"+amount.toLocaleString()+"タノ");
