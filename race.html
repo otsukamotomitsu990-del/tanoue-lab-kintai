@@ -21,9 +21,9 @@ button.start:disabled{opacity:.5}
 .lane{position:relative;height:26px;border-bottom:1px dashed rgba(255,255,255,.25)}
 .lane:last-child{border-bottom:0}
 .runner{position:absolute;left:0;top:0;font-size:19px;transition:left 4.5s cubic-bezier(.3,.7,.4,1);white-space:nowrap;display:flex;align-items:center;gap:2px}
-.runner .h{display:inline-block;transform:scaleX(-1);animation:gallop .45s ease-in-out infinite}
+.runner .h{display:inline-block;transform:scaleX(-1);}
 .runner .n{font-size:11px;font-weight:900;color:#fff;background:rgba(0,0,0,.35);border-radius:999px;padding:1px 6px}
-@keyframes gallop{0%,100%{transform:scaleX(-1) translateY(0) rotate(0deg)}50%{transform:scaleX(-1) translateY(-4px) rotate(-4deg)}}
+
 #result{font-size:19px;font-weight:900;min-height:1.4em;margin-top:12px;text-align:center}
 </style></head><body><main>
 <img src="./tra-logo.svg" alt="TRA" style="height:48px;display:block;margin-bottom:10px">
@@ -387,6 +387,7 @@ function runRace(pick,amount,myType,myPicks,odds){
       const passT=(1000-m)/1000*55;
       d.style.left=(110-(el/passT)*110)+"%";
     });
+    horses.forEach((h,i)=>{const fe=$("form"+i);if(fe)fe.style.top=(8+(i%6)*22+Math.sin(el*0.7+i*1.7)*7)+"px";});
     if(el>62)clearInterval(distTimer);
   },200);
   track.scrollIntoView({behavior:"smooth"});
