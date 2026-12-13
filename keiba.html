@@ -25,7 +25,7 @@ button.start:disabled{opacity:.5}
 </style></head><body><main>
 <a href="./ranking.html">← ランキングに戻る</a>
 <h1>🐎 田上競馬場</h1>
-<div class="note">16頭立て・単勝のみ。当たればオッズ倍（賭け金込み）。1回の上限3,000タノ。オッズは各馬の強さから決まり、レースごとに変わります。</div>
+<div class="note">16頭立て・単勝のみ。当たればオッズ倍（賭け金込み）。1回の上限3,000タノ。毎日20分ごと発走、投票締め切りは発走1分前。</div><div id="clock" style="font-weight:900;font-size:17px;margin-top:10px"></div>
 <div id="track" hidden></div>
 <div id="result"></div>
 <div class="card">
@@ -37,7 +37,7 @@ button.start:disabled{opacity:.5}
 <div class="card"><b>出走馬（タップで選択）</b><div id="horses"></div>
 <label style="display:block;margin-top:12px">賭け金（タノ）</label>
 <input id="amount" type="number" min="10" max="3000" step="10" value="100">
-<button class="start" id="start">レース開始</button>
+<button class="start" id="start">投票する</button>
 <div class="note">勝ち負けはカジノ収支に記録されます。</div>
 </div>
 <form id="betform" method="post" target="frame" action="https://docs.google.com/forms/d/e/1FAIpQLSeKYSnwnjFUfA92M_gQnMpvno0vPwOIG3LM_WJM5xjbVo-Wkw/formResponse" hidden>
@@ -60,19 +60,72 @@ MEMBERS.forEach(n=>{const o=document.createElement("option");o.value=o.textConte
 const saved=localStorage.getItem("tanoue-lab-attendance-name");
 if(saved&&MEMBERS.includes(saved))sel.value=saved;
 let pins={},casinoNet={},earned={},horses=[],selected=0,racing=false;
+function winnerFor(start,probs){
+  const rand=rng(Math.floor(start.getTime()/60000)+999999);
+  let r=rand();
+  for(let i=0;i<probs.length;i++){r-=probs[i];if(r<=0)return i;}
+  return probs.length-1;
+}
+function keibaPayout(desc){
+  // KEIBA|startISO|horseIdx|odds|amount|probs
+  const parts=desc.split("|");
+  if(parts[0]!=="KEIBA")return 0;
+  const start=new Date(parts[1]);
+  if(Date.now()<start.getTime())return 0;
+  const probs=parts[5].split(" ").map(Number);
+  const winner=winnerFor(start,probs);
+  return winner===+parts[2]?Math.floor(+parts[4]*+parts[3]):0;
+}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function raceInfo(date){
+  const d=new Date(date);d.setSeconds(0,0);
+  d.setMinutes(Math.floor(d.getMinutes()/20)*20);
+  return d;
+}
+function nextRace(){
+  const now=new Date();
+  const cur=raceInfo(now);
+  // betting closes 1 min before start; if past deadline for cur+20, go next
+  let start=new Date(cur.getTime()+20*60000);
+  if(now.getTime()>start.getTime()-60000)start=new Date(start.getTime()+20*60000);
+  return start;
+}
+function raceLabel(start){
+  const h=start.getHours();
+  const block=h>=5&&h<10?"早朝":h>=10&&h<13?"午前":h>=13&&h<18?"午後":"深夜";
+  const blockStartHour=block==="早朝"?5:block==="午前"?10:block==="午後"?13:18;
+  let base=new Date(start);base.setHours(blockStartHour,0,0,0);
+  if(block==="深夜"&&h<5)base.setDate(base.getDate()-1);
+  const num=Math.floor((start-base)/1200000)+1;
+  return block+num+"R";
+}
+let currentStart=null;
 function makeRace(pets){
+  currentStart=nextRace();
+  const rand=rng(Math.floor(currentStart.getTime()/60000));
   const names=MEMBERS.map(n=>KANA[n]+(pets[n]?toKana(pets[n]):""));
   const pool=[...names];
   while(pool.length<16)pool.push(FICTION[pool.length-names.length]);
-  const shuffled=pool.sort(()=>Math.random()-0.5).slice(0,16);
+  const shuffled=pool.sort(()=>rand()-0.5).slice(0,16);
   horses=shuffled.map(name=>{
-    const strength=Math.exp((Math.random()-0.5)*2.2);
+    const strength=Math.exp((rand()-0.5)*2.2);
     return {name,strength};
   });
   const total=horses.reduce((a,h)=>a+h.strength,0);
   horses.forEach(h=>{h.prob=h.strength/total;h.odds=Math.max(1.1,Math.round(0.85/h.prob*10)/10);});
+  window._winner=winnerFor(currentStart,horses.map(h=>h.prob));
   renderHorses();
+  updateClock();
 }
+function updateClock(){
+  if(!currentStart)return;
+  const now=new Date(),deadline=new Date(currentStart.getTime()-60000);
+  const fmt=d=>d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");
+  const remain=Math.max(0,Math.floor((deadline-now)/1000));
+  $("clock").textContent=raceLabel(currentStart)+"　発走 "+fmt(currentStart)+"　投票締め切りまで "+Math.floor(remain/60)+"分"+String(remain%60).padStart(2,"0")+"秒";
+  if(remain<=0&&!racing)makeRaceKeep();
+}
+setInterval(updateClock,1000);
 function renderHorses(){
   $("horses").innerHTML=horses.map((h,i)=>
     '<div class="horse'+(i===selected?' sel':'')+'" data-i="'+i+'"><span class="num">'+(i+1)+'</span>🐎 '+h.name+'<span class="odds">'+h.odds.toFixed(1)+'倍</span></div>').join("");
@@ -83,7 +136,7 @@ async function loadAll(){
   try{const r=await fetch(PET_CSV+"&t="+Date.now());(await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1])pets[c[1]]=c[2];});}catch(e){}
   makeRace(pets);
   try{const r=await fetch(PIN_CSV+"&t="+Date.now());(await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1])pins[c[1]]=c[2];});}catch(e){}
-  try{const r=await fetch(BET_CSV+"&t="+Date.now());(await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1])casinoNet[c[1]]=(casinoNet[c[1]]||0)+(+c[2]||0);});}catch(e){}
+  try{const r=await fetch(BET_CSV+"&t="+Date.now());(await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1])casinoNet[c[1]]=(casinoNet[c[1]]||0)+(+c[2]||0)+keibaPayout(c[3]||"");});}catch(e){}
   const res=await fetch(CSV_URL+"&t="+Date.now());
   const events=(await res.text()).trim().split(/\r?\n/).slice(1).map(l=>l.split(","))
     .map(c=>({t:parseTime(c[0]),name:(c[1]||"").trim().replace(/（代理：.*）$/,""),type:(c[2]||"").trim()}))
@@ -129,13 +182,25 @@ $("start").onclick=async()=>{
   if(pins[n]!==(await hashPin(n,pin))){$("result").textContent="PINが違います";return;}
   if(!(amount>=10&&amount<=3000)){$("result").textContent="賭け金は10〜3,000タノで";return;}
   if(amount>balanceOf(n)){$("result").textContent="残高が足りません";return;}
-  racing=true;$("start").disabled=true;$("result").textContent="スタート！";
-  // winner by strength
-  let r=Math.random(),winner=0;
-  for(let i=0;i<horses.length;i++){r-=horses[i].prob;if(r<=0){winner=i;break;}}
+  if(Date.now()>currentStart.getTime()-60000){$("result").textContent="投票締め切りを過ぎました";makeRaceKeep();return;}
+  const h=horses[selected];
+  casinoNet[n]=(casinoNet[n]||0)-amount;
+  $("bfname").value=n;$("bfnet").value=-amount;
+  $("bfdesc").value="KEIBA|"+currentStart.toISOString()+"|"+selected+"|"+h.odds+"|"+amount+"|"+horses.map(x=>x.prob.toFixed(4)).join(" ")+"|"+h.name;
+  $("betform").submit();
+  showBalance();
+  const wait=currentStart.getTime()-Date.now();
+  $("result").textContent=raceLabel(currentStart)+" "+h.name+"に"+amount.toLocaleString()+"タノ投票しました。発走までお待ちください";
+  $("start").disabled=true;
+  setTimeout(()=>runRace(selected,amount),Math.max(0,wait));
+};
+function runRace(pick,amount){
+  racing=true;
+  const winner=window._winner;
   const track=$("track");track.hidden=false;
   track.innerHTML=horses.map((h,i)=>'<div class="lane"><span class="runner" id="run'+i+'">🐎<small style="font-size:10px">'+(i+1)+'</small></span></div>').join("");
   track.scrollIntoView({behavior:"smooth"});
+  $("result").textContent="スタート！";
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     horses.forEach((h,i)=>{
       const el=$("run"+i);
@@ -144,18 +209,15 @@ $("start").onclick=async()=>{
     });
   }));
   setTimeout(()=>{
-    const win=selected===winner;
-    const net=win?Math.floor(amount*horses[winner].odds)-amount:-amount;
-    casinoNet[n]=(casinoNet[n]||0)+net;
-    $("bfname").value=n;$("bfnet").value=net;
-    $("bfdesc").value="競馬 "+horses[selected].name+"に"+amount+"タノ → 1着"+horses[winner].name+"（"+horses[winner].odds.toFixed(1)+"倍） "+(win?"勝ち":"負け");
-    $("betform").submit();
-    $("result").textContent="1着 "+(winner+1)+"番 "+horses[winner].name+"　"+(win?"🎉 +"+net.toLocaleString()+"タノ":"💸 "+net.toLocaleString()+"タノ");
+    const win=pick===winner;
+    const payout=win?Math.floor(amount*horses[winner].odds):0;
+    casinoNet[sel.value]=(casinoNet[sel.value]||0)+payout;
+    $("result").textContent="1着 "+(winner+1)+"番 "+horses[winner].name+"　"+(win?"🎉 +"+(payout-amount).toLocaleString()+"タノ":"💸 -"+amount.toLocaleString()+"タノ");
     showBalance();
-    racing=false;$("start").disabled=false;$("start").textContent="次のレースへ";
+    racing=false;$("start").disabled=false;$("start").textContent="次のレースに投票";
     makeRaceKeep();
   },5600);
-};
+}
 async function makeRaceKeep(){
   const pets={};
   try{const r=await fetch(PET_CSV+"&t="+Date.now());(await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1])pets[c[1]]=c[2];});}catch(e){}
