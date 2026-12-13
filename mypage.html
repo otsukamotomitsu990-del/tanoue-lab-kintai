@@ -48,15 +48,28 @@ const PET_CSV="https://docs.google.com/spreadsheets/d/1g_V_rnX6_Xsvd3-8oSNmhsWF6
 const HOURLY=1200;
 function keibaPayout(desc){
   const parts=(desc||"").split("|");
-  if(parts[0]!=="KEIBA")return 0;
+  if(parts[0]!=="KEIBA"&&parts[0]!=="KEIBA2")return 0;
   const start=new Date(parts[1]);
   if(Date.now()<start.getTime())return 0;
   let seed=Math.floor(start.getTime()/60000)+999999;
   const rand=function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
-  const probs=parts[5].split(" ").map(Number);
-  let r=rand(),winner=probs.length-1;
-  for(let i=0;i<probs.length;i++){r-=probs[i];if(r<=0){winner=i;break;}}
-  return winner===+parts[2]?Math.floor(+parts[4]*+parts[3]):0;
+  const probs=(parts[0]==="KEIBA"?parts[5]:parts[6]).split(" ").map(Number);
+  const idx=probs.map((_,i)=>i),order=[];
+  while(idx.length){
+    const total=idx.reduce((a,i)=>a+probs[i],0);
+    let r=rand()*total,pick=idx[idx.length-1];
+    for(const i of idx){r-=probs[i];if(r<=0){pick=i;break;}}
+    order.push(pick);idx.splice(idx.indexOf(pick),1);
+  }
+  if(parts[0]==="KEIBA")return order[0]===+parts[2]?Math.floor(+parts[4]*+parts[3]):0;
+  const type=parts[2],pk=parts[3].split(" ").map(Number),top3=order.slice(0,3);
+  let win=false;
+  if(type==="tan")win=order[0]===pk[0];
+  else if(type==="fuku")win=top3.includes(pk[0]);
+  else if(type==="wide")win=pk.every(x=>top3.includes(x));
+  else if(type==="umaren")win=top3.slice(0,2).sort().join()===[...pk].sort().join();
+  else if(type==="sanrentan")win=top3.join()===pk.join();
+  return win?Math.floor(+parts[5]*+parts[4]):0;
 }
 
 const name=new URLSearchParams(location.search).get("name")||"";

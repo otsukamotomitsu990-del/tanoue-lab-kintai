@@ -25,7 +25,7 @@ button.start:disabled{opacity:.5}
 </style></head><body><main>
 <a href="./ranking.html">← ランキングに戻る</a>
 <h1>🐎 田上競馬場</h1>
-<div class="note">16頭立て・単勝のみ。当たればオッズ倍（賭け金込み）。1回の上限3,000タノ。毎日20分ごと発走、投票締め切りは発走1分前。</div><div id="clock" style="font-weight:900;font-size:17px;margin-top:10px"></div>
+<div class="note">16頭立て。単勝・複勝・ワイド・馬連・三連単。当たればオッズ倍（賭け金込み）。1回の上限3,000タノ。毎日20分ごと発走、投票締め切りは発走1分前。</div><div id="clock" style="font-weight:900;font-size:17px;margin-top:10px"></div>
 <div id="track" hidden></div>
 <div id="result"></div><div id="commentary" style="margin-top:10px;background:rgba(255,253,248,.08);border-radius:12px;padding:12px;font-size:14px;line-height:1.8;min-height:3em"></div>
 <div class="card">
@@ -34,7 +34,9 @@ button.start:disabled{opacity:.5}
 <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
 <div class="note" id="balance">残高を確認中…</div>
 </div>
-<div class="card"><b>出走馬（タップで選択）</b><div id="horses"></div>
+<div class="card"><b>賭け方</b><div id="bettypes" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div>
+<div class="note" id="picknote"></div>
+<b style="display:block;margin-top:14px">出走馬（タップで選択）</b><div id="horses"></div>
 <label style="display:block;margin-top:12px">賭け金（タノ）</label>
 <input id="amount" type="number" min="10" max="3000" step="10" value="100">
 <button class="start" id="start">投票する</button>
@@ -60,21 +62,74 @@ MEMBERS.forEach(n=>{const o=document.createElement("option");o.value=o.textConte
 const saved=localStorage.getItem("tanoue-lab-attendance-name");
 if(saved&&MEMBERS.includes(saved))sel.value=saved;
 let pins={},casinoNet={},earned={},horses=[],selected=0,racing=false;
-function winnerFor(start,probs){
+function orderFor(start,probs){
   const rand=rng(Math.floor(start.getTime()/60000)+999999);
-  let r=rand();
-  for(let i=0;i<probs.length;i++){r-=probs[i];if(r<=0)return i;}
-  return probs.length-1;
+  const idx=probs.map((_,i)=>i),order=[];
+  while(idx.length){
+    const total=idx.reduce((a,i)=>a+probs[i],0);
+    let r=rand()*total,pick=idx[idx.length-1];
+    for(const i of idx){r-=probs[i];if(r<=0){pick=i;break;}}
+    order.push(pick);idx.splice(idx.indexOf(pick),1);
+  }
+  return order;
 }
+function winnerFor(start,probs){return orderFor(start,probs)[0];}
+function betProb(type,picks,probs){
+  const p=probs;
+  if(type==="tan")return p[picks[0]];
+  if(type==="fuku"){
+    const i=picks[0];let pr=p[i];
+    for(let j=0;j<p.length;j++)if(j!==i)pr+=p[j]*p[i]/(1-p[j]);
+    for(let j=0;j<p.length;j++)for(let k=0;k<p.length;k++)if(j!==i&&k!==i&&j!==k)pr+=p[j]*p[k]/(1-p[j])*p[i]/(1-p[j]-p[k]);
+    return pr;
+  }
+  if(type==="wide"||type==="umaren"){
+    const [a,b]=picks;
+    const exact=(x,y)=>p[x]*p[y]/(1-p[x]);
+    if(type==="umaren")return exact(a,b)+exact(b,a);
+    let pr=0;
+    for(let c=0;c<p.length;c++){
+      if(c===a||c===b)continue;
+      pr+=p[a]*p[b]/(1-p[a])*p[c]/(1-p[a]-p[b]);
+      pr+=p[a]*p[c]/(1-p[a])*p[b]/(1-p[a]-p[c]);
+      pr+=p[b]*p[a]/(1-p[b])*p[c]/(1-p[a]-p[b]);
+      pr+=p[b]*p[c]/(1-p[b])*p[a]/(1-p[b]-p[c]);
+      pr+=p[c]*p[a]/(1-p[c])*p[b]/(1-p[c]-p[a]);
+      pr+=p[c]*p[b]/(1-p[c])*p[a]/(1-p[c]-p[b]);
+    }
+    return pr;
+  }
+  if(type==="sanrentan"){
+    const [a,b,c]=picks;
+    return p[a]*p[b]/(1-p[a])*p[c]/(1-p[a]-p[b]);
+  }
+  return 0;
+}
+const BET_TYPES={tan:{label:"単勝",need:1},fuku:{label:"複勝",need:1},wide:{label:"ワイド",need:2},umaren:{label:"馬連",need:2},sanrentan:{label:"三連単",need:3}};
+let betType="tan",picks=[0];
 function keibaPayout(desc){
-  // KEIBA|startISO|horseIdx|odds|amount|probs
   const parts=desc.split("|");
-  if(parts[0]!=="KEIBA")return 0;
-  const start=new Date(parts[1]);
-  if(Date.now()<start.getTime())return 0;
-  const probs=parts[5].split(" ").map(Number);
-  const winner=winnerFor(start,probs);
-  return winner===+parts[2]?Math.floor(+parts[4]*+parts[3]):0;
+  if(parts[0]==="KEIBA"){
+    const start=new Date(parts[1]);
+    if(Date.now()<start.getTime())return 0;
+    const probs=parts[5].split(" ").map(Number);
+    return winnerFor(start,probs)===+parts[2]?Math.floor(+parts[4]*+parts[3]):0;
+  }
+  if(parts[0]==="KEIBA2"){
+    const start=new Date(parts[1]);
+    if(Date.now()<start.getTime())return 0;
+    const type=parts[2],pk=parts[3].split(" ").map(Number),odds=+parts[4],amount=+parts[5];
+    const probs=parts[6].split(" ").map(Number);
+    const order=orderFor(start,probs),top3=order.slice(0,3);
+    let win=false;
+    if(type==="tan")win=order[0]===pk[0];
+    else if(type==="fuku")win=top3.includes(pk[0]);
+    else if(type==="wide")win=pk.every(x=>top3.includes(x));
+    else if(type==="umaren")win=top3.slice(0,2).sort().join()=== [...pk].sort().join();
+    else if(type==="sanrentan")win=top3.join()===pk.join();
+    return win?Math.floor(amount*odds):0;
+  }
+  return 0;
 }
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function raceInfo(date){
@@ -126,10 +181,32 @@ function updateClock(){
   if(remain<=0&&!racing)makeRaceKeep();
 }
 setInterval(updateClock,1000);
+function currentOdds(){
+  const pr=betProb(betType,picks,horses.map(h=>h.prob));
+  return pr>0?Math.max(1.1,Math.round(0.8/pr*10)/10):0;
+}
+function renderBetTypes(){
+  $("bettypes").innerHTML=Object.entries(BET_TYPES).map(([k,v])=>
+    '<button data-t="'+k+'" style="border:2px solid '+(k===betType?'#e8c96a':'rgba(232,201,106,.35)')+';background:'+(k===betType?'rgba(232,201,106,.18)':'transparent')+';color:#f3e9c8;border-radius:999px;padding:8px 16px;font-weight:900;font-family:inherit;cursor:pointer">'+v.label+'</button>').join("");
+  document.querySelectorAll("#bettypes button").forEach(b=>b.onclick=()=>{betType=b.dataset.t;picks=[];renderBetTypes();renderHorses();});
+  const need=BET_TYPES[betType].need;
+  $("picknote").textContent=picks.length<need
+    ? BET_TYPES[betType].label+"：あと"+(need-picks.length)+"頭選んでね"+(betType==="sanrentan"?"（1着→2着→3着の順）":"")
+    : BET_TYPES[betType].label+" "+picks.map(i=>(i+1)+"番"+horses[i].name).join(" → ")+"　オッズ "+currentOdds().toFixed(1)+"倍";
+}
 function renderHorses(){
-  $("horses").innerHTML=horses.map((h,i)=>
-    '<div class="horse'+(i===selected?' sel':'')+'" data-i="'+i+'"><span class="num">'+(i+1)+'</span>🐎 '+h.name+'<span class="odds">'+h.odds.toFixed(1)+'倍</span></div>').join("");
-  document.querySelectorAll(".horse").forEach(el=>el.onclick=()=>{selected=+el.dataset.i;renderHorses();});
+  $("horses").innerHTML=horses.map((h,i)=>{
+    const pi=picks.indexOf(i);
+    return '<div class="horse'+(pi>=0?' sel':'')+'" data-i="'+i+'"><span class="num">'+(i+1)+'</span>🐎 '+h.name+(pi>=0?' <b style="color:#e8c96a">'+(betType==="sanrentan"?(pi+1)+"着":"✓")+'</b>':'')+'<span class="odds">'+h.odds.toFixed(1)+'倍</span></div>';
+  }).join("");
+  document.querySelectorAll(".horse").forEach(el=>el.onclick=()=>{
+    const i=+el.dataset.i,need=BET_TYPES[betType].need;
+    if(picks.includes(i))picks=picks.filter(x=>x!==i);
+    else{picks.push(i);if(picks.length>need)picks.shift();}
+    selected=picks[0]??0;
+    renderBetTypes();renderHorses();
+  });
+  renderBetTypes();
 }
 async function loadAll(){
   const pets={};
@@ -183,18 +260,19 @@ $("start").onclick=async()=>{
   if(!(amount>=10&&amount<=3000)){$("result").textContent="賭け金は10〜3,000タノで";return;}
   if(amount>balanceOf(n)){$("result").textContent="残高が足りません";return;}
   if(Date.now()>currentStart.getTime()-60000){$("result").textContent="投票締め切りを過ぎました";makeRaceKeep();return;}
-  const h=horses[selected];
+  if(picks.length<BET_TYPES[betType].need){$("result").textContent="馬を"+BET_TYPES[betType].need+"頭選んでね";return;}
+  const odds=currentOdds(),myPicks=[...picks],myType=betType;
   casinoNet[n]=(casinoNet[n]||0)-amount;
   $("bfname").value=n;$("bfnet").value=-amount;
-  $("bfdesc").value="KEIBA|"+currentStart.toISOString()+"|"+selected+"|"+h.odds+"|"+amount+"|"+horses.map(x=>x.prob.toFixed(4)).join(" ")+"|"+h.name;
+  $("bfdesc").value="KEIBA2|"+currentStart.toISOString()+"|"+myType+"|"+myPicks.join(" ")+"|"+odds+"|"+amount+"|"+horses.map(x=>x.prob.toFixed(4)).join(" ");
   $("betform").submit();
   showBalance();
   const wait=currentStart.getTime()-Date.now();
-  $("result").textContent=raceLabel(currentStart)+" "+h.name+"に"+amount.toLocaleString()+"タノ投票しました。発走までお待ちください";
+  $("result").textContent=raceLabel(currentStart)+" "+BET_TYPES[myType].label+" "+myPicks.map(i=>horses[i].name).join("→")+"に"+amount.toLocaleString()+"タノ投票しました。発走までお待ちください";
   $("start").disabled=true;
-  setTimeout(()=>runRace(selected,amount),Math.max(0,wait));
+  setTimeout(()=>runRace(myPicks[0],amount,myType,myPicks,odds),Math.max(0,wait));
 };
-function runRace(pick,amount){
+function runRace(pick,amount,myType,myPicks,odds){
   racing=true;
   const winner=window._winner;
   const track=$("track");track.hidden=false;
@@ -223,10 +301,16 @@ function runRace(pick,amount){
     });
   }));
   setTimeout(()=>{
-    const win=pick===winner;
-    const payout=win?Math.floor(amount*horses[winner].odds):0;
+    const order=orderFor(currentStart,horses.map(h=>h.prob)),top3=order.slice(0,3);
+    let win=false;
+    if(myType==="tan")win=order[0]===myPicks[0];
+    else if(myType==="fuku")win=top3.includes(myPicks[0]);
+    else if(myType==="wide")win=myPicks.every(x=>top3.includes(x));
+    else if(myType==="umaren")win=top3.slice(0,2).sort().join()===[...myPicks].sort().join();
+    else if(myType==="sanrentan")win=top3.join()===myPicks.join();
+    const payout=win?Math.floor(amount*odds):0;
     casinoNet[sel.value]=(casinoNet[sel.value]||0)+payout;
-    $("result").textContent="1着 "+(winner+1)+"番 "+horses[winner].name+"　"+(win?"🎉 +"+(payout-amount).toLocaleString()+"タノ":"💸 -"+amount.toLocaleString()+"タノ");
+    $("result").textContent="1着 "+horses[order[0]].name+"　2着 "+horses[order[1]].name+"　3着 "+horses[order[2]].name+"　"+(win?"🎉 +"+(payout-amount).toLocaleString()+"タノ":"💸 -"+amount.toLocaleString()+"タノ");
     showBalance();
     racing=false;$("start").disabled=false;$("start").textContent="次のレースに投票";
     makeRaceKeep();
