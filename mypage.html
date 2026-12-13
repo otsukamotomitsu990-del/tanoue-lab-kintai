@@ -122,9 +122,11 @@ async function main(){
   const days=[...attend].map(d=>new Date(d)).sort((a,b)=>a-b);
   let maxStreak=0,run=0,prev=null;
   for(const d of days){run=(prev&&(d-prev)===86400000)?run+1:1;maxStreak=Math.max(maxStreak,run);prev=d;}
+  for(let i=0;i<60;i++){const wd=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);if(wd.getDay()===0||wd.getDay()===6)attend.add(dayKey(wd));}
   let streak=0;const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  if(!attend.has(dayKey(d0)))d0.setDate(d0.getDate()-1);
-  while(attend.has(dayKey(d0))){streak++;d0.setDate(d0.getDate()-1);}
+  let back=0;
+  while(!attend.has(dayKey(d0))&&back<2){d0.setDate(d0.getDate()-1);back++;}
+  if(attend.has(dayKey(d0)))while(attend.has(dayKey(d0))){streak++;d0.setDate(d0.getDate()-1);}
   document.getElementById("emoji").textContent=evoEmoji(streak);
   let casino=0;const ledger=[];
   try{
