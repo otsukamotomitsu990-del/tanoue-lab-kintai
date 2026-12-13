@@ -69,11 +69,11 @@ async function main(){
     hours+=(e-s)/3600000;
     let cur=new Date(s);
     while(cur<e){
-      const bounds=[5,22,24].map(h=>new Date(cur.getFullYear(),cur.getMonth(),cur.getDate(),h));
+      const bounds=[6,10,24].map(h=>new Date(cur.getFullYear(),cur.getMonth(),cur.getDate(),h));
       let segEnd=e;for(const b of bounds)if(b>cur&&b<segEnd)segEnd=b;
       const day=dayKey(cur),segH=(segEnd-cur)/3600000,before=byDay[day]||0;
       const otH=Math.max(before+segH-8,0)-Math.max(before-8,0);
-      const night=cur.getHours()>=22||cur.getHours()<5;
+      const night=cur.getHours()>=6&&cur.getHours()<10;
       pay+=(segH-otH)*HOURLY*(night?1.25:1)+otH*HOURLY*1.5;
       byDay[day]=before+segH;
       let c2=new Date(cur);

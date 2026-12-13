@@ -115,7 +115,7 @@
   <h1>タノを稼ごう</h1>
   <div class="rule"></div>
   <p class="sub">田上研究室 累計資産ランキング</p>
-  <p class="rate">時給 1,200 タノ ／ 1日合計8時間超は 1.5倍 ／ 夜勤（22時〜5時）は 1.25倍 ／ 連続16時間で自動退勤</p>
+  <p class="rate">時給 1,200 タノ ／ 1日合計8時間超は 1.5倍 ／ 早朝（6時〜10時）は 1.25倍 ／ 連続16時間で自動退勤</p>
 </header>
 <main>
   <div id="updates" style="text-align:center;font-size:12px;color:#8a8474;margin:0 0 14px;min-height:1.4em;transition:opacity .6s"></div>
@@ -130,7 +130,7 @@
 
   <section>
     <h2>今がんばってます</h2>
-    <p class="cap">獲得タノのグラフ（炎は残業中、紫がかった金は夜勤中）</p>
+    <p class="cap">獲得タノのグラフ（炎は残業中、紫がかった金は早朝中）</p>
     <div id="chart"></div>
   </section>
 
@@ -259,14 +259,14 @@ function render() {
       if (og) { if (now - s > 16 * 3600000) missed = true; else working = true; }
       let cur = new Date(s);
       while (cur < e) {
-        const bounds = [5, 22, 24].map(h => new Date(cur.getFullYear(), cur.getMonth(), cur.getDate(), h));
+        const bounds = [6, 10, 24].map(h => new Date(cur.getFullYear(), cur.getMonth(), cur.getDate(), h));
         let segEnd = e;
         for (const b of bounds) if (b > cur && b < segEnd) segEnd = b;
         const day = cur.getFullYear() + "/" + (cur.getMonth()+1) + "/" + cur.getDate();
         const segH = (segEnd - cur) / 3600000;
         const before = byDay[day] || 0;
         const otH = Math.max(before + segH - 8, 0) - Math.max(before - 8, 0);
-        const isNight = cur.getHours() >= 22 || cur.getHours() < 5;
+        const isNight = cur.getHours() >= 6 && cur.getHours() < 10;
         const segPay = (segH - otH) * HOURLY * (isNight ? 1.25 : 1) + otH * HOURLY * 1.5; pay += segPay; payByDay[day] = (payByDay[day] || 0) + segPay;
         byDay[day] = before + segH;
         cur = segEnd;
@@ -274,14 +274,14 @@ function render() {
     }
     const todayKey = now.getFullYear() + "/" + (now.getMonth()+1) + "/" + now.getDate();
     if (working && (byDay[todayKey] || 0) > 8) overtime = true;
-    const night = working && (now.getHours() >= 22 || now.getHours() < 5);
+    const night = working && (now.getHours() >= 6 && now.getHours() < 10);
     return { name, hours, pay, count: ss.length, working, overtime, night, missed, payByDay };
   }).sort((a,b) => b.pay - a.pay);
 
   document.getElementById("rows").innerHTML = rows.length ? rows.map((r, i) =>
     '<tr><td class="rank">' + (i+1) + '</td>' +
     '<td class="name">' + (i===0 ? '<span class="crown">♛</span>' : '') + esc(r.name) +
-      ((r.missed ? '<span class="badge missed">退勤漏れ？</span>' : '') + (r.overtime && !r.missed ? '<span class="badge over">残業中</span>' : '') + (r.night && !r.missed ? '<span class="badge night">🌙 夜勤1.25倍</span>' : '') + (!r.overtime && !r.night && !r.missed && r.working ? '<span class="badge work">勤務中</span>' : '')) + '</td>' +
+      ((r.missed ? '<span class="badge missed">退勤漏れ？</span>' : '') + (r.overtime && !r.missed ? '<span class="badge over">残業中</span>' : '') + (r.night && !r.missed ? '<span class="badge night">🌅 早朝1.25倍</span>' : '') + (!r.overtime && !r.night && !r.missed && r.working ? '<span class="badge work">勤務中</span>' : '')) + '</td>' +
     '<td class="num">' + r.hours.toFixed(1) + 'h</td><td class="num">' + r.count + '回</td>' +
     '<td class="pay">' + odoHTML(r.name, r.pay) + '<small>タノ</small></td></tr>'
   ).join("") + '<tr style="border-top:2px solid var(--gold)"><td colspan="4" style="font-weight:900;padding-top:14px">💵 研究室全体の合計タノ</td><td class="pay" style="padding-top:14px">' + odoHTML('__total', rows.reduce((a,r)=>a+r.pay,0)) + '<small>タノ</small></td></tr>' : '<tr><td colspan="5" class="empty">まだ記録がありません</td></tr>';
