@@ -257,7 +257,7 @@ function updateClock(){
 setInterval(()=>{updateClock();
   const remain=Math.ceil((currentStart-Date.now())/1000);
   const cd=document.getElementById("countdown");
-  if(cd)cd.textContent=remain>0&&remain<=60?remain:remain<=0&&remain>-3?"START":"";
+  if(cd)cd.textContent=remain>0&&remain<=600?Math.floor(remain/60)+":"+String(remain%60).padStart(2,"0"):remain<=0&&remain>-3?"START":"";
 },250);
 setInterval(()=>{if(typeof showMyBets==="function")showMyBets();},15000);
 function currentOdds(){
@@ -377,14 +377,14 @@ function runRace(pick,amount,myType,myPicks,odds){
   const form=$("formation");form.hidden=false;
   const frameCols=["#ffffff","#222222","#e33b3b","#3366cc","#ffcc33","#33aa33","#ff8800","#ff99cc"];
   form.innerHTML='<div style="position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#fff;font-size:26px;font-weight:900">≫</div>'
-    +[800,600,400,200].map((m,i)=>'<div class="dist" data-m="'+m+'" style="position:absolute;top:0;bottom:0;border-left:2px solid rgba(255,255,255,.55);color:#fff;font-size:11px;font-weight:900;padding-left:3px;left:'+(110-i*25)+'%"><span style="writing-mode:vertical-rl">'+m+'m'+'</span></div>').join("")
+    +(()=>{const total=parseInt((window._raceCond&&window._raceCond.course[1])||"1600");const arr=[];for(let m=total-200;m>=200;m-=200)arr.push(m);return arr;})().map((m,i)=>'<div class="dist" data-m="'+m+'" style="position:absolute;top:0;bottom:0;border-left:2px solid rgba(255,255,255,.55);color:#fff;font-size:11px;font-weight:900;padding-left:3px;left:'+(110-i*25)+'%"><span style="writing-mode:vertical-rl">'+m+'m'+'</span></div>').join("")
     +horses.map((h,i)=>{const c=frameCols[Math.floor(i/2)%8];const tc=(c==="#ffffff"||c==="#ffcc33"||c==="#ff99cc")?"#222":"#fff";return '<span id="form'+i+'" style="position:absolute;left:4%;top:'+(8+(i%6)*22)+'px;width:28px;height:28px;border-radius:50%;background:'+c+';color:'+tc+';display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;border:2px solid rgba(255,255,255,.75);transition:left 4.5s cubic-bezier(.3,.7,.4,1)">'+(i+1)+'</span>';}).join("");
   const raceStartT=Date.now();
   const distTimer=setInterval(()=>{
     const el=(Date.now()-raceStartT)/1000;
     form.querySelectorAll(".dist").forEach(d=>{
       const m=+d.dataset.m;
-      const passT=(1000-m)/1000*55;
+      const total=parseInt((window._raceCond&&window._raceCond.course[1])||"1600");const passT=(total-m)/total*52;
       d.style.left=(110-(el/passT)*110)+"%";
     });
     horses.forEach((h,i)=>{const fe=$("form"+i);if(fe)fe.style.top=(8+(i%6)*22+Math.sin(el*0.7+i*1.7)*7)+"px";fe.style.marginLeft=(Math.sin(el*0.35+i*1.3)*14)+"px";});
@@ -429,6 +429,7 @@ function runRace(pick,amount,myType,myPicks,odds){
     else if(myType==="sanrenpuku")win=[...top3].sort().join()===[...myPicks].sort().join();
     const payout=win?Math.floor(amount*odds):0;
     casinoNet[sel.value]=(casinoNet[sel.value]||0)+payout;
+    localStorage.setItem("tano-last-result",JSON.stringify({t:currentStart.getTime(),label:raceLabel(currentStart),text:"1着 "+horses[order[0]].name+"　2着 "+horses[order[1]].name+"　3着 "+horses[order[2]].name}));
     $("result").textContent="1着 "+horses[order[0]].name+"　2着 "+horses[order[1]].name+"　3着 "+horses[order[2]].name+"　"+(win?"🎉 +"+(payout-amount).toLocaleString()+"タノ":"💸 -"+amount.toLocaleString()+"タノ");
     if(win)celebrate(payout);
     showBalance();
@@ -460,14 +461,17 @@ async function makeRaceKeep(){
 }
 loadAll();
 (function(){
-  const demoStart=new Date();demoStart.setHours(2,29,0,0);
-  if(Date.now()<demoStart.getTime()-120000||Date.now()>demoStart.getTime())return;
-  const iv=setInterval(()=>{
-    const remain=demoStart.getTime()-Date.now();
-    if(remain>0){$("result").textContent="デモレース発走まで "+Math.ceil(remain/1000)+"秒（掛金なし）";}
-    else if(horses.length){clearInterval(iv);$("result").textContent="デモレース スタート！（掛金なし）";runRace(0,0,"tan",[0],1);}
-  },250);
+  try{
+    const last=JSON.parse(localStorage.getItem("tano-last-result")||"null");
+    if(last){
+      const next=new Date(last.t+20*60000);
+      if(Date.now()<next.getTime()-600000){
+        document.getElementById("result").textContent="前レース（"+last.label+"）結果："+last.text;
+      }
+    }
+  }catch(e){}
 })();
+
 
 
 </script></main><script>
