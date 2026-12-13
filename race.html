@@ -145,6 +145,7 @@ function raceInfo(date){
 function nextRace(){
   const now=new Date();
   const cur=raceInfo(now);
+  if(now-cur<90000)return cur; // 発走直後はそのレースを表示
   // betting closes 1 min before start; if past deadline for cur+20, go next
   let start=new Date(cur.getTime()+20*60000);
   if(now.getTime()>start.getTime()-60000)start=new Date(start.getTime()+20*60000);
@@ -204,7 +205,7 @@ function updateClock(){
   const remain=Math.max(0,Math.floor((deadline-now)/1000));
   const cond=window._raceCond?("　"+window._raceCond.course.join(" ")+"　天気："+window._raceCond.weather[0]+"　馬場："+window._raceCond.weather[1]):"";
   $("clock").textContent="次のレースは"+fmt(currentStart)+"から（"+raceLabel(currentStart)+"）"+cond+"　投票締め切りまで "+Math.floor(remain/60)+"分"+String(remain%60).padStart(2,"0")+"秒";
-  if(remain<=0&&!racing)makeRaceKeep();
+  if(remain<=0&&!racing&&Date.now()>currentStart.getTime()+90000)makeRaceKeep();
 }
 setInterval(updateClock,1000);
 function currentOdds(){
