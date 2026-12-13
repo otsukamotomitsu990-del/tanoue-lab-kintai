@@ -25,7 +25,7 @@ button.start:disabled{opacity:.5}
 </style></head><body><main>
 <a href="./ranking.html">← ランキングに戻る</a>　<a href="./race.html">🏟 レース観戦へ →</a>
 <h1>🐎 田上競馬場 投票所</h1>
-<div class="note">16頭立て。単勝・複勝・ワイド・馬連・馬単・三連単・三連複。当たればオッズ倍（賭け金込み）。1回の上限3,000タノ。9時〜22時に20分ごと発走、投票締め切りは発走1分前。</div><a href="./race.html" style="display:block;text-align:center;background:#b8912f;color:#fff;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-top:12px">🏟 レース観戦へ →</a><div class="card"><b>本日のレース（タップで選択）</b><div id="schedule" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"></div></div><div id="closed-banner" style="display:none;background:#c0392b;color:#fff;border-radius:12px;padding:16px;font-weight:900;text-align:center;margin-top:12px;font-size:17px">本日は閉場<br><span style="font-size:13px;font-weight:700">投票場は朝8:30開場、9:00から発走</span></div><div id="clock" style="font-weight:900;font-size:17px;margin-top:10px"></div>
+<div class="note">16頭立て。単勝・複勝・ワイド・馬連・馬単・三連単・三連複。当たればオッズ倍（賭け金込み）。1回の上限3,000タノ。9時〜22時に20分ごと発走、投票締め切りは発走1分前。</div><a href="./race.html" style="display:block;text-align:center;background:#b8912f;color:#fff;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-top:12px">🏟 レース観戦へ →</a><div class="card"><b id="schedule-title">本日のレース（タップで選択）</b> <button id="day-toggle" style="float:right;background:transparent;border:1px solid #e8c96a;color:#e8c96a;border-radius:999px;padding:4px 12px;font-weight:900;font-family:inherit;cursor:pointer">明日のレースを見る</button><div id="schedule" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"></div></div><div id="closed-banner" style="display:none;background:#c0392b;color:#fff;border-radius:12px;padding:16px;font-weight:900;text-align:center;margin-top:12px;font-size:17px">本日は閉場<br><span style="font-size:13px;font-weight:700">投票場は朝8:30開場、9:00から発走</span></div><div id="clock" style="font-weight:900;font-size:17px;margin-top:10px"></div>
 <div id="track" hidden></div>
 <div id="result"></div><div class="card"><b>あなたの投票（次のレース）</b><div id="mybets" class="note">確認中…</div></div><div id="payout"></div><div id="commentary" style="margin-top:10px;background:rgba(255,253,248,.08);border-radius:12px;padding:12px;font-size:14px;line-height:1.8;min-height:3em"></div>
 <div class="card">
@@ -177,7 +177,7 @@ function raceLabel(start){
   return block+num+"R";
 }
 let currentStart=null;
-let selectedStart=null;
+let selectedStart=null;let scheduleOffset=0;
 function makeRace(pets){
   currentStart=selectedStart||nextRace();
   renderSchedule();
@@ -216,13 +216,19 @@ function makeRace(pets){
 }
 function renderSchedule(){
   const el=document.getElementById("schedule");if(!el)return;
-  const now=new Date(),base=new Date(now.getFullYear(),now.getMonth(),now.getDate(),9,0);
+  const now=new Date(),base=new Date(now.getFullYear(),now.getMonth(),now.getDate()+scheduleOffset,9,0);
+  const title=document.getElementById("schedule-title");
+  if(title)title.textContent=(scheduleOffset?"明日":"本日")+"のレース（タップで選択）";
+  const toggle=document.getElementById("day-toggle");
+  if(toggle){toggle.textContent=scheduleOffset?"今日のレースを見る":"明日のレースを見る";
+    toggle.onclick=()=>{scheduleOffset=scheduleOffset?0:1;selectedStart=new Date(base.getTime()+(scheduleOffset?86400000:-86400000));makeRaceKeep();};}
   let html="";
   for(let i=0;i<40;i++){
     const t=new Date(base.getTime()+i*1200000);
     const past=now>t.getTime()-60000;
     const sel=currentStart&&t.getTime()===currentStart.getTime();
-    html+='<button data-t="'+t.getTime()+'" '+(past?'disabled':'')+' style="border:2px solid '+(sel?'#e8c96a':'rgba(232,201,106,.35)')+';background:'+(sel?'rgba(232,201,106,.18)':'transparent')+';color:'+(past?'#7a7466':'#f3e9c8')+';border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer">'+raceLabel(t)+' '+t.getHours()+':'+String(t.getMinutes()).padStart(2,'0')+'</button>';
+    const st=stakesFor(t);
+    html+='<button data-t="'+t.getTime()+'" '+(past?'disabled':'')+' style="border:2px solid '+(sel?'#e8c96a':'rgba(232,201,106,.35)')+';background:'+(sel?'rgba(232,201,106,.18)':'transparent')+';color:'+(past?'#7a7466':'#f3e9c8')+';border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer">'+raceLabel(t)+' '+t.getHours()+':'+String(t.getMinutes()).padStart(2,'0')+(st?' 🏆'+st.name+'（'+st.grade+'）':'')+'</button>';
   }
   el.innerHTML=html;
   el.querySelectorAll("button").forEach(b=>b.onclick=()=>{selectedStart=new Date(+b.dataset.t);makeRaceKeep();});
