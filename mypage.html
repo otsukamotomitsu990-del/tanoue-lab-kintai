@@ -122,6 +122,10 @@ async function main(){
   const days=[...attend].map(d=>new Date(d)).sort((a,b)=>a-b);
   let maxStreak=0,run=0,prev=null;
   for(const d of days){run=(prev&&(d-prev)===86400000)?run+1:1;maxStreak=Math.max(maxStreak,run);prev=d;}
+  try{
+    const dr=await fetch("https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591&t="+Date.now());
+    (await dr.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=l.split(",").map(x=>x.replace(/^"|"$/g,"").trim());if(c[1]===name&&(c[3]||"").startsWith("DAYCARE|"))attend.add(c[3].split("|")[1]);});
+  }catch(e){}
   for(let i=0;i<60;i++){const wd=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);if(wd.getDay()===0||wd.getDay()===6)attend.add(dayKey(wd));}
   let streak=0;const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   let back=0;
