@@ -298,7 +298,8 @@ async function showMyBets(){
     local.forEach(b=>{if(!seen.has(b.desc))rows.push(["",n,"",b.desc]);});
     $("mybets").innerHTML=rows.length?rows.map(c=>{
       const parts=c[3].split("|");
-      return BET_TYPES[parts[2]].label+" "+parts[3].split(" ").map(i=>(+i+1)+"番").join("→")+"　"+(+parts[5]).toLocaleString()+"タノ（"+parts[4]+"倍）";
+      const won=keibaPayout(c[3])>0;
+      return (won?"🎯的中！ ":"")+BET_TYPES[parts[2]].label+" "+parts[3].split(" ").map(i=>(+i+1)+"番").join("→")+"　"+(+parts[5]).toLocaleString()+"タノ（"+parts[4]+"倍）";
     }).join("<br>"):"投票なし";
   }catch(e){$("mybets").textContent="投票なし";}
 }
