@@ -25,9 +25,9 @@ button.start:disabled{opacity:.5}
 </style></head><body><main>
 <a href="./ranking.html">← ランキングに戻る</a>　<a href="./race.html">🏟 レース観戦へ →</a>
 <h1>🐎 田上競馬場 投票所</h1>
-<div class="note">16頭立て。単勝・複勝・ワイド・馬連・馬単・三連単・三連複。当たればオッズ倍（賭け金込み）。1回の上限3,000タノ。毎日20分ごと発走、投票締め切りは発走1分前。</div><div id="clock" style="font-weight:900;font-size:17px;margin-top:10px"></div>
+<div class="note">16頭立て。単勝・複勝・ワイド・馬連・馬単・三連単・三連複。当たればオッズ倍（賭け金込み）。1回の上限3,000タノ。毎日20分ごと発走、投票締め切りは発走1分前。</div><a href="./race.html" style="display:block;text-align:center;background:#b8912f;color:#fff;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-top:12px">🏟 レース観戦へ →</a><div id="clock" style="font-weight:900;font-size:17px;margin-top:10px"></div>
 <div id="track" hidden></div>
-<div id="result"></div><div id="payout"></div><div id="commentary" style="margin-top:10px;background:rgba(255,253,248,.08);border-radius:12px;padding:12px;font-size:14px;line-height:1.8;min-height:3em"></div>
+<div id="result"></div><div class="card"><b>あなたの投票（次のレース）</b><div id="mybets" class="note">確認中…</div></div><div id="payout"></div><div id="commentary" style="margin-top:10px;background:rgba(255,253,248,.08);border-radius:12px;padding:12px;font-size:14px;line-height:1.8;min-height:3em"></div>
 <div class="card">
 <label>名前</label><select id="name"></select>
 <label style="display:block;margin-top:12px">PIN（4桁）</label>
@@ -255,13 +255,26 @@ async function loadAll(){
     earned[n]=Math.floor(pay);
   }
   showBalance();
+  showMyBets();
+}
+async function showMyBets(){
+  const n=sel.value;
+  try{
+    const r=await fetch(BET_CSV+"&t="+Date.now());
+    const rows=(await r.text()).trim().split(/\r?\n/).slice(1).map(clean)
+      .filter(c=>c[1]===n&&(c[3]||"").startsWith("KEIBA2|"+currentStart.toISOString()));
+    $("mybets").innerHTML=rows.length?rows.map(c=>{
+      const parts=c[3].split("|");
+      return BET_TYPES[parts[2]].label+" "+parts[3].split(" ").map(i=>(+i+1)+"番").join("→")+"　"+(+parts[5]).toLocaleString()+"タノ（"+parts[4]+"倍）";
+    }).join("<br>"):"投票なし";
+  }catch(e){$("mybets").textContent="投票なし";}
 }
 const balanceOf=n=>(earned[n]||0)+(casinoNet[n]||0);
 function showBalance(){
   const n=sel.value;
   $("balance").textContent=n+"さん：使える残高 "+balanceOf(n).toLocaleString()+"タノ（カジノ収支 "+((casinoNet[n]||0)>=0?"+":"")+(casinoNet[n]||0).toLocaleString()+"）";
 }
-sel.onchange=showBalance;
+sel.onchange=()=>{showBalance();showMyBets();};
 async function hashPin(n,pin){
   const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("tano-casino:"+n+":"+pin));
   return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
