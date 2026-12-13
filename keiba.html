@@ -122,7 +122,7 @@ function updateClock(){
   const now=new Date(),deadline=new Date(currentStart.getTime()-60000);
   const fmt=d=>d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");
   const remain=Math.max(0,Math.floor((deadline-now)/1000));
-  $("clock").textContent=raceLabel(currentStart)+"　発走 "+fmt(currentStart)+"　投票締め切りまで "+Math.floor(remain/60)+"分"+String(remain%60).padStart(2,"0")+"秒";
+  $("clock").textContent="次のレースは"+fmt(currentStart)+"から（"+raceLabel(currentStart)+"）　投票締め切りまで "+Math.floor(remain/60)+"分"+String(remain%60).padStart(2,"0")+"秒";
   if(remain<=0&&!racing)makeRaceKeep();
 }
 setInterval(updateClock,1000);
