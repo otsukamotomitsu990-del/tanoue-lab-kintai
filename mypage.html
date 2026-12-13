@@ -105,7 +105,7 @@ async function loadPet(){
     if(PET_CSV.startsWith("http")){
       const r=await fetch(PET_CSV+"&t="+Date.now());
       const rows=(await r.text()).trim().split(/\r?\n/).slice(1);
-      for(const line of rows){const c=line.split(",");if((c[1]||"").trim()===name)pet=(c[2]||"").trim();}
+      for(const line of rows){const c=line.split(",").map(x=>x.replace(/^"|"$/g,"").trim());if(c[1]===name)pet=c[2]||"";}
     }
   }catch(e){}
   if(!pet)pet=localStorage.getItem("tano-pet-"+name)||"";
