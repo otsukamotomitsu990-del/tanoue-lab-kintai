@@ -168,9 +168,26 @@ function makeRace(pets){
   const memberPick=shuffle(names).slice(0,10);
   const fictionPick=shuffle(FICTION).slice(0,6);
   const shuffled=shuffle([...memberPick,...fictionPick]);
+  const courses=[["芝","1200m"],["芝","1600m"],["芝","2000m"],["芝","2400m"],["ダート","1200m"],["ダート","1800m"]];
+  const weathers=[["晴れ","良"],["曇り","良"],["小雨","稍重"],["雨","重"],["大雨","不良"]];
+  const course=courses[Math.floor(rand()*courses.length)];
+  const weather=weathers[Math.floor(rand()*weathers.length)];
+  window._raceCond={course,weather};
+  const styles=["逃げ","先行","差し","追込"];
+  const hashName=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h);};
   horses=shuffled.map(name=>{
-    const strength=Math.exp((rand()-0.5)*2.2);
-    return {name,strength};
+    const hn=hashName(name);
+    const style=styles[hn%4];
+    const turfGood=hn%3!==0; // 芝得意かどうか
+    const mudGood=(hn>>3)%3===0; // 道悪得意
+    let strength=Math.exp((rand()-0.5)*2.2);
+    if(course[0]==="芝"&&turfGood)strength*=1.25;
+    if(course[0]==="ダート"&&!turfGood)strength*=1.25;
+    if(weather[1]!=="良"&&mudGood)strength*=1.3;
+    if(weather[1]!=="良"&&!mudGood)strength*=0.85;
+    if(course[1]==="1200m"&&(style==="逃げ"||style==="先行"))strength*=1.15;
+    if((course[1]==="2400m")&&(style==="差し"||style==="追込"))strength*=1.15;
+    return {name,strength,style,turfGood,mudGood};
   });
   const total=horses.reduce((a,h)=>a+h.strength,0);
   horses.forEach(h=>{h.prob=h.strength/total;h.odds=Math.max(1.1,Math.round(0.8/h.prob*10)/10);});
@@ -185,7 +202,8 @@ function updateClock(){
   const now=new Date(),deadline=new Date(currentStart.getTime()-60000);
   const fmt=d=>d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");
   const remain=Math.max(0,Math.floor((deadline-now)/1000));
-  $("clock").textContent="次のレースは"+fmt(currentStart)+"から（"+raceLabel(currentStart)+"）　投票締め切りまで "+Math.floor(remain/60)+"分"+String(remain%60).padStart(2,"0")+"秒";
+  const cond=window._raceCond?("　"+window._raceCond.course.join(" ")+"　天気："+window._raceCond.weather[0]+"　馬場："+window._raceCond.weather[1]):"";
+  $("clock").textContent="次のレースは"+fmt(currentStart)+"から（"+raceLabel(currentStart)+"）"+cond+"　投票締め切りまで "+Math.floor(remain/60)+"分"+String(remain%60).padStart(2,"0")+"秒";
   if(remain<=0&&!racing)makeRaceKeep();
 }
 setInterval(updateClock,1000);
@@ -205,7 +223,7 @@ function renderBetTypes(){
 function renderHorses(){
   $("horses").innerHTML=horses.map((h,i)=>{
     const pi=picks.indexOf(i);
-    return '<div class="horse'+(pi>=0?' sel':'')+'" data-i="'+i+'"><span class="num">'+(i+1)+'</span>🐎 '+h.name+(pi>=0?' <b style="color:#e8c96a">'+(betType==="sanrentan"?(pi+1)+"着":"✓")+'</b>':'')+'<span class="odds">'+h.odds.toFixed(1)+'倍</span></div>';
+    return '<div class="horse'+(pi>=0?' sel':'')+'" data-i="'+i+'"><span class="num">'+(i+1)+'</span>🐎 '+h.name+' <small style="color:#cbbd8f">'+h.style+(h.turfGood?'・芝得意':'・ダート得意')+(h.mudGood?'・道悪得意':'')+'</small>'+(pi>=0?' <b style="color:#e8c96a">'+(betType==="sanrentan"?(pi+1)+"着":"✓")+'</b>':'')+'<span class="odds">'+h.odds.toFixed(1)+'倍</span></div>';
   }).join("");
   document.querySelectorAll(".horse").forEach(el=>el.onclick=()=>{
     const i=+el.dataset.i,need=BET_TYPES[betType].need;
