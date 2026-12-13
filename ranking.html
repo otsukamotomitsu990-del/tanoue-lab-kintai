@@ -458,10 +458,26 @@ async function loadIdeas() {
       .filter(r => r.idea);
     const el = document.getElementById("ideas");
     el.className = rows.length ? "" : "empty";
-    el.innerHTML = rows.length ? rows.slice().reverse().map(r =>
-      '<div class="idea"><div class="body">' + esc(r.idea) + '</div>' +
-      '<div class="meta">' + (r.name ? esc(r.name) + ' ・ ' : '') + esc(r.t) + '</div></div>'
-    ).join("") + '<a class="idea-btn" style="margin-top:14px" href="https://docs.google.com/forms/d/e/1FAIpQLSdL1hlp6CHbVunRHhFJI8ZGieNLUYjnJLeteXNCLygeu-H-KQ/viewform" target="_blank" rel="noopener"><div><b>タノの使い道、アイデア募集中</b><br><span>稼いだタノを何に使うか、みんなで決めよう</span></div><div class="arrow">→</div></a>' : 'まだアイデアがありません。<a href="https://docs.google.com/forms/d/e/1FAIpQLSdL1hlp6CHbVunRHhFJI8ZGieNLUYjnJLeteXNCLygeu-H-KQ/viewform" target="_blank" rel="noopener" style="color:var(--gold);font-weight:900">最初の投稿をどうぞ →</a>';
+    const ANSWERS = [
+      { key: "タノモンセンター", done: true, text: "実装済み！マイページから1日5,000タノでお預かりできます" },
+      { key: "タノカジ", done: true, text: "実装済み！タノカジノ（ルーレット）と田上競馬場が開場しました" },
+      { key: "売却", done: false, text: "検討中。相棒の命に値段をつけるか、みんなで考えよう" },
+      { key: "着せ替え", done: false, text: "検討中。いい案だね" },
+    ];
+    const answerFor = idea => ANSWERS.find(a => idea.includes(a.key));
+    const sorted = rows.slice().sort((a,b) => {
+      const da = answerFor(a.idea)?.done ? 0 : 1, db = answerFor(b.idea)?.done ? 0 : 1;
+      return da - db;
+    });
+    el.innerHTML = rows.length ? sorted.map(r => {
+      const ans = answerFor(r.idea);
+      const badge = ans ? (ans.done
+        ? '<span style="background:#1e7a4f;color:#fff;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:900">✅ 実装済み</span>'
+        : '<span style="background:#8a7a52;color:#fff;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:900">検討中</span>') : '';
+      const ansHtml = ans ? '<div style="margin-top:6px;font-size:13px;color:#5c4a1a">↳ ' + esc(ans.text) + '</div>' : '';
+      return '<div class="idea"><div class="body">' + esc(r.idea) + ' ' + badge + '</div>' + ansHtml +
+      '<div class="meta">' + (r.name ? esc(r.name) + ' ・ ' : '') + esc(r.t) + '</div></div>';
+    }).join("") + '<a class="idea-btn" style="margin-top:14px" href="https://docs.google.com/forms/d/e/1FAIpQLSdL1hlp6CHbVunRHhFJI8ZGieNLUYjnJLeteXNCLygeu-H-KQ/viewform" target="_blank" rel="noopener"><div><b>タノの使い道、アイデア募集中</b><br><span>稼いだタノを何に使うか、みんなで決めよう</span></div><div class="arrow">→</div></a>' : 'まだアイデアがありません。<a href="https://docs.google.com/forms/d/e/1FAIpQLSdL1hlp6CHbVunRHhFJI8ZGieNLUYjnJLeteXNCLygeu-H-KQ/viewform" target="_blank" rel="noopener" style="color:var(--gold);font-weight:900">最初の投稿をどうぞ →</a>';
   } catch (e) {
     document.getElementById("ideas").textContent = "アイデアの取得に失敗しました";
   }
