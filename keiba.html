@@ -50,6 +50,7 @@ button.start:disabled{opacity:.5}
 <input name="entry.1868926729" id="bfname"><input name="entry.1626875731" id="bfnet"><input name="entry.1570598213" id="bfdesc"></form>
 <iframe name="frame" hidden></iframe>
 <script>
+window.addEventListener("error",e=>{const d=document.createElement("div");d.style.cssText="background:#c0392b;color:#fff;padding:10px;border-radius:8px;margin:10px 0;font-weight:700";d.textContent="エラー: "+e.message;document.body.prepend(d);});
 const APP_VERSION="2026-12-14-0202";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
@@ -237,7 +238,7 @@ function renderSchedule(){
   const el=document.getElementById("schedule");if(!el)return;
   const now=new Date(),base=new Date(now.getFullYear(),now.getMonth(),now.getDate()+scheduleOffset,9,0);
   const title=document.getElementById("schedule-title");
-  if(title)title.textContent=(scheduleOffset?"明日":"本日")+"のレース（タップで選択）";
+  if(title){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+scheduleOffset);title.textContent=(scheduleOffset?"明日":"本日")+"のレース（"+(d.getMonth()+1)+"月"+d.getDate()+"日・タップで選択）";}
   const toggle=document.getElementById("day-toggle");
   if(toggle){toggle.textContent=scheduleOffset?"今日のレースを見る":"明日のレースを見る";
     toggle.onclick=()=>{scheduleOffset=scheduleOffset?0:1;const n=new Date();selectedStart=new Date(n.getFullYear(),n.getMonth(),n.getDate()+scheduleOffset,9,0);renderSchedule();makeRaceKeep();};}
@@ -284,7 +285,7 @@ function updateClock(){
   const stakesInfo=stakesFor(currentStart);
   const stakes=stakesInfo?"　🏆 "+stakesInfo.name+(stakesInfo.grade?"（"+stakesInfo.grade+"）":""):"";
   const cond=stakes+(window._raceCond?("　"+window._raceCond.course.join(" ")+"　天気："+window._raceCond.weather[0]+"　馬場："+window._raceCond.weather[1]):"");
-  $("clock").textContent="次のレースは"+fmt(currentStart)+"から（"+raceLabel(currentStart)+"）"+cond+"　投票締め切りまで "+Math.floor(remain/60)+"分"+String(remain%60).padStart(2,"0")+"秒";
+  $("clock").textContent="選択中："+(currentStart.getMonth()+1)+"月"+currentStart.getDate()+"日　次のレースは"+fmt(currentStart)+"から（"+raceLabel(currentStart)+"）"+cond+"　投票締め切りまで "+Math.floor(remain/60)+"分"+String(remain%60).padStart(2,"0")+"秒";
   if(remain<=0&&!racing&&Date.now()>currentStart.getTime()+70000)makeRaceKeep();
 }
 setInterval(()=>{updateClock();
