@@ -388,6 +388,14 @@ function render() {
     if (e.type === "入室") (attendDays[e.name] = attendDays[e.name] || new Set()).add(dayKey(e.t));
   }
   for (const n in daycareDays) daycareDays[n].forEach(d => (attendDays[n] = attendDays[n] || new Set()).add(d));
+  // 土日は休んでも連勤が途切れない
+  for (const n in attendDays) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    for (let i = 0; i < 60; i++) {
+      if (d.getDay() === 0 || d.getDay() === 6) attendDays[n].add(dayKey(d));
+      d.setDate(d.getDate() - 1);
+    }
+  }
   const streakOf = name => {
     const days = attendDays[name] || new Set();
     let streak = 0;
