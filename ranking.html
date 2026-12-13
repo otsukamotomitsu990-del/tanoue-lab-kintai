@@ -159,7 +159,7 @@
   <section>
     <h2>🎰 タノカジノ</h2>
     <p class="cap">タノを賭けて遊べます。ルーレットは赤黒・偶奇2倍、数字1点36倍</p>
-    <a href="./casino.html" style="display:block;text-align:center;background:#10261c;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none">🎡 TANOルーレット（24時間）→</a>
+    <a href="./casino.html" style="display:block;text-align:center;background:#10261c;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none">TANOルーレット（24時間）→</a>
     <a href="./keiba.html" style="display:block;text-align:center;background:#123524;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-top:10px"><span id="keiba-btn">🐎 田上競馬場 投票所へ →</span></a>
     <a href="./race.html" style="display:block;text-align:center;background:#123524;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-top:10px">🏟 田上競馬場 レース観戦へ →</a>
     <p class="cap" style="margin-top:10px">※タノは研究室内だけの架空のポイントです。現金や景品との交換はできません。</p>
@@ -511,10 +511,19 @@ const UPDATES = [
 ];
 (function(){
   const el = document.getElementById("updates");
+  const now = new Date();
+  const fresh = UPDATES.filter(u => {
+    const m = u.match(/（(\d+)月(\d+)日(?:(\d+)時(?:(\d+)分)?)?/);
+    if (!m) return true;
+    let d = new Date(now.getFullYear(), +m[1] - 1, +m[2], +(m[3] || 0), +(m[4] || 0));
+    if (d > now) d.setFullYear(d.getFullYear() - 1);
+    return now - d < 3 * 24 * 60 * 60 * 1000;
+  });
+  if (!fresh.length) { el.style.display = "none"; return; }
   let i = 0;
-  const show = () => { el.style.opacity = 0; setTimeout(() => { el.textContent = UPDATES[i % UPDATES.length]; el.style.opacity = 1; i++; }, 600); };
-  el.textContent = UPDATES[0]; i = 1;
-  setInterval(show, 5000);
+  const show = () => { el.style.opacity = 0; setTimeout(() => { el.textContent = fresh[i % fresh.length]; el.style.opacity = 1; i++; }, 600); };
+  el.textContent = fresh[0]; i = 1;
+  if (fresh.length > 1) setInterval(show, 5000);
 })();
 document.getElementById("streaks").addEventListener("click", e => {
   const card = e.target.closest(".streak-card");
