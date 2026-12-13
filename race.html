@@ -229,7 +229,9 @@ function stakesFor(start){
     const sr=rng(Math.floor(t.getTime()/60000)+777)();
     const grade=sr<0.03?"TⅠ":sr<0.08?"TⅡ":sr<0.18?"TⅢ":"";
     if(grade){
-      if(t.getTime()===start.getTime())result={name:names[idx%names.length],grade};
+      let nm=names[idx%names.length];
+      if(grade==="TⅠ"&&nm.endsWith("ステークス"))nm=nm.replace(/ステークス$/,"記念");
+      if(t.getTime()===start.getTime())result={name:nm,grade};
       idx++;
     }
   }
