@@ -204,7 +204,7 @@ function runRace(pick,amount){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     horses.forEach((h,i)=>{
       const el=$("run"+i);
-      el.style.transitionDuration=(3.6+Math.random()*1.6)+"s";
+      el.style.transitionDuration=(i===winner?55:56+Math.random()*8)+"s";
       el.style.left=(i===winner?88:55+Math.random()*30)+"%";
     });
   }));
@@ -216,7 +216,7 @@ function runRace(pick,amount){
     showBalance();
     racing=false;$("start").disabled=false;$("start").textContent="次のレースに投票";
     makeRaceKeep();
-  },5600);
+  },60000);
 }
 async function makeRaceKeep(){
   const pets={};
