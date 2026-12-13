@@ -150,7 +150,8 @@
     <h2>🎰 タノカジノ</h2>
     <p class="cap">タノを賭けてルーレット。赤黒・偶奇は2倍、数字1点は36倍（上限3,000タノ）</p>
     <a href="./casino.html" style="display:block;text-align:center;background:#10261c;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none">タノカジノへ →</a>
-    <a href="./keiba.html" style="display:block;text-align:center;background:#123524;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-top:10px">🐎 田上競馬場へ →</a>
+    <a href="./keiba.html" style="display:block;text-align:center;background:#123524;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-top:10px">🐎 田上競馬場 投票所へ →</a>
+    <a href="./race.html" style="display:block;text-align:center;background:#123524;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-top:10px">🏟 田上競馬場 レース観戦へ →</a>
   </section>
 
   <section>
@@ -182,9 +183,9 @@ function keibaPayout(desc){
   const probs=(parts[0]==="KEIBA"?parts[5]:parts[6]).split(" ").map(Number);
   const idx=probs.map((_,i)=>i),order=[];
   while(idx.length){
-    const total=idx.reduce((a,i)=>a+probs[i],0);
+    const total=idx.reduce((a,i)=>a+Math.sqrt(probs[i]),0);
     let r=rand()*total,pick=idx[idx.length-1];
-    for(const i of idx){r-=probs[i];if(r<=0){pick=i;break;}}
+    for(const i of idx){r-=Math.sqrt(probs[i]);if(r<=0){pick=i;break;}}
     order.push(pick);idx.splice(idx.indexOf(pick),1);
   }
   if(parts[0]==="KEIBA")return order[0]===+parts[2]?Math.floor(+parts[4]*+parts[3]):0;
