@@ -20,7 +20,10 @@ button.start:disabled{opacity:.5}
 #track{margin-top:14px;background:linear-gradient(#1d5c3a,#17452c);border-radius:16px;padding:12px 10px;overflow:hidden}
 .lane{position:relative;height:26px;border-bottom:1px dashed rgba(255,255,255,.25)}
 .lane:last-child{border-bottom:0}
-.runner{position:absolute;left:0;top:0;font-size:19px;transform:scaleX(-1);transition:left 4.5s cubic-bezier(.3,.7,.4,1);white-space:nowrap}
+.runner{position:absolute;left:0;top:0;font-size:19px;transition:left 4.5s cubic-bezier(.3,.7,.4,1);white-space:nowrap;display:flex;align-items:center;gap:2px}
+.runner .h{display:inline-block;transform:scaleX(-1);animation:gallop .45s ease-in-out infinite}
+.runner .n{font-size:11px;font-weight:900;color:#fff;background:rgba(0,0,0,.35);border-radius:999px;padding:1px 6px}
+@keyframes gallop{0%,100%{transform:scaleX(-1) translateY(0) rotate(0deg)}50%{transform:scaleX(-1) translateY(-4px) rotate(-4deg)}}
 #result{font-size:19px;font-weight:900;min-height:1.4em;margin-top:12px;text-align:center}
 </style></head><body><main>
 <img src="./tra-logo.svg" alt="TRA" style="height:48px;display:block;margin-bottom:10px">
@@ -369,7 +372,7 @@ function runRace(pick,amount,myType,myPicks,odds){
   racing=true;
   const winner=window._winner;
   const track=$("track");track.hidden=false;
-  track.innerHTML=horses.map((h,i)=>'<div class="lane"><span class="runner" id="run'+i+'">🐎<small style="font-size:10px">'+(i+1)+'</small></span></div>').join("");
+  track.innerHTML=horses.map((h,i)=>'<div class="lane"><span class="runner" id="run'+i+'"><span class="h">🐎</span><span class="n">'+(i+1)+'</span></span></div>').join("");
   track.scrollIntoView({behavior:"smooth"});
   $("result").textContent="スタート！";
   const byOdds=[...horses].sort((a,b)=>a.odds-b.odds);
