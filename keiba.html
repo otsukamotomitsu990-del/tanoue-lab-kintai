@@ -27,7 +27,7 @@ button.start:disabled{opacity:.5}
 <h1>🐎 田上競馬場</h1>
 <div class="note">16頭立て・単勝のみ。当たればオッズ倍（賭け金込み）。1回の上限3,000タノ。毎日20分ごと発走、投票締め切りは発走1分前。</div><div id="clock" style="font-weight:900;font-size:17px;margin-top:10px"></div>
 <div id="track" hidden></div>
-<div id="result"></div>
+<div id="result"></div><div id="commentary" style="margin-top:10px;background:rgba(255,253,248,.08);border-radius:12px;padding:12px;font-size:14px;line-height:1.8;min-height:3em"></div>
 <div class="card">
 <label>名前</label><select id="name"></select>
 <label style="display:block;margin-top:12px">PIN（4桁）</label>
@@ -201,6 +201,20 @@ function runRace(pick,amount){
   track.innerHTML=horses.map((h,i)=>'<div class="lane"><span class="runner" id="run'+i+'">🐎<small style="font-size:10px">'+(i+1)+'</small></span></div>').join("");
   track.scrollIntoView({behavior:"smooth"});
   $("result").textContent="スタート！";
+  const byOdds=[...horses].sort((a,b)=>a.odds-b.odds);
+  const fav=byOdds[0],second=byOdds[1];
+  const lines=[
+    [0,"スタートしました！まず先行争いは"+fav.name+"、外から"+second.name+"が並びかけます"],
+    [8000,"先頭は"+fav.name+"、2番手に"+second.name+"、中団グループは固まって"+horses[pick].name+"が追走しています"],
+    [18000,"向正面に入りました。先頭"+fav.name+"のリードは1馬身、後続も大きくは離れていません"],
+    [28000,"3コーナーへ向かいます。"+second.name+"がじわっと進出、中団から"+horses[pick].name+"も脚をためています"],
+    [38000,"さあ第4コーナー！先頭は"+fav.name+"、外から"+horses[winner].name+"が一気に上がってきた！"],
+    [47000,"直線コース！"+horses[winner].name+"が先頭に立った、"+fav.name+"も食い下がる！"],
+    [54000,"残り200メートル！"+horses[winner].name+"、"+horses[winner].name+"、後続を突き放す！"],
+    [59000,"ゴールイン！"+horses[winner].name+"、見事な勝利です！"]
+  ];
+  $("commentary").textContent="";
+  lines.forEach(([t,text])=>setTimeout(()=>{$("commentary").textContent="🎙 "+text;},t));
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     horses.forEach((h,i)=>{
       const el=$("run"+i);
