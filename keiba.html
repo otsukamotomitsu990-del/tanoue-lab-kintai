@@ -46,7 +46,7 @@ button.start:disabled{opacity:.5}
 <script>
 const MEMBERS=["大塚","Maxon","榊原","野島","才川","吉岡","中村い","中村あ","佐藤","加治屋","川中","廣田","植村","池田","長嶺","鬼丸"];
 const KANA={"大塚":"オオツカ","Maxon":"マクソン","榊原":"サカキバラ","野島":"ノジマ","才川":"サイカワ","吉岡":"ヨシオカ","中村い":"ナカムライチ","中村あ":"ナカムラアイ","佐藤":"サトウ","加治屋":"カジや".replace("や","ヤ"),"川中":"カワナカ","廣田":"ヒロタ","植村":"ウエムラ","池田":"イケダ","長嶺":"ナガミネ","鬼丸":"オニマル"};
-const FICTION=["タノキング","ゴールデンタノ","ミッドナイトラボ","カフェイン号","シメキリマジカ","ゼミノアラシ","ホワイトボード","コーヒーブレイク","ヨフケノホシ","アサカツマン","デッドライン","ツギノケンキュウ","バトラカニア","ユメノツヅキ","カゼノタノ","ホシノカケラ"];
+const FICTION=["タノキング","ゴールデンタノ","ミッドナイトラボ","カフェイン","シメキリマジカ","ゼミノアラシ","ホワイトボード","コーヒーブレイク","ヨフケノホシ","アサカツマン","デッドライン","ツギノケンキュウ","ユメノツヅキ","カゼノタノ","ホシノカケラ","ロンバクレン","モケイセイサク","ズメンタイケイ","プレゼンジョウズ","シュウロンテイシュツ","テツヤアケ","カダイノヤマ","センセイノメ","ゼミシツノカゼ","ヒルゴハンノアト","カエリミチノツキ","アサノヒカリ","ヨルノケンキュウシツ","タノノチカラ","ミンナノアイデア"];
 const CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
 const PIN_CSV="https://docs.google.com/spreadsheets/d/1U8Si0gilKME1zqbo7T-ig6AW0xTtstZx6dzpLPhwBbk/gviz/tq?tqx=out:csv&gid=208984811";
 const BET_CSV="https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591";
@@ -104,9 +104,9 @@ function makeRace(pets){
   currentStart=nextRace();
   const rand=rng(Math.floor(currentStart.getTime()/60000));
   const names=MEMBERS.map(n=>KANA[n]+(pets[n]?toKana(pets[n]):""));
-  const pool=[...names];
-  while(pool.length<16)pool.push(FICTION[pool.length-names.length]);
-  const shuffled=pool.sort(()=>rand()-0.5).slice(0,16);
+  const memberPick=[...names].sort(()=>rand()-0.5).slice(0,10);
+  const fictionPick=[...FICTION].sort(()=>rand()-0.5).slice(0,6);
+  const shuffled=[...memberPick,...fictionPick].sort(()=>rand()-0.5);
   horses=shuffled.map(name=>{
     const strength=Math.exp((rand()-0.5)*2.2);
     return {name,strength};
