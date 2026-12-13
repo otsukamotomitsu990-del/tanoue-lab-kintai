@@ -25,9 +25,9 @@ button.start:disabled{opacity:.5}
 </style></head><body><main>
 <a href="./ranking.html">← ランキングに戻る</a>
 <h1>🐎 田上競馬場</h1>
-<div class="note">16頭立て。単勝・複勝・ワイド・馬連・三連単・三連複。当たればオッズ倍（賭け金込み）。1回の上限3,000タノ。毎日20分ごと発走、投票締め切りは発走1分前。</div><div id="clock" style="font-weight:900;font-size:17px;margin-top:10px"></div>
+<div class="note">16頭立て。単勝・複勝・ワイド・馬連・馬単・三連単・三連複。当たればオッズ倍（賭け金込み）。1回の上限3,000タノ。毎日20分ごと発走、投票締め切りは発走1分前。</div><div id="clock" style="font-weight:900;font-size:17px;margin-top:10px"></div>
 <div id="track" hidden></div>
-<div id="result"></div><div id="commentary" style="margin-top:10px;background:rgba(255,253,248,.08);border-radius:12px;padding:12px;font-size:14px;line-height:1.8;min-height:3em"></div>
+<div id="result"></div><div id="payout"></div><div id="commentary" style="margin-top:10px;background:rgba(255,253,248,.08);border-radius:12px;padding:12px;font-size:14px;line-height:1.8;min-height:3em"></div>
 <div class="card">
 <label>名前</label><select id="name"></select>
 <label style="display:block;margin-top:12px">PIN（4桁）</label>
@@ -83,6 +83,10 @@ function betProb(type,picks,probs){
     for(let j=0;j<p.length;j++)for(let k=0;k<p.length;k++)if(j!==i&&k!==i&&j!==k)pr+=p[j]*p[k]/(1-p[j])*p[i]/(1-p[j]-p[k]);
     return pr;
   }
+  if(type==="umatan"){
+    const [a,b]=picks;
+    return p[a]*p[b]/(1-p[a]);
+  }
   if(type==="wide"||type==="umaren"){
     const [a,b]=picks;
     const exact=(x,y)=>p[x]*p[y]/(1-p[x]);
@@ -112,7 +116,7 @@ function betProb(type,picks,probs){
   }
   return 0;
 }
-const BET_TYPES={tan:{label:"単勝",need:1},fuku:{label:"複勝",need:1},wide:{label:"ワイド",need:2},umaren:{label:"馬連",need:2},sanrentan:{label:"三連単",need:3},sanrenpuku:{label:"三連複",need:3}};
+const BET_TYPES={tan:{label:"単勝",need:1},fuku:{label:"複勝",need:1},wide:{label:"ワイド",need:2},umaren:{label:"馬連",need:2},umatan:{label:"馬単",need:2},sanrentan:{label:"三連単",need:3},sanrenpuku:{label:"三連複",need:3}};
 let betType="tan",picks=[0];
 function keibaPayout(desc){
   const parts=desc.split("|");
@@ -133,6 +137,7 @@ function keibaPayout(desc){
     else if(type==="fuku")win=top3.includes(pk[0]);
     else if(type==="wide")win=pk.every(x=>top3.includes(x));
     else if(type==="umaren")win=top3.slice(0,2).sort().join()=== [...pk].sort().join();
+    else if(type==="umatan")win=order[0]===pk[0]&&order[1]===pk[1];
     else if(type==="sanrentan")win=top3.join()===pk.join();
     else if(type==="sanrenpuku")win=[...top3].sort().join()===[...pk].sort().join();
     return win?Math.floor(amount*odds):0;
@@ -315,12 +320,30 @@ function runRace(pick,amount,myType,myPicks,odds){
     else if(myType==="fuku")win=top3.includes(myPicks[0]);
     else if(myType==="wide")win=myPicks.every(x=>top3.includes(x));
     else if(myType==="umaren")win=top3.slice(0,2).sort().join()===[...myPicks].sort().join();
+    else if(myType==="umatan")win=order[0]===myPicks[0]&&order[1]===myPicks[1];
     else if(myType==="sanrentan")win=top3.join()===myPicks.join();
     else if(myType==="sanrenpuku")win=[...top3].sort().join()===[...myPicks].sort().join();
     const payout=win?Math.floor(amount*odds):0;
     casinoNet[sel.value]=(casinoNet[sel.value]||0)+payout;
     $("result").textContent="1着 "+horses[order[0]].name+"　2着 "+horses[order[1]].name+"　3着 "+horses[order[2]].name+"　"+(win?"🎉 +"+(payout-amount).toLocaleString()+"タノ":"💸 -"+amount.toLocaleString()+"タノ");
     showBalance();
+    const probs=horses.map(h=>h.prob);
+    const pay=(type,pk)=>Math.floor(100*Math.max(1.1,Math.round(0.8/betProb(type,pk,probs)*10)/10));
+    const row=(label,color,combo,amount)=>'<tr><td style="background:'+color+';color:#fff;font-weight:900;padding:8px;text-align:center">'+label+'</td><td style="padding:8px;text-align:center;background:#fffdf8;color:#14161c">'+combo+'</td><td style="padding:8px;text-align:right;background:#fffdf8;color:#14161c;font-weight:900">'+amount.toLocaleString()+'タノ</td></tr>';
+    const n=i=>i+1;
+    $("payout").innerHTML='<div style="font-weight:900;margin-top:14px">払い戻し（100タノあたり）</div><table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:14px">'
+      +row("単勝","#3b4a8f",n(order[0]),pay("tan",[order[0]]))
+      +row("複勝","#c0392b",n(order[0]),pay("fuku",[order[0]]))
+      +row("複勝","#c0392b",n(order[1]),pay("fuku",[order[1]]))
+      +row("複勝","#c0392b",n(order[2]),pay("fuku",[order[2]]))
+      +row("ワイド","#1e7d7d",n(order[0])+"-"+n(order[1]),pay("wide",[order[0],order[1]]))
+      +row("ワイド","#1e7d7d",n(order[0])+"-"+n(order[2]),pay("wide",[order[0],order[2]]))
+      +row("ワイド","#1e7d7d",n(order[1])+"-"+n(order[2]),pay("wide",[order[1],order[2]]))
+      +row("馬単","#e08a1e",n(order[0])+">"+n(order[1]),pay("umatan",[order[0],order[1]]))
+      +row("馬連","#7d3c98",[n(order[0]),n(order[1])].sort((a,b)=>a-b).join("-"),pay("umaren",[order[0],order[1]]))
+      +row("3連複","#2e6fb7",top3.map(n).sort((a,b)=>a-b).join("-"),pay("sanrenpuku",top3))
+      +row("3連単","#e06a1e",top3.map(n).join(">"),pay("sanrentan",top3))
+      +'</table>';
     racing=false;$("start").disabled=false;$("start").textContent="次のレースに投票";
     makeRaceKeep();
   },60000);

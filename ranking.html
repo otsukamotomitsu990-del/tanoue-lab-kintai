@@ -194,6 +194,7 @@ function keibaPayout(desc){
   else if(type==="fuku")win=top3.includes(pk[0]);
   else if(type==="wide")win=pk.every(x=>top3.includes(x));
   else if(type==="umaren")win=top3.slice(0,2).sort().join()===[...pk].sort().join();
+  else if(type==="umatan")win=order[0]===pk[0]&&order[1]===pk[1];
   else if(type==="sanrentan")win=top3.join()===pk.join();
   else if(type==="sanrenpuku")win=[...top3].sort().join()===[...pk].sort().join();
   return win?Math.floor(+parts[5]*+parts[4]):0;
