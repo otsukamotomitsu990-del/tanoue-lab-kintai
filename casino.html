@@ -23,7 +23,7 @@ button.spin:disabled{opacity:.5}
 </style></head><body><main>
 <a href="./ranking.html">← ランキングに戻る</a>
 <h1>🎰 タノカジノ</h1>
-<div class="note">ルーレット：赤黒・偶奇は2倍、数字1点は36倍。1回の上限3,000タノ。</div>
+<div class="note">ルーレット：赤黒・偶奇は2倍、数字1点は36倍。上限は赤黒・偶奇10,000タノ、数字1点1,000タノ。</div>
 <div class="wheel" id="wheel"><div class="center" id="center">?</div></div>
 <div id="result"></div>
 <div class="card">
@@ -45,7 +45,7 @@ button.spin:disabled{opacity:.5}
 </div>
 <input id="number" type="number" min="0" max="36" placeholder="数字（0〜36）" hidden>
 <label style="display:block;margin-top:12px">賭け金（タノ）</label>
-<input id="amount" type="number" min="10" max="3000" step="10" value="100">
+<input id="amount" type="number" min="10" max="10000" step="10" value="100">
 <button class="spin" id="spin">回す</button>
 <div class="note">勝ち負けは「カジノ収支」として別に記録され、使える残高に反映されます。勤怠で稼いだ累計資産とは分けて表示されます。</div>
 </div>
@@ -159,7 +159,8 @@ $("spin").onclick=async()=>{
   if(!/^\d{4}$/.test(pin)){$("result").textContent="PINは4桁の数字で入力してね";return;}
   const pinHash=await hashPin(n,pin);
   if(pins[n]&&pins[n]!==pinHash){$("result").textContent="PINが違います";return;}
-  if(!(amount>=10&&amount<=3000)){$("result").textContent="賭け金は10〜3,000タノで";return;}
+  const limit=betType==="number"?1000:10000;
+  if(!(amount>=10&&amount<=limit)){$("result").textContent="賭け金は10〜"+limit.toLocaleString()+"タノで";return;}
   if(amount>balanceOf(n)){$("result").textContent="残高が足りません";return;}
   let num=null;
   if(betType==="number"){num=+$("number").value;if(!(num>=0&&num<=36)){$("result").textContent="数字は0〜36で";return;}}
