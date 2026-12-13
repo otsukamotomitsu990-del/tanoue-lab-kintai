@@ -402,14 +402,14 @@ function runRace(pick,amount,myType,myPicks,odds){
     [38000,"さあ第4コーナー！先頭は"+nm(fav)+"、外から"+nm(horses[winner])+"が一気に上がってきた！"],
     [47000,"直線コース！"+nm(horses[winner])+"が先頭に立った、"+nm(fav)+"も食い下がる！"],
     [54000,"残り200メートル！"+nm(horses[winner])+"、"+nm(horses[winner])+"、後続を突き放す！"],
-    [59000,"ゴールイン！"+nm(horses[winner])+"、見事な勝利です！"]
+    [53000,"ゴールイン！"+nm(horses[winner])+"、見事な勝利です！"]
   ];
   $("commentary").textContent="";
   lines.forEach(([t,text])=>setTimeout(()=>{$("commentary").textContent="🎙 "+text;},t));
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     horses.forEach((h,i)=>{
       const el=$("run"+i);
-      el.style.transitionDuration=(i===winner?55:56+Math.random()*8)+"s";
+      el.style.transitionDuration=(i===winner?52:53+Math.random()*5)+"s";
       const target=(i===winner?88:55+Math.random()*30);
       el.style.left=target+"%";
       const fe=$("form"+i);if(fe){fe.style.transitionDuration=el.style.transitionDuration;fe.style.left=target+"%";}
@@ -449,7 +449,7 @@ function runRace(pick,amount,myType,myPicks,odds){
       +'</table>';
     racing=false;$("start").disabled=false;$("start").textContent="次のレースに投票";
     makeRaceKeep();
-  },60000);
+  },59000);
 }
 async function makeRaceKeep(){
   const pets={};
