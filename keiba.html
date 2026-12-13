@@ -181,7 +181,7 @@ function makeRace(pets){
     return {name,strength};
   });
   const total=horses.reduce((a,h)=>a+h.strength,0);
-  horses.forEach(h=>{h.prob=h.strength/total;h.odds=Math.max(1.1,Math.round(0.85/h.prob*10)/10);});
+  horses.forEach(h=>{h.prob=h.strength/total;h.odds=Math.max(1.1,Math.round(0.8/h.prob*10)/10);});
   window._winner=winnerFor(currentStart,horses.map(h=>h.prob));
   renderHorses();
   updateClock();
