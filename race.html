@@ -112,7 +112,7 @@ function betProb(type,picks,probs){
   }
   return 0;
 }
-const BET_TYPES={tan:{label:"単勝",need:1},fuku:{label:"複勝",need:1},wide:{label:"ワイド",need:2},umaren:{label:"馬連",need:2},umatan:{label:"馬単",need:2},sanrentan:{label:"三連単",need:3},sanrenpuku:{label:"三連複",need:3},wakuren:{label:"枠連",need:2}};
+const BET_TYPES={tan:{label:"単勝",need:1},fuku:{label:"複勝",need:1},wide:{label:"ワイド",need:2},umaren:{label:"馬連",need:2},umatan:{label:"馬単",need:2},sanrentan:{label:"三連単",need:3},sanrenpuku:{label:"三連複",need:3}}};
 let betType="tan",picks=[0];
 function keibaPayout(desc){
   const parts=desc.split("|");
