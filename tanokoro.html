@@ -180,10 +180,19 @@ function finish(){
   if(net>0&&window.celebrate)celebrate(net);
   showBalance();
   rollsLeft=3;current=null;parent=null;playing=false;
-  rollBtn.textContent="サイコロを振る（あと3回）";
+  rollBtn.textContent="次のゲームへ";
+  rollBtn.dataset.next="1";
   stopBtn.hidden=true;
 }
 rollBtn.onclick=async()=>{
+  if(rollBtn.dataset.next){
+    delete rollBtn.dataset.next;
+    $("result").textContent="";
+    $("parent-result").textContent="";
+    ["p1","p2","p3","d1","d2","d3"].forEach(id=>$(id).textContent="?");
+    rollBtn.textContent="サイコロを振る（あと3回）";
+    return;
+  }
   if(!playing){
     const n=sel.value,pin=$("pin").value.trim(),amount=+$("amount").value;
     if(!/^\d{4}$/.test(pin)){$("result").textContent="PINは4桁の数字で入力してね";return;}
