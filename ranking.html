@@ -164,7 +164,7 @@
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
 const IDEAS_CSV = "https://docs.google.com/spreadsheets/d/1CqEWQVp0Wx7icRksft0QNOD06DFmD5dY-S2oqPFsnbc/gviz/tq?tqx=out:csv&gid=1856421336";
 const HOURLY = 1200;
-let events = [];
+let events = []; let petNames = {};
 function parseCSV(text) {
   const rows = []; let row = [], cur = "", inQ = false;
   for (let i = 0; i < text.length; i++) {
@@ -194,9 +194,23 @@ async function load() {
                  .filter(e => e.t && e.name && (e.type === "入室" || e.type === "退室"))
                  .map(e => ({ ...e, name: e.name.replace(/（代理：.*）$/, "") }))
                  .sort((a,b) => a.t - b.t);
+    try {
+      const pr = await fetch("https://docs.google.com/spreadsheets/d/1g_V_rnX6_Xsvd3-8oSNmhsWF6KiBI89CkQXgjP5QIrI/gviz/tq?tqx=out:csv&gid=1517612151&t=" + Date.now());
+      (await pr.text()).trim().split(/\r?\n/).slice(1).forEach(line => {
+        const c = line.split(",").map(x => x.replace(/^"|"$/g, "").trim());
+        if (c[1]) petNames[c[1]] = c[2] || "";
+      });
+    } catch (e) {}
     document.getElementById("updated").textContent =
       "最終更新 " + new Date().toLocaleTimeString("ja-JP") + "（30秒ごとに自動更新）";
   } catch (e) {
+    try {
+      const pr = await fetch("https://docs.google.com/spreadsheets/d/1g_V_rnX6_Xsvd3-8oSNmhsWF6KiBI89CkQXgjP5QIrI/gviz/tq?tqx=out:csv&gid=1517612151&t=" + Date.now());
+      (await pr.text()).trim().split(/\r?\n/).slice(1).forEach(line => {
+        const c = line.split(",").map(x => x.replace(/^"|"$/g, "").trim());
+        if (c[1]) petNames[c[1]] = c[2] || "";
+      });
+    } catch (e) {}
     document.getElementById("updated").textContent = "データの取得に失敗しました";
   }
   render();
@@ -354,6 +368,7 @@ function render() {
     :
       '<div class="streak-card" data-name="' + esc(r.name) + '" style="cursor:pointer;' + cardStyle(r.st) + '"><div class="streak-emoji">' + evoEmoji(r.st) + '</div>' +
       '<div class="streak-name">' + (r.working ? '<span class="dot"></span>' : '') + esc(r.name) + '</div>' +
+      (petNames[r.name] ? '<div style="font-size:11px;color:#8a6d2f;font-weight:700">「' + esc(petNames[r.name]) + '」</div>' : '') +
       '<div class="streak-days">' + r.st + '連勤目</div>' +
       '<div style="font-size:11px;color:#8a8474;line-height:1.5;margin-top:2px">' + evoComment(r.st) + '</div>' +
       '<div class="streak-pay">' + Math.floor(r.pay).toLocaleString() + ' タノ</div>' +
