@@ -182,7 +182,7 @@ function makeRace(pets){
   const memberCount=isShinba?0:Math.round(fieldSize*0.625);
   const memberPick=shuffle(names).slice(0,memberCount);
   const fictionSet=new Set();
-  while(fictionSet.size<fieldSize-memberCount){const pre=rand()<0.5?["ドッパリ","バッコリ","ベンゴリ","ゴッソリ"][Math.floor(rand()*4)]:"";fictionSet.add(pre+ARCH[Math.floor(rand()*ARCH.length)]+SUFFIX[Math.floor(rand()*SUFFIX.length)]);}
+  while(fictionSet.size<fieldSize-memberCount){const pre=rand()<0.15?["ドッパリ","バッコリ","ベンゴリ","ゴッソリ"][Math.floor(rand()*4)]:"";fictionSet.add(pre+ARCH[Math.floor(rand()*ARCH.length)]+SUFFIX[Math.floor(rand()*SUFFIX.length)]);}
   const fictionPick=[...fictionSet];
   const shuffled=shuffle([...memberPick,...fictionPick]);
   const courses=[["芝","1200m"],["芝","1600m"],["芝","2000m"],["芝","2400m"],["ダート","1200m"],["ダート","1800m"]];
