@@ -347,12 +347,12 @@ function render() {
     .map(r => ({ ...r, st: streakOf(r.name), dead: isDead(r.name) }))
     .sort((a, b) => b.st - a.st || b.pay - a.pay)
     .map(r => r.dead ?
-      '<div class="streak-card" style="filter:grayscale(.6);opacity:.75"><div class="streak-emoji">🪦</div>' +
+      '<div class="streak-card" data-name="' + esc(r.name) + '" style="filter:grayscale(.6);opacity:.75;cursor:pointer"><div class="streak-emoji">🪦</div>' +
       '<div class="streak-name">' + esc(r.name) + '</div>' +
       '<div style="font-size:11px;color:#8a8474;line-height:1.6;margin-top:6px">あなたの相棒は死にました。<br>またタマゴから育てましょう 🥚</div>' +
       '<div class="streak-pay">' + Math.floor(r.pay).toLocaleString() + ' タノ</div></div>'
     :
-      '<div class="streak-card" style="' + cardStyle(r.st) + '"><div class="streak-emoji">' + evoEmoji(r.st) + '</div>' +
+      '<div class="streak-card" data-name="' + esc(r.name) + '" style="cursor:pointer;' + cardStyle(r.st) + '"><div class="streak-emoji">' + evoEmoji(r.st) + '</div>' +
       '<div class="streak-name">' + (r.working ? '<span class="dot"></span>' : '') + esc(r.name) + '</div>' +
       '<div class="streak-days">' + r.st + '連勤目</div>' +
       '<div style="font-size:11px;color:#8a8474;line-height:1.5;margin-top:2px">' + evoComment(r.st) + '</div>' +
@@ -398,6 +398,10 @@ const UPDATES = [
   el.textContent = UPDATES[0]; i = 1;
   setInterval(show, 5000);
 })();
+document.getElementById("streaks").addEventListener("click", e => {
+  const card = e.target.closest(".streak-card");
+  if (card) location.href = "mypage.html?name=" + encodeURIComponent(card.dataset.name);
+});
 load(); loadIdeas();
 setInterval(load, 30000);
 setInterval(loadIdeas, 30000);
