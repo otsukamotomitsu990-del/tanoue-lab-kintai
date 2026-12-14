@@ -156,10 +156,8 @@ function raceInfo(date){
 function nextRace(){
   const now=new Date();
   const cur=raceInfo(now);
-  if(now-cur<50000)return cur; // 発走直後はそのレースを表示
-  // betting closes 1 min before start; if past deadline for cur+20, go next
+  if(now-cur<70000)return cur; // 発走直後はそのレースを表示
   let start=new Date(cur.getTime()+20*60000);
-  if(now.getTime()>start.getTime()-60000)start=new Date(start.getTime()+20*60000);
   // 発走は9時〜22時のみ
   if(start.getHours()<9)start.setHours(9,0,0,0);
   if(start.getHours()>22||(start.getHours()===22&&start.getMinutes()>0)){
@@ -347,7 +345,7 @@ async function showMyBets(){
     local.forEach(b=>{if(!seen.has(b.desc))rows.push(["",n,"",b.desc]);});
     $("mybets").innerHTML=rows.length?rows.map(c=>{
       const parts=c[3].split("|");
-      const won=keibaPayout(c[3])>0;
+      const won=Date.now()>currentStart.getTime()+70000&&keibaPayout(c[3])>0;
       return (won?"🎯的中！ ":"")+BET_TYPES[parts[2]].label+" "+parts[3].split(" ").map(i=>(+i+1)+"番"+(horses[+i]?horses[+i].name:"")).join("→")+"　"+(+parts[5]).toLocaleString()+"タノ（"+parts[4]+"倍）";
     }).join("<br>"):"投票なし";
   }catch(e){$("mybets").textContent="投票なし";}
