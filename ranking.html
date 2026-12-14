@@ -136,7 +136,7 @@
 
   <section>
     <h2>1時間ごとの推移</h2>
-    <p class="cap">総資産の1時間ごとの推移（直近72時間）（稼いだ分＋カジノ＋預金＋投資−借金、右端が現在）</p>
+    <p class="cap">総資産の1時間ごとの推移（直近4日間）（稼いだ分＋カジノ＋預金＋投資−借金、右端が現在）</p>
     <div id="trend" class="empty">読み込み中…</div>
   </section>
 
@@ -425,11 +425,11 @@ function render() {
   ).join("") + '<tr style="border-top:2px solid var(--gold)"><td colspan="4" style="font-weight:900;padding-top:14px">💵 研究室全体の合計タノ</td><td class="pay" style="padding-top:14px">' + odoHTML('__total', rows.reduce((a,r)=>a+r.total,0)) + '<small>タノ</small></td></tr>' : '<tr><td colspan="5" class="empty">まだ記録がありません</td></tr>';
 
   animateOdo();
-  // 1時間ごとの推移（総資産、直近72時間）
+  // 1時間ごとの推移（総資産、直近4日間）
   (function(){
     const el = document.getElementById("trend");
     const nowH = Math.floor(now.getTime()/3600000);
-    const hours = []; for(let h=nowH-71; h<=nowH; h++) hours.push(h);
+    const hours = []; for(let h=nowH-95; h<=nowH; h++) hours.push(h);
     const series = rows.map(r => {
       let cumPay=0, cumCasino=0;
       Object.keys(r.payByHour).forEach(k=>{ if(+k < hours[0]) cumPay += r.payByHour[k]; });
