@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>タノジャックホール（テスト会場）</title>
+<style>
+body{font-family:"Zen Kaku Gothic New",sans-serif;background:#0d2b1f;color:#f5eeda;margin:0;padding:20px 14px;text-align:center}
+h1{color:#e8c96a;font-size:22px}
+.card{display:inline-block;width:56px;height:80px;background:#fff;color:#222;border-radius:8px;margin:4px;font-size:20px;font-weight:bold;line-height:80px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.card.red{color:#c0392b}.card.back{background:repeating-linear-gradient(45deg,#7a1f1f,#7a1f1f 6px,#5c1616 6px,#5c1616 12px);color:transparent}
+button{background:#b8912f;color:#1b2334;border:none;border-radius:10px;padding:12px 18px;font-size:16px;font-weight:bold;margin:4px;cursor:pointer}
+button:disabled{opacity:.4}
+.chip{background:#1b2334;color:#e8c96a;border:2px solid #b8912f;border-radius:50%;width:64px;height:64px;padding:0}
+input{font-size:20px;padding:10px;width:140px;text-align:center;border-radius:8px;border:none}
+#msg{font-size:18px;min-height:28px;margin:10px}
+.small{color:#b9c9bd;font-size:13px}
+</style></head><body>
+<div id="gate">
+<h1>🃏 タノジャックホール</h1>
+<p>テスト会場・関係者以外立入禁止</p>
+<input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN">
+<br><br><button onclick="unlock()">入場</button>
+<p id="gateMsg"></p>
+</div>
+<div id="game" style="display:none">
+<h1>🃏 タノジャックホール（テスト）</h1>
+<p class="small">テスト用残高で遊べます。本物のタノは動きません。</p>
+<p>残高 <b id="bal">10,000</b> ／ ベット <b id="bet">0</b></p>
+<div id="chips">
+<button class="chip" onclick="addBet(100)">100</button>
+<button class="chip" onclick="addBet(500)">500</button>
+<button class="chip" onclick="addBet(1000)">1,000</button>
+<button class="chip" onclick="addBet(3000)">3,000</button>
+<button onclick="clearBet()">クリア</button>
+</div>
+<p>ディーラー <span id="dScore"></span></p><div id="dCards"></div>
+<p>あなた <span id="pScore"></span></p><div id="pCards"></div>
+<div id="msg">ベットして「配る」を押してね</div>
+<button id="dealBtn" onclick="deal()">配る</button>
+<button id="hitBtn" onclick="hit()" disabled>ヒット</button>
+<button id="standBtn" onclick="stand()" disabled>スタンド</button>
+<button id="doubleBtn" onclick="doubleDown()" disabled>ダブル</button>
+</div>
+<script>
+const HASH='12b80aaea8f603093be3757249dd4492c63eeba2b6e0852c62ee5eaf13eebf17';
+async function unlock(){
+ const v=document.getElementById('pin').value;
+ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tano-bj-test:'+v));
+ const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+ if(hex===HASH){document.getElementById('gate').style.display='none';document.getElementById('game').style.display='block';}
+ else document.getElementById('gateMsg').textContent='PINが違います';
+}
+let bal=10000,bet=0,deck=[],player=[],dealer=[],playing=false;
+const $=id=>document.getElementById(id);
+function fmt(n){return n.toLocaleString();}
+function addBet(n){if(playing)return;if(bet+n>3000){$('msg').textContent='ベット上限は3,000です';return;}if(bet+n>bal)return;bet+=n;render();}
+function clearBet(){if(playing)return;bet=0;render();}
+function newDeck(){deck=[];const suits=['♠','♥','♦','♣'],ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+ for(let d=0;d<6;d++)for(const s of suits)for(const r of ranks)deck.push({s,r});
+ for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}}
+function val(cards){let t=0,aces=0;for(const c of cards){if(c.r==='A'){t+=11;aces++;}else if('JQK'.includes(c.r))t+=10;else t+=+c.r;}
+ while(t>21&&aces>0){t-=10;aces--;}return t;}
+function cardHtml(c,back){if(back)return '<span class="card back">?</span>';
+ return '<span class="card'+((c.s==='♥'||c.s==='♦')?' red':'')+'">'+c.s+c.r+'</span>';}
+function render(hideDealer){
+ $('bal').textContent=fmt(bal);$('bet').textContent=fmt(bet);
+ $('pCards').innerHTML=player.map(c=>cardHtml(c)).join('');
+ $('dCards').innerHTML=dealer.map((c,i)=>cardHtml(c,hideDealer&&i===1)).join('');
+ $('pScore').textContent=player.length?'('+val(player)+')':'';
+ $('dScore').textContent=dealer.length?(hideDealer?'(?)':'('+val(dealer)+')'):'';
+}
+function deal(){
+ if(bet<=0){$('msg').textContent='ベットしてね';return;}
+ if(deck.length<60)newDeck();
+ bal-=bet;player=[deck.pop(),deck.pop()];dealer=[deck.pop(),deck.pop()];playing=true;
+ $('dealBtn').disabled=true;$('hitBtn').disabled=false;$('standBtn').disabled=false;$('doubleBtn').disabled=bal<bet;
+ $('msg').textContent='ヒット？ スタンド？';render(true);
+ if(val(player)===21)stand();
+}
+function hit(){$('doubleBtn').disabled=true;player.push(deck.pop());render(true);
+ if(val(player)>21)finish('バースト！ 負け');else if(val(player)===21)stand();}
+function doubleDown(){bal-=bet;bet*=2;player.push(deck.pop());render(true);
+ if(val(player)>21)finish('バースト！ 負け');else stand();}
+function stand(){
+ while(val(dealer)<17)dealer.push(deck.pop());
+ const p=val(player),d=val(dealer);
+ if(player.length===2&&p===21&&d!==21){const pay=Math.floor(bet*2.5);bal+=pay;finish('ブラックジャック！ +'+fmt(pay-bet));}
+ else if(d>21||p>d){bal+=bet*2;finish('勝ち！ +'+fmt(bet));}
+ else if(p===d){bal+=bet;finish('引き分け（返金）');}
+ else finish('負け… -'+fmt(bet));
+}
+function finish(m){playing=false;$('msg').textContent=m;render(false);bet=0;
+ $('dealBtn').disabled=false;$('hitBtn').disabled=true;$('standBtn').disabled=true;$('doubleBtn').disabled=true;render(false);}
+newDeck();render(false);
+</script></body></html>
