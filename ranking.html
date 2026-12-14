@@ -538,12 +538,12 @@ function render() {
     .map(r => ({ ...r, st: streakOf(r.name), dead: isDead(r.name), hungry: daysSince(r.name) === 2 }))
     .sort((a, b) => b.st - a.st || b.pay - a.pay)
     .map(r => r.dead ?
-      '<div class="streak-card" data-name="' + esc(r.name) + donorStamp(r.name) + '" style="filter:grayscale(.6);opacity:.75;cursor:pointer"><div class="streak-emoji">🪦</div>' +
+      '<div class="streak-card" data-name="' + esc(r.name) + '" style="filter:grayscale(.6);opacity:.75;cursor:pointer"><div class="streak-emoji">🪦</div>' +
       '<div class="streak-name">' + esc(r.name) + donorStamp(r.name) + '</div>' +
       '<div style="font-size:11px;color:#8a8474;line-height:1.6;margin-top:6px">あなたの相棒は死にました。<br>またタマゴから育てましょう 🥚</div>' +
       '<div class="streak-pay">' + Math.floor(r.pay).toLocaleString() + ' タノ</div></div>'
     :
-      '<div class="streak-card" data-name="' + esc(r.name) + donorStamp(r.name) + '" style="cursor:pointer;' + cardStyle(r.st) + '"><div class="streak-emoji">' + evoEmoji(r.st) + '</div>' +
+      '<div class="streak-card" data-name="' + esc(r.name) + '" style="cursor:pointer;' + cardStyle(r.st) + (donorStamp(r.name)?';min-width:210px;padding:22px 18px;border:2px solid #c0392b;box-shadow:0 8px 22px rgba(192,57,43,.25)':'') + '"><div class="streak-emoji">' + evoEmoji(r.st) + '</div>' +
       '<div class="streak-name">' + (r.working ? '<span class="dot"></span>' : '') + esc(r.name) + donorStamp(r.name) + '</div>' +
       (petNames[r.name] && petSetAt[r.name] && petSetAt[r.name] >= new Date(now.getFullYear(), now.getMonth(), now.getDate() - r.st - 2) ? '<div style="font-size:11px;color:#8a6d2f;font-weight:700">「' + esc(petNames[r.name]) + '」</div>' : '') +
       '<div class="streak-days">' + r.st + '連勤目</div>' +
