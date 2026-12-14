@@ -657,6 +657,6 @@ document.querySelectorAll("a").forEach(a=>{if(a.href.includes("race.html")){a.st
     <p class="cap">🧪 テスト会場（関係者以外立入禁止）</p>
     <a href="./blackjack.html" style="display:inline-block;background:#1b2334;color:#e8c96a;border-radius:10px;padding:12px 20px;text-decoration:none;font-weight:bold">🃏 タノジャックホール（テスト）</a>
   </section>
-<script>(function(){var h=new Date().getHours();var f=h>=5&&h<10?'racecourse-morning.jpg':h>=10&&h<16?'racecourse.jpg':h>=16&&h<19?'racecourse-evening.jpg':'racecourse-night.jpg';var el=document.getElementById('racecourseImg');if(el)el.src='./'+f;})();</script>
+<script>(function(){var h=new Date().getHours();var f=h>=22||h<6?'racecourse-closed.jpg':h<10?'racecourse-morning.jpg':h<16?'racecourse.jpg':h<19?'racecourse-evening.jpg':'racecourse-night.jpg';var el=document.getElementById('racecourseImg');if(el)el.src='./'+f;})();</script>
 </body>
 </html>
