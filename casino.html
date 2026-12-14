@@ -23,7 +23,7 @@ button.spin:disabled{opacity:.5}
 </style></head><body><main>
 <a href="./ranking.html">← ランキングに戻る</a>
 <h1>🎰 タノカジノ</h1>
-<div class="note">ルーレット：赤黒・偶奇は2倍、数字1点は36倍。上限は赤黒・偶奇10,000タノ、数字1点1,000タノ。タノは研究室内だけの架空のポイントです。現金や景品との交換はできません。</div>
+<div class="note">ルーレット：赤黒・偶奇・前半後半は2倍、縦列・ダズンは3倍、横列は12倍、数字1点は36倍。上限は2倍系10,000タノ、3倍系3,000タノ、12倍・36倍系1,000タノ。タノは研究室内だけの架空のポイントです。現金や景品との交換はできません。</div>
 <div class="wheel" id="wheel"><div class="center" id="center">?</div></div>
 <div id="result"></div>
 <div class="card">
@@ -41,9 +41,17 @@ button.spin:disabled{opacity:.5}
 <button class="bet black" data-bet="black">黒 2倍</button>
 <button class="bet plain" data-bet="even">偶数 2倍</button>
 <button class="bet plain" data-bet="odd">奇数 2倍</button>
+<button class="bet plain" data-bet="low">前半1-18 2倍</button>
+<button class="bet plain" data-bet="high">後半19-36 2倍</button>
+<button class="bet plain" data-bet="column">縦列 3倍</button>
+<button class="bet plain" data-bet="dozen">ダズン 3倍</button>
+<button class="bet plain" data-bet="street">横列 12倍</button>
 <button class="bet plain" data-bet="number">数字 36倍</button>
 </div>
 <input id="number" type="number" min="0" max="36" placeholder="数字（0〜36）" hidden>
+<select id="column" hidden><option value="1">1列目（1,4,7,…,34）</option><option value="2">2列目（2,5,8,…,35）</option><option value="0">3列目（3,6,9,…,36）</option></select>
+<select id="dozen" hidden><option value="0">1-12</option><option value="1">13-24</option><option value="2">25-36</option></select>
+<select id="street" hidden></select>
 <label style="display:block;margin-top:12px">賭け金（タノ）</label>
 <input id="amount" type="number" min="10" max="10000" step="10" value="100">
 <button class="spin" id="spin">回す</button>
@@ -100,9 +108,10 @@ function keibaPayout(desc){
 document.querySelectorAll(".bet").forEach(b=>b.onclick=()=>{
   betType=b.dataset.bet;
   document.querySelectorAll(".bet").forEach(x=>x.classList.toggle("sel",x===b));
-  $("number").hidden=betType!=="number";
+  $("number").hidden=betType!=="number";$("column").hidden=betType!=="column";$("dozen").hidden=betType!=="dozen";$("street").hidden=betType!=="street";
 });
 document.querySelector('[data-bet="red"]').classList.add("sel");
+for(let i=1;i<=34;i+=3){const o=document.createElement("option");o.value=i;o.textContent=i+"・"+(i+1)+"・"+(i+2);$("street").appendChild(o);}
 const parseTime=s=>{const m=s.match(/(\d+)\/(\d+)\/(\d+)\s+(\d+):(\d+)(?::(\d+))?/);return m?new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)):null};
 const clean=line=>line.split(",").map(x=>x.replace(/^"|"$/g,"").trim());
 async function loadAll(){
@@ -159,7 +168,7 @@ $("spin").onclick=async()=>{
   if(!/^\d{4}$/.test(pin)){$("result").textContent="PINは4桁の数字で入力してね";return;}
   const pinHash=await hashPin(n,pin);
   if(pins[n]&&pins[n]!==pinHash){$("result").textContent="PINが違います";return;}
-  const limit=betType==="number"?1000:10000;
+  const limit=(betType==="number"||betType==="street")?1000:(betType==="column"||betType==="dozen")?3000:10000;
   if(!(amount>=10&&amount<=limit)){$("result").textContent="賭け金は10〜"+limit.toLocaleString()+"タノで";return;}
   if(amount>balanceOf(n)){$("result").textContent="残高が足りません";return;}
   let num=null;
@@ -184,6 +193,11 @@ $("spin").onclick=async()=>{
     else if(betType==="black"){win=isBlack;label="黒";}
     else if(betType==="even"){win=result!==0&&result%2===0;label="偶数";}
     else if(betType==="odd"){win=result%2===1;label="奇数";}
+    else if(betType==="low"){win=result>=1&&result<=18;label="前半1-18";}
+    else if(betType==="high"){win=result>=19;label="後半19-36";}
+    else if(betType==="column"){const c=+$("column").value;win=result!==0&&result%3===c;mult=3;label="縦列"+(c===0?3:c)+"列目";}
+    else if(betType==="dozen"){const d=+$("dozen").value;win=result>d*12&&result<=(d+1)*12;mult=3;label="ダズン"+(d*12+1)+"-"+((d+1)*12);}
+    else if(betType==="street"){const st=+$("street").value;win=result>=st&&result<=st+2;mult=12;label="横列"+st+"-"+(st+2);}
     else{win=result===num;mult=36;label="数字"+num;}
     const net=win?amount*(mult-1):-amount;
     casinoNet[n]=(casinoNet[n]||0)+net;
