@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>秘密のPIN</title>
+<style>body{font-family:sans-serif;background:#1b2334;color:#f5eeda;margin:0;padding:60px 16px;text-align:center}
+.pin{font-size:72px;font-weight:bold;color:#e8c96a;letter-spacing:12px}</style></head><body>
+<p>💎 秘密のPINコード</p><div class="pin" id="p">----</div>
+<p>この数字を、宝探しページで入力しよう。</p>
+<script>const q=new URLSearchParams(location.search);document.getElementById('p').textContent=q.get('pin')||'----';</script>
+</body></html>
