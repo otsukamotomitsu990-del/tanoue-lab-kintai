@@ -19,7 +19,7 @@ select{width:100%;box-sizing:border-box;border:1px solid #e3d9bd;border-radius:1
 <div class="eyebrow">TANO TAX</div>
 <h1>🏛 卒制基金</h1>
 <div class="card">
-<div class="note" style="text-align:center">現在の基金残高（運営利益の3割＋税収）</div>
+<div class="note" style="text-align:center">現在の基金残高（運営利益の5割＋税収＋寄付）</div>
 <div class="big" id="fund">読み込み中…</div>
 <div class="note" id="fundnote" style="text-align:center"></div>
 </div>
@@ -42,9 +42,9 @@ let fund=0;
 const rankSel=document.getElementById("rank");
 for(let i=1;i<=10;i++){const o=document.createElement("option");o.value=i;o.textContent=i+"位";rankSel.appendChild(o);}
 function render(){
-  document.getElementById("fund").textContent=Math.floor(fund).toLocaleString()+"タノ ＋ 寄付 "+Math.floor(donate).toLocaleString()+"タノ";
+  document.getElementById("fund").textContent=Math.floor(fund).toLocaleString()+"タノ";
   const r=+rankSel.value;
-  document.getElementById("payout").textContent=Math.floor(fund*COEF[r]).toLocaleString()+"タノ ＋ 寄付 "+Math.floor(donate).toLocaleString()+"タノ";
+  document.getElementById("payout").textContent=Math.floor(fund*COEF[r]).toLocaleString()+"タノ";
   document.getElementById("table").innerHTML=Object.keys(COEF).map(k=>'<div class="row"><span>'+k+'位（基金の'+Math.round(COEF[k]*100)+'%）</span><b>'+Math.floor(fund*COEF[k]).toLocaleString()+'タノ</b></div>').join("");
 }
 rankSel.onchange=render;
@@ -57,8 +57,8 @@ fetch(BET_CSV+"&t="+Date.now()).then(r=>r.text()).then(csv=>{
     else if(desc.startsWith("BANK|DONATE|"))donate+=-(+c[2]||0);
     else if(!desc.startsWith("BANK|")&&!desc.startsWith("DAYCARE|"))house+=-(+c[2]||0);
   });
-  fund=Math.max(0,house)*0.3+tax+donate;
-  document.getElementById("fundnote").textContent="運営利益 "+Math.floor(house).toLocaleString()+"タノの3割 ＋ 税収 "+Math.floor(tax).toLocaleString()+"タノ ＋ 寄付 "+Math.floor(donate).toLocaleString()+"タノ";
+  fund=Math.max(0,house)*0.5+tax+donate;
+  document.getElementById("fundnote").textContent="運営利益 "+Math.floor(house).toLocaleString()+"タノの5割 ＋ 税収 "+Math.floor(tax).toLocaleString()+"タノ ＋ 寄付 "+Math.floor(donate).toLocaleString()+"タノ";
   render();
 }).catch(()=>{document.getElementById("fund").textContent="読み込み失敗";});
 </script></body></html>
