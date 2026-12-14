@@ -60,5 +60,6 @@ async function claim(){
  document.getElementById('form').style.display='none';
  document.getElementById('msg').innerHTML='🎉 宝箱が開いた！<br><b>'+name+' に 5,000タノ</b> が入りました。';
 }
+const q=new URLSearchParams(location.search);if(q.get('pin'))document.getElementById('pin').value=q.get('pin');
 check();
 </script></body></html>
