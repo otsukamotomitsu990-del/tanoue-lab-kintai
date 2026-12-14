@@ -28,6 +28,8 @@ button.start:disabled{opacity:.5}
 @keyframes flamePulse{0%{box-shadow:0 0 6px 2px #ff7f00,0 0 14px 6px rgba(255,60,0,.7)}50%{box-shadow:0 0 12px 5px #ffb300,0 0 26px 12px rgba(255,60,0,.95)}100%{box-shadow:0 0 6px 2px #ff7f00,0 0 14px 6px rgba(255,60,0,.7)}}
 .flame{animation:flamePulse .45s infinite;z-index:5}
 .flame::after{content:"🔥";position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:16px}
+.gold{animation:flamePulse .6s infinite;z-index:5;outline:3px solid #ffd700}
+.gold::after{content:"✨";position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:15px}
 </style></head><body><main>
 <img src="./tra-logo.svg" alt="TRA" style="height:48px;display:block;margin-bottom:10px">
 <a href="./ranking.html">← ランキングに戻る</a>
@@ -453,14 +455,14 @@ function runRace(pick,amount,myType,myPicks,odds){
   track.scrollIntoView({behavior:"smooth"});
   $("result").textContent="スタート！";
   const byOdds=[...horses].sort((a,b)=>a.odds-b.odds);
-  const fav=byOdds[0],second=byOdds[1];const nm=h=>(horses.indexOf(h)+1)+"番"+h.name;
+  const fav=byOdds[0],second=byOdds[1];const winnerPop=byOdds.indexOf(horses[winner])+1;const nm=h=>(horses.indexOf(h)+1)+"番"+h.name;
   const lines=[
     [0,"スタートしました！まず先行争いは"+nm(fav)+"、外から"+nm(second)+"が並びかけます"],
     [8000,"先頭は"+nm(fav)+"、2番手に"+nm(second)+"、中団グループは固まって"+nm(horses[pick])+"が追走しています"],
     [18000,"向正面に入りました。先頭"+nm(fav)+"のリードは1馬身、後続も大きくは離れていません"],
     [28000,"3コーナーへ向かいます。"+nm(second)+"がじわっと進出、中団から"+nm(horses[pick])+"も脚をためています"],
-    [38000,"さあ第4コーナー！先頭は"+nm(fav)+"、外から"+nm(horses[winner])+"が一気に上がってきた！"],
-    [47000,"直線コース！"+nm(horses[winner])+"が先頭に立った、"+nm(fav)+"も食い下がる！"],
+    [38000,"さあ第4コーナー！先頭は"+nm(fav)+"、外から"+nm(horses[winner])+"が一気に上がってきた！"+(winnerPop>=8?"これは"+winnerPop+"番人気の大穴だー！":"")],
+    [47000,"直線コース！"+nm(horses[winner])+"が先頭に立ったー！"+nm(fav)+"も食い下がる、叩き合いだー！"],
     [54000,"残り200メートル！"+nm(horses[winner])+"、"+nm(horses[winner])+"、後続を突き放す！"],
     [53000,"ゴールイン！"+nm(horses[winner])+"、見事な勝利です！"]
   ];
@@ -502,6 +504,8 @@ function runRace(pick,amount,myType,myPicks,odds){
         const gate=((currentStart.getTime()/60000|0)*7+i*13)%2===0;
         const surging=gate&&((before-now>=4&&now<=3)||(profiles[i].kick>1.3&&now===0&&before>=3));
         if(fe)fe.classList.toggle("flame",surging&&t<1);
+        const pop=byOdds.indexOf(h)+1;
+        if(fe)fe.classList.toggle("gold",pop>=10&&now<=2&&t>0.75&&t<1);
         if(el)el.style.filter=surging&&t<1?"drop-shadow(0 0 6px #ff6a00)":"";
       });
     }
