@@ -277,7 +277,7 @@ $("draw-rematch").onclick=function(){
   $("result").textContent="再勝負！親は"+parent.name+"のまま。これより強い役を出せるか？";
   rollBtn.textContent="サイコロを振る（あと3回）";
 };
-loadAll();
+loadAll().catch(()=>{const b=document.getElementById("balance");if(b)b.textContent="残高の読み込みに失敗しました。再読み込みしてください";});
 </script>
 <style>
 @keyframes tanoFall{0%{transform:translateY(-30px) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(360deg);opacity:0}}

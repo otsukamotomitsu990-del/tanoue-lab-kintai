@@ -282,5 +282,5 @@ $("sell").onclick=async()=>{const n=await checkPin();if(!n)return;const a=amount
   const units=sellAmt/price;
   record(n,sellAmt,"BANK|SELL|"+sym+"|"+sellAmt+"|"+price.toFixed(4)+"|"+units.toFixed(6));
   $("msg").textContent=BANK_SYMS[sym].label+"を"+sellAmt.toLocaleString()+"タノ分売りました";showAll();};
-loadAll();
+loadAll().catch(()=>{const b=document.getElementById("balance");if(b)b.textContent="残高の読み込みに失敗しました。再読み込みしてください";});
 </script></main></body></html>

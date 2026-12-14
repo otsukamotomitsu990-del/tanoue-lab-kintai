@@ -517,7 +517,7 @@ async function makeRaceKeep(){
   try{const r=await fetch(PET_CSV+"&t="+Date.now());(await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1])pets[c[1]]=c[2];});}catch(e){}
   makeRace(pets);
 }
-loadAll();
+loadAll().catch(()=>{const b=document.getElementById("balance");if(b)b.textContent="残高の読み込みに失敗しました。再読み込みしてください";});
 (function(){
   const times=[[2,40],[3,0]];
   times.forEach(([h,m])=>{

@@ -548,7 +548,7 @@ async function makeRaceKeep(){
   makeRace(pets);
 }
 renderSchedule();
-loadAll();
+loadAll().catch(()=>{const b=document.getElementById("balance");if(b)b.textContent="残高の読み込みに失敗しました。再読み込みしてください";});
 </script></main><script>
 (function(){const n=new Date();const closed=n.getHours()<8||(n.getHours()===8&&n.getMinutes()<30)||n.getHours()>=22;
 if(closed){const el=document.getElementById("closed-banner");if(el)el.style.display="block";
