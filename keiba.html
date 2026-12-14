@@ -406,25 +406,30 @@ $("start").onclick=async()=>{
   const n=sel.value,pin=$("pin").value.trim(),amount=+$("amount").value;
   if(!/^\d{4}$/.test(pin)){$("result").textContent="PINは4桁の数字で入力してね";return;}
   if(pins[n]!==(await hashPin(n,pin))){$("result").textContent="PINが違います";return;}
-  if(!(amount>=10&&amount<=3000)){$("result").textContent="賭け金は10〜3,000タノで";return;}
-  if(amount>balanceOf(n)){$("result").textContent="残高が足りません";return;}
   const nowH=new Date();
   if(nowH.getHours()<8||(nowH.getHours()===8&&nowH.getMinutes()<30)||nowH.getHours()>=22){$("result").textContent="本日は閉場、朝9:00から発走（投票場は8:30開場）";return;}
   if(Date.now()>currentStart.getTime()-60000){$("result").textContent="投票締め切りを過ぎました";return;}
-  if(picks.length<BET_TYPES[betType].need){$("result").textContent="馬を"+BET_TYPES[betType].need+"頭選んでね";return;}
-  const odds=currentOdds(),myPicks=[...picks],myType=betType;
-  casinoNet[n]=(casinoNet[n]||0)-amount;
-  $("bfname").value=n;$("bfnet").value=-amount;
-  $("bfdesc").value="KEIBA2|"+currentStart.toISOString()+"|"+myType+"|"+myPicks.join(" ")+"|"+odds+"|"+amount+"|"+horses.map(x=>x.prob.toFixed(4)).join(" ");
-  $("betform").submit();
+  let bets=cart.length?[...cart]:null;
+  if(!bets){
+    if(!(amount>=10&&amount<=3000)){$("result").textContent="賭け金は10〜3,000タノで";return;}
+    if(picks.length<BET_TYPES[betType].need){$("result").textContent="馬を"+BET_TYPES[betType].need+"頭選んでね";return;}
+    bets=[{type:betType,picks:[...picks],odds:currentOdds(),amount}];
+  }
+  const total=bets.reduce((a,b)=>a+b.amount,0);
+  if(total>balanceOf(n)){$("result").textContent="残高が足りません";return;}
   const myBets=JSON.parse(localStorage.getItem("tano-my-bets")||"[]");
-  myBets.push({name:n,start:currentStart.toISOString(),desc:$("bfdesc").value});
+  for(const b of bets){
+    casinoNet[n]=(casinoNet[n]||0)-b.amount;
+    $("bfname").value=n;$("bfnet").value=-b.amount;
+    $("bfdesc").value="KEIBA2|"+currentStart.toISOString()+"|"+b.type+"|"+b.picks.join(" ")+"|"+b.odds+"|"+b.amount+"|"+horses.map(x=>x.prob.toFixed(4)).join(" ");
+    $("betform").submit();
+    myBets.push({name:n,start:currentStart.toISOString(),desc:$("bfdesc").value});
+    await new Promise(r=>setTimeout(r,400));
+  }
   localStorage.setItem("tano-my-bets",JSON.stringify(myBets.slice(-50)));
+  cart=[];picks=[];renderCart();renderHorses();
   showBalance();showMyBets();
-  const wait=currentStart.getTime()-Date.now();
-  $("result").textContent=raceLabel(currentStart)+" "+BET_TYPES[myType].label+" "+myPicks.map(i=>horses[i].name).join("→")+"に"+amount.toLocaleString()+"タノ投票しました。発走までお待ちください";
-  $("start").disabled=true;
-  setTimeout(()=>runRace(myPicks[0],amount,myType,myPicks,odds),Math.max(0,wait));
+  $("result").textContent=raceLabel(currentStart)+" に"+bets.length+"件、合計"+total.toLocaleString()+"タノ投票しました。発走までお待ちください";
 };
 function runRace(pick,amount,myType,myPicks,odds){
   racing=true;
