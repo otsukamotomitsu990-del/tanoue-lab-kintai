@@ -47,7 +47,20 @@ async function claim(){
  if(!name){document.getElementById('msg').textContent='名前を選んでね';return;}
  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tano-treasure:'+pin));
  const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
- const tid=HASHES[hex];if(!tid){document.getElementById('msg').textContent='鍵が合わない…';return;}
+ const tid=HASHES[hex];
+ let misses=0;
+ try{const r=await fetch('https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591');
+  const t=await r.text();
+  misses=t.split('\n').filter(l=>l.includes('TREASURE-MISS|'+name)).length;}catch(e){}
+ misses=Math.max(misses,+localStorage.getItem('tano-treasure-miss-'+name)||0);
+ if(misses>=3){document.getElementById('msg').textContent='⛔ '+name+' は3回間違えたため、宝箱は開けられません。';return;}
+ if(!tid){const n=misses+1;localStorage.setItem('tano-treasure-miss-'+name,n);
+  document.getElementById('lname').value=name;document.getElementById('lnet').value=0;
+  document.getElementById('ldesc').value='TREASURE-MISS|'+name;
+  document.getElementById('ledger').submit();
+  if(n>=3)document.getElementById('msg').textContent='⛔ 3回間違えたため、'+name+' は宝箱を開けられません。';
+  else document.getElementById('msg').textContent='鍵が合わない…（あと'+(3-n)+'回間違えると開けられなくなります）';
+  return;}
  try{const r=await fetch('https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591');
   const t=await r.text();
   if(t.includes('TREASURE|'+tid)){document.getElementById('msg').textContent='この宝はすでに見つかっています。';return;}}catch(e){}
