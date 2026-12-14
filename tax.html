@@ -32,6 +32,7 @@ select{width:100%;box-sizing:border-box;border:1px solid #e3d9bd;border-radius:1
 <select id="rank"></select>
 <div class="big" id="payout" style="margin-top:12px">-</div>
 </div>
+<div class="card"><b>🎗️ 寄付者一覧</b><div id="donors" style="margin-top:8px"></div><div class="note">累計100タノで「寄付者」、1,000タノで「篤志家」、5,000タノで「高額寄付者」、10,000タノで「大口寄付者」、30,000タノで「卒業基金守護者」の称号がランキングに表示されます。</div></div>
 <div class="note" style="margin-top:14px">※タノは研究室内だけの架空のポイントです。現金や景品との交換はできません。</div>
 </main>
 <script>
@@ -47,16 +48,17 @@ function render(){
 }
 rankSel.onchange=render;
 fetch(BET_CSV+"&t="+Date.now()).then(r=>r.text()).then(csv=>{
-  let house=0,tax=0,donate=0;
+  let house=0,tax=0,donate=0;const donors={};
   csv.trim().split(/\r?\n/).slice(1).forEach(l=>{
     const c=l.split(",").map(x=>x.replace(/^"|"$/g,"").trim());
     const desc=c[3]||"";
     if(desc.startsWith("TAX|"))tax+=-(+c[2]||0);
-    else if(desc.startsWith("BANK|DONATE|"))donate+=-(+c[2]||0);
+    else if(desc.startsWith("BANK|DONATE|")){donate+=-(+c[2]||0);donors[c[1]]=(donors[c[1]]||0)+(-(+c[2]||0));}
     else if(!desc.startsWith("BANK|")&&!desc.startsWith("DAYCARE|"))house+=-(+c[2]||0);
   });
   fund=Math.max(0,house)*0.5+tax+donate;
   document.getElementById("fundnote").textContent="運営利益 "+Math.floor(house).toLocaleString()+"タノの5割 ＋ 税収 "+Math.floor(tax).toLocaleString()+"タノ ＋ 寄付 "+Math.floor(donate).toLocaleString()+"タノ";
+  document.getElementById("donors").innerHTML=Object.entries(donors).sort((a,b)=>b[1]-a[1]).map(([n,a])=>'<div class="row"><span>'+n+'</span><b>'+Math.floor(a).toLocaleString()+'タノ</b></div>').join("")||'<div class="note">まだ寄付はありません</div>';
   render();
 }).catch(()=>{document.getElementById("fund").textContent="読み込み失敗";});
 </script></body></html>
