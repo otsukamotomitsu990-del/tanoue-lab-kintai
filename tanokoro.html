@@ -22,7 +22,7 @@ td:last-child{text-align:right;font-weight:900;color:#e8c96a}
 </style></head><body><main>
 <a href="./ranking.html">← ランキングに戻る</a>
 <h1>たのころ</h1>
-<div class="note">チンチロリン：親（CPU）と役の強さで勝負。目なしのときは最大3回まで振り直せます。同点は引き分けで賭け金返却。タノは研究室内だけの架空のポイントです。現金や景品との交換はできません。</div>
+<div class="note">チンチロリン：親（CPU）と役の強さで勝負。目なしのときは最大3回まで振り直せます。同点は引き分け返却か再勝負かを選べます。タノは研究室内だけの架空のポイントです。現金や景品との交換はできません。</div>
 <div style="font-weight:900;color:#cbbd8f;margin-top:16px">親（CPU）</div>
 <div class="dice"><div class="die" id="p1" style="width:64px;height:64px;font-size:40px">?</div><div class="die" id="p2" style="width:64px;height:64px;font-size:40px">?</div><div class="die" id="p3" style="width:64px;height:64px;font-size:40px">?</div></div>
 <div id="parent-result" style="font-weight:700;min-height:1.4em"></div>
@@ -38,6 +38,7 @@ td:last-child{text-align:right;font-weight:900;color:#e8c96a}
 <input id="amount" type="number" min="10" max="3000" step="10" value="100">
 <button class="roll" id="roll">サイコロを振る（あと3回）</button>
 <button class="roll" id="stop" style="background:#3a2c08" hidden>ここで止める</button>
+<div id="drawchoice" hidden style="display:flex;gap:8px;margin-top:8px"><button class="roll" id="draw-refund" style="background:#3a2c08;flex:1">引き分けで返却</button><button class="roll" id="draw-rematch" style="flex:1">もう一勝負！</button></div>
 </div>
 <div class="card">
 <b>役と配当</b>
@@ -49,7 +50,7 @@ td:last-child{text-align:right;font-weight:900;color:#e8c96a}
 <tr><td>目なし</td><td>振り直し</td></tr>
 <tr><td>ヒフミ（1・2・3）</td><td>2倍負け</td></tr>
 </table>
-<div class="note">親より強い役で勝ち、弱い役で負け。負けたときは親の役の倍率分を払います（ヒフミは2倍払い）。同点は引き分けで賭け金返却。</div>
+<div class="note">親より強い役で勝ち、弱い役で負け。負けたときは親の役の倍率分を払います（ヒフミは2倍払い）。同点は引き分け返却か再勝負かを選べます。</div>
 </div>
 <form id="betform" method="post" target="frame" action="https://docs.google.com/forms/d/e/1FAIpQLSeKYSnwnjFUfA92M_gQnMpvno0vPwOIG3LM_WJM5xjbVo-Wkw/formResponse" hidden>
 <input name="entry.1868926729" id="bfname"><input name="entry.1626875731" id="bfnet"><input name="entry.1570598213" id="bfdesc"></form>
@@ -169,8 +170,14 @@ async function hashPin(n,pin){
   const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("tano-casino:"+n+":"+pin));
   return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
 }
-function finish(){
+function finish(force){
   const n=sel.value,h=hand(current);
+  if(!force&&h.rank===parent.rank&&h.rank!==0){
+    $("result").textContent="あなたの役："+h.name+"　同点！引き分ける？もう一勝負する？";
+    rollBtn.hidden=true;stopBtn.hidden=true;
+    $("drawchoice").hidden=false;
+    return;
+  }
   const amount=+$("amount").value||0;
   let net;
   if(h.rank>parent.rank)net=amount*h.mult;
@@ -217,6 +224,15 @@ rollBtn.onclick=async()=>{
   stopBtn.hidden=false;
 };
 stopBtn.onclick=function(){if(current)finish();};
+$("draw-refund").onclick=function(){$("drawchoice").hidden=true;rollBtn.hidden=false;finish(true);};
+$("draw-rematch").onclick=function(){
+  $("drawchoice").hidden=true;rollBtn.hidden=false;
+  rollsLeft=3;current=null;
+  parent=parentRoll();
+  ["d1","d2","d3"].forEach(id=>$(id).textContent="?");
+  $("result").textContent="再勝負！親の役は"+parent.name+"。振ってね";
+  rollBtn.textContent="サイコロを振る（あと3回）";
+};
 loadAll();
 </script>
 <style>
