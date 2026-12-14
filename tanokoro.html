@@ -228,9 +228,8 @@ $("draw-refund").onclick=function(){$("drawchoice").hidden=true;rollBtn.hidden=f
 $("draw-rematch").onclick=function(){
   $("drawchoice").hidden=true;rollBtn.hidden=false;
   rollsLeft=3;current=null;
-  parent=parentRoll();
   ["d1","d2","d3"].forEach(id=>$(id).textContent="?");
-  $("result").textContent="再勝負！親の役は"+parent.name+"。振ってね";
+  $("result").textContent="再勝負！親は"+parent.name+"のまま。これより強い役を出せるか？";
   rollBtn.textContent="サイコロを振る（あと3回）";
 };
 loadAll();
