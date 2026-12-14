@@ -42,22 +42,23 @@ let fund=0;
 const rankSel=document.getElementById("rank");
 for(let i=1;i<=10;i++){const o=document.createElement("option");o.value=i;o.textContent=i+"位";rankSel.appendChild(o);}
 function render(){
-  document.getElementById("fund").textContent=Math.floor(fund).toLocaleString()+"タノ";
+  document.getElementById("fund").textContent=Math.floor(fund).toLocaleString()+"タノ ＋ 寄付 "+Math.floor(donate).toLocaleString()+"タノ";
   const r=+rankSel.value;
-  document.getElementById("payout").textContent=Math.floor(fund*COEF[r]).toLocaleString()+"タノ";
+  document.getElementById("payout").textContent=Math.floor(fund*COEF[r]).toLocaleString()+"タノ ＋ 寄付 "+Math.floor(donate).toLocaleString()+"タノ";
   document.getElementById("table").innerHTML=Object.keys(COEF).map(k=>'<div class="row"><span>'+k+'位（基金の'+Math.round(COEF[k]*100)+'%）</span><b>'+Math.floor(fund*COEF[k]).toLocaleString()+'タノ</b></div>').join("");
 }
 rankSel.onchange=render;
 fetch(BET_CSV+"&t="+Date.now()).then(r=>r.text()).then(csv=>{
-  let house=0,tax=0;
+  let house=0,tax=0,donate=0;
   csv.trim().split(/\r?\n/).slice(1).forEach(l=>{
     const c=l.split(",").map(x=>x.replace(/^"|"$/g,"").trim());
     const desc=c[3]||"";
     if(desc.startsWith("TAX|"))tax+=-(+c[2]||0);
+    else if(desc.startsWith("BANK|DONATE|"))donate+=-(+c[2]||0);
     else if(!desc.startsWith("BANK|")&&!desc.startsWith("DAYCARE|"))house+=-(+c[2]||0);
   });
-  fund=Math.max(0,house)*0.3+tax;
-  document.getElementById("fundnote").textContent="運営利益 "+Math.floor(house).toLocaleString()+"タノの3割 ＋ 税収 "+Math.floor(tax).toLocaleString()+"タノ";
+  fund=Math.max(0,house)*0.3+tax+donate;
+  document.getElementById("fundnote").textContent="運営利益 "+Math.floor(house).toLocaleString()+"タノの3割 ＋ 税収 "+Math.floor(tax).toLocaleString()+"タノ ＋ 寄付 "+Math.floor(donate).toLocaleString()+"タノ";
   render();
 }).catch(()=>{document.getElementById("fund").textContent="読み込み失敗";});
 </script></body></html>
