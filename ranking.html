@@ -135,8 +135,8 @@
   </section>
 
   <section>
-    <h2>日ごとの推移</h2>
-    <p class="cap">総資産の日ごとの推移（稼いだ分＋カジノ＋預金＋投資−借金、右端が現在）</p>
+    <h2>1時間ごとの推移</h2>
+    <p class="cap">総資産の1時間ごとの推移（直近72時間）（稼いだ分＋カジノ＋預金＋投資−借金、右端が現在）</p>
     <div id="trend" class="empty">読み込み中…</div>
   </section>
 
@@ -196,7 +196,7 @@ setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
 const IDEAS_CSV = "https://docs.google.com/spreadsheets/d/1CqEWQVp0Wx7icRksft0QNOD06DFmD5dY-S2oqPFsnbc/gviz/tq?tqx=out:csv&gid=1856421336";
 const HOURLY = 1200;
-let events = []; let petNames = {}; let petSetAt = {}; let casinoNet = {}; let daycareDays = {}; let bankRows = []; let casinoByDay = {};
+let events = []; let petNames = {}; let petSetAt = {}; let casinoNet = {}; let daycareDays = {}; let bankRows = []; let casinoByDay = {}; let casinoByHour = {};
 function keibaPayout(desc){
   const parts=(desc||"").split("|");
   if(parts[0]!=="KEIBA"&&parts[0]!=="KEIBA2")return 0;
@@ -307,11 +307,11 @@ async function load() {
     } catch (e) {}
     try {
       const cr = await fetch("https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591&t=" + Date.now());
-      casinoNet = {}; daycareDays = {}; bankRows = []; casinoByDay = {};
+      casinoNet = {}; daycareDays = {}; bankRows = []; casinoByDay = {}; casinoByHour = {};
       (await cr.text()).trim().split(/\r?\n/).slice(1).forEach(line => {
         const c = line.split(",").map(x => x.replace(/^"|"$/g, "").trim());
         if (c[1] && (c[3] || "").startsWith("BANK|")) bankRows.push({t:parseTime(c[0]),name:c[1],net:+c[2]||0,desc:c[3]||""});
-        else if (c[1]) { const amt=(+c[2] || 0) + keibaPayout(c[3] || ""); casinoNet[c[1]] = (casinoNet[c[1]] || 0) + amt; const lt=parseTime(c[0]); if(lt){const dk=lt.getFullYear()+"/"+(lt.getMonth()+1)+"/"+lt.getDate(); (casinoByDay[c[1]]=casinoByDay[c[1]]||{})[dk]=((casinoByDay[c[1]]||{})[dk]||0)+amt;} }
+        else if (c[1]) { const amt=(+c[2] || 0) + keibaPayout(c[3] || ""); casinoNet[c[1]] = (casinoNet[c[1]] || 0) + amt; const lt=parseTime(c[0]); if(lt){const dk=lt.getFullYear()+"/"+(lt.getMonth()+1)+"/"+lt.getDate(); (casinoByDay[c[1]]=casinoByDay[c[1]]||{})[dk]=((casinoByDay[c[1]]||{})[dk]||0)+amt;const hk=Math.floor(lt.getTime()/3600000);(casinoByHour[c[1]]=casinoByHour[c[1]]||{})[hk]=((casinoByHour[c[1]]||{})[hk]||0)+amt;} }
         if (c[1] && (c[3] || "").startsWith("DAYCARE|")) (daycareDays[c[1]] = daycareDays[c[1]] || new Set()).add(c[3].split("|")[1]);
       });
     } catch (e) {}
@@ -327,11 +327,11 @@ async function load() {
     } catch (e) {}
     try {
       const cr = await fetch("https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591&t=" + Date.now());
-      casinoNet = {}; daycareDays = {}; bankRows = []; casinoByDay = {};
+      casinoNet = {}; daycareDays = {}; bankRows = []; casinoByDay = {}; casinoByHour = {};
       (await cr.text()).trim().split(/\r?\n/).slice(1).forEach(line => {
         const c = line.split(",").map(x => x.replace(/^"|"$/g, "").trim());
         if (c[1] && (c[3] || "").startsWith("BANK|")) bankRows.push({t:parseTime(c[0]),name:c[1],net:+c[2]||0,desc:c[3]||""});
-        else if (c[1]) { const amt=(+c[2] || 0) + keibaPayout(c[3] || ""); casinoNet[c[1]] = (casinoNet[c[1]] || 0) + amt; const lt=parseTime(c[0]); if(lt){const dk=lt.getFullYear()+"/"+(lt.getMonth()+1)+"/"+lt.getDate(); (casinoByDay[c[1]]=casinoByDay[c[1]]||{})[dk]=((casinoByDay[c[1]]||{})[dk]||0)+amt;} }
+        else if (c[1]) { const amt=(+c[2] || 0) + keibaPayout(c[3] || ""); casinoNet[c[1]] = (casinoNet[c[1]] || 0) + amt; const lt=parseTime(c[0]); if(lt){const dk=lt.getFullYear()+"/"+(lt.getMonth()+1)+"/"+lt.getDate(); (casinoByDay[c[1]]=casinoByDay[c[1]]||{})[dk]=((casinoByDay[c[1]]||{})[dk]||0)+amt;const hk=Math.floor(lt.getTime()/3600000);(casinoByHour[c[1]]=casinoByHour[c[1]]||{})[hk]=((casinoByHour[c[1]]||{})[hk]||0)+amt;} }
         if (c[1] && (c[3] || "").startsWith("DAYCARE|")) (daycareDays[c[1]] = daycareDays[c[1]] || new Set()).add(c[3].split("|")[1]);
       });
     } catch (e) {}
@@ -389,7 +389,7 @@ function render() {
   }
   for (const name in open) (result[name] = result[name] || []).push([open[name], now, true]);
   const rows = Object.entries(result).map(([name, ss]) => {
-    let hours = 0, pay = 0, working = false, overtime = false, missed = false; const payByDay = {};
+    let hours = 0, pay = 0, working = false, overtime = false, missed = false; const payByDay = {}; const payByHour = {};
     const byDay = {};
     for (const [s, e0, og] of ss) {
       const e = new Date(Math.min(e0, s.getTime() + 16 * 3600000));
@@ -397,7 +397,7 @@ function render() {
       if (og) { if (now - s > 16 * 3600000) missed = true; else working = true; }
       let cur = new Date(s);
       while (cur < e) {
-        const bounds = [6, 10, 24].map(h => new Date(cur.getFullYear(), cur.getMonth(), cur.getDate(), h));
+        const bounds = [6, 10, 24].map(h => new Date(cur.getFullYear(), cur.getMonth(), cur.getDate(), h)); bounds.push(new Date(cur.getFullYear(), cur.getMonth(), cur.getDate(), cur.getHours()+1));
         let segEnd = e;
         for (const b of bounds) if (b > cur && b < segEnd) segEnd = b;
         const day = cur.getFullYear() + "/" + (cur.getMonth()+1) + "/" + cur.getDate();
@@ -405,7 +405,7 @@ function render() {
         const before = byDay[day] || 0;
         const otH = Math.max(before + segH - 8, 0) - Math.max(before - 8, 0);
         const isNight = cur.getHours() >= 6 && cur.getHours() < 10;
-        const segPay = (segH - otH) * HOURLY * (isNight ? 1.25 : 1) + otH * HOURLY * 1.5; pay += segPay; payByDay[day] = (payByDay[day] || 0) + segPay;
+        const segPay = (segH - otH) * HOURLY * (isNight ? 1.25 : 1) + otH * HOURLY * 1.5; pay += segPay; payByDay[day] = (payByDay[day] || 0) + segPay; const hk2=Math.floor(cur.getTime()/3600000); payByHour[hk2]=(payByHour[hk2]||0)+segPay;
         byDay[day] = before + segH;
         cur = segEnd;
       }
@@ -413,7 +413,7 @@ function render() {
     const todayKey = now.getFullYear() + "/" + (now.getMonth()+1) + "/" + now.getDate();
     if (working && (byDay[todayKey] || 0) > 8) overtime = true;
     const night = working && (now.getHours() >= 6 && now.getHours() < 10);
-    const bk=bankState(name,bankRows,now); const cash=pay+(casinoNet[name]||0)+bk.cashFlow; return { name, hours, pay, casino: casinoNet[name] || 0, bank:bk, cash, total: cash+bk.dep+bk.inv-bk.debt, count: ss.length, working, overtime, night, missed, payByDay };
+    const bk=bankState(name,bankRows,now); const cash=pay+(casinoNet[name]||0)+bk.cashFlow; return { name, hours, pay, casino: casinoNet[name] || 0, bank:bk, cash, total: cash+bk.dep+bk.inv-bk.debt, count: ss.length, working, overtime, night, missed, payByDay, payByHour };
   }).sort((a,b) => b.total - a.total);
 
   document.getElementById("rows").innerHTML = rows.length ? rows.map((r, i) =>
@@ -425,32 +425,27 @@ function render() {
   ).join("") + '<tr style="border-top:2px solid var(--gold)"><td colspan="4" style="font-weight:900;padding-top:14px">💵 研究室全体の合計タノ</td><td class="pay" style="padding-top:14px">' + odoHTML('__total', rows.reduce((a,r)=>a+r.total,0)) + '<small>タノ</small></td></tr>' : '<tr><td colspan="5" class="empty">まだ記録がありません</td></tr>';
 
   animateOdo();
-  // 日ごとの推移（総資産の累計線グラフ）
+  // 1時間ごとの推移（総資産、直近72時間）
   (function(){
     const el = document.getElementById("trend");
-    const daySet = new Set();
-    rows.forEach(r => { Object.keys(r.payByDay).forEach(d => daySet.add(d)); Object.keys(casinoByDay[r.name]||{}).forEach(d=>daySet.add(d)); });
-    bankRows.forEach(r=>{ if(r.t) daySet.add(r.t.getFullYear()+"/"+(r.t.getMonth()+1)+"/"+r.t.getDate()); });
-    const todayKey = now.getFullYear()+"/"+(now.getMonth()+1)+"/"+now.getDate();
-    daySet.add(todayKey);
-    const days = [...daySet].sort((a,b) => new Date(a) - new Date(b));
-    if (!days.length) { el.textContent = "まだデータがありません"; return; }
-    // 各人の日ごとの総資産
+    const nowH = Math.floor(now.getTime()/3600000);
+    const hours = []; for(let h=nowH-71; h<=nowH; h++) hours.push(h);
     const series = rows.map(r => {
       let cumPay=0, cumCasino=0;
-      return days.map(d => {
-        cumPay += r.payByDay[d] || 0;
-        cumCasino += (casinoByDay[r.name]||{})[d] || 0;
-        if (d === todayKey) return r.total;
-        const endOfDay = new Date(d); endOfDay.setHours(23,59,59,999);
-        const bk = bankState(r.name, bankRows, endOfDay);
+      Object.keys(r.payByHour).forEach(k=>{ if(+k < hours[0]) cumPay += r.payByHour[k]; });
+      Object.keys(casinoByHour[r.name]||{}).forEach(k=>{ if(+k < hours[0]) cumCasino += casinoByHour[r.name][k]; });
+      return hours.map(h => {
+        cumPay += r.payByHour[h] || 0;
+        cumCasino += (casinoByHour[r.name]||{})[h] || 0;
+        if (h === nowH) return r.total;
+        const bk = bankState(r.name, bankRows, new Date((h+1)*3600000-1));
         return cumPay + cumCasino + bk.cashFlow + bk.dep + bk.inv - bk.debt;
       });
     });
     const allVals = series.flat();
     const maxV = Math.max(...allVals, 1), minV = Math.min(...allVals, 0);
     const W = 640, H = 300, L = 8, R = 92, T = 14, B = 30;
-    const x = i => days.length === 1 ? L + (W-L-R)/2 : L + (W-L-R) * i / (days.length - 1);
+    const x = i => L + (W-L-R) * i / (hours.length - 1);
     const y = v => T + (H-T-B) * (1 - (v - minV) / (maxV - minV || 1));
     const palette = ["#b8912f","#d93a1e","#2a9d8f","#6d597a","#457b9d","#e76f51","#90be6d","#b56576","#577590","#f4a261","#43aa8b","#9d4edd","#277da1","#f9c74f","#8a8474","#1b2334"];
     let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">';
@@ -461,9 +456,9 @@ function render() {
       const c = palette[idx % palette.length];
       svg += '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + c + '" stroke-width="' + (idx < 3 ? 2.6 : 1.6) + '" stroke-linejoin="round" opacity="' + (idx < 8 ? 1 : .55) + '"/>';
       const lastY = y(series[idx][series[idx].length-1]);
-      svg += '<circle cx="' + x(days.length-1) + '" cy="' + lastY + '" r="3" fill="' + c + '"/><text x="' + (x(days.length-1)+7) + '" y="' + (lastY+4) + '" font-size="12" font-weight="700" fill="' + c + '">' + esc(r.name) + '</text>';
+      svg += '<circle cx="' + x(hours.length-1) + '" cy="' + lastY + '" r="3" fill="' + c + '"/><text x="' + (x(hours.length-1)+7) + '" y="' + (lastY+4) + '" font-size="12" font-weight="700" fill="' + c + '">' + esc(r.name) + '</text>';
     });
-    days.forEach((d, i) => { const p = d.split("/"); svg += '<text x="' + x(i) + '" y="' + (H-8) + '" font-size="11" fill="#8a8474" text-anchor="middle">' + p[1] + '/' + p[2] + '</text>'; });
+    hours.forEach((h, i) => { if(i % 12 !== 0 && i !== hours.length-1) return; const d = new Date(h*3600000); svg += '<text x="' + x(i) + '" y="' + (H-8) + '" font-size="11" fill="#8a8474" text-anchor="middle">' + (d.getMonth()+1) + '/' + d.getDate() + ' ' + d.getHours() + '時</text>'; });
     svg += '</svg>';
     el.className = ""; el.innerHTML = svg;
   })();
@@ -570,6 +565,7 @@ async function loadIdeas() {
   }
 }
 const UPDATES = [
+  "（12月14日18時6分 システムアップデート）タノ銀行の投資にタノビットコインとタノ日経平均が追加。価格は1時間ごとに変動します",
   "（12月14日16時53分 システムアップデート）タノ銀行が開業。預金・送金・融資・投資ができます。推移グラフは総資産になりました",
   "（12月14日11時20分 システムアップデート）田上競馬場、TⅠレースだけ1回の上限が10,000タノになりました",
   "（12月14日10時5分 システムアップデート）TANOルーレットに賭け方が追加。前半・後半2倍、縦列・ダズン3倍、横列12倍。盤面で対象が光ります",
