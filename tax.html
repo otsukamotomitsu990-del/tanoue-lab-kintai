@@ -27,11 +27,10 @@ select{width:100%;box-sizing:border-box;border:1px solid #e3d9bd;border-radius:1
 <div class="note">総資産1万タノまで：非課税<br>1万〜3万の部分：5%<br>3万超の部分：12%<br>税収と運営利益の一部は卒制基金に積み立てます。</div>
 </div>
 <div class="card"><b>🎓 卒制シミュレーター</b>
-<div class="note">卒業設計で何位になったら、いくらもらえるか確認できます。配分は基金×順位係数で、基金を超えた分は運営が負担します。</div>
+<div class="note">卒業設計で何位になったら、いくらもらえるか確認できます。配分は基金×順位係数で、基金を超えた分は運営が負担します。<br>※表示額は現時点の基金残高での試算です。卒制までの税収・運営利益・寄付で基金はさらに積み上がるため、実際の受取額はこれより高くなります。</div>
 <label style="display:block;margin-top:12px">順位</label>
 <select id="rank"></select>
 <div class="big" id="payout" style="margin-top:12px">-</div>
-<div id="table" style="margin-top:12px"></div>
 </div>
 <div class="note" style="margin-top:14px">※タノは研究室内だけの架空のポイントです。現金や景品との交換はできません。</div>
 </main>
@@ -45,7 +44,6 @@ function render(){
   document.getElementById("fund").textContent=Math.floor(fund).toLocaleString()+"タノ";
   const r=+rankSel.value;
   document.getElementById("payout").textContent=Math.floor(fund*COEF[r]).toLocaleString()+"タノ";
-  document.getElementById("table").innerHTML=Object.keys(COEF).map(k=>'<div class="row"><span>'+k+'位（基金の'+Math.round(COEF[k]*100)+'%）</span><b>'+Math.floor(fund*COEF[k]).toLocaleString()+'タノ</b></div>').join("");
 }
 rankSel.onchange=render;
 fetch(BET_CSV+"&t="+Date.now()).then(r=>r.text()).then(csv=>{
