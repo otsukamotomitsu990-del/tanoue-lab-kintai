@@ -215,10 +215,19 @@ function showAll(){
     const p=bankPrice(s,now),py=bankPrice(s,yest),chg=(p/py-1)*100;
     return BANK_SYMS[s].label+"："+p.toFixed(2)+"（前日比 "+(chg>=0?"+":"")+chg.toFixed(2)+"%）";
   }).join("<br>");
-  $("holdings").innerHTML=Object.keys(BANK_SYMS).map(s=>{
-    const h=bk.hold[s],val=h.units*bankPrice(s,now),pl=val-h.cost;
-    return BANK_SYMS[s].label+" 保有 "+h.units.toFixed(4)+"口 ／ 評価額 "+fmt(val)+"タノ ／ 含み損益 "+(pl>=0?"+":"")+fmt(pl)+"タノ";
-  }).join("<br>");
+  const rows=Object.keys(BANK_SYMS).map(s=>{
+    const h=bk.hold[s],price=bankPrice(s,now),val=h.units*price,pl=val-h.cost;
+    const avg=h.units>0?h.cost/h.units:0;
+    const col=pl>0?"#ff5a5a":pl<0?"#5aa2ff":"inherit";
+    return {pl,html:"<tr><td style='text-align:left;font-weight:bold;padding:10px 4px;border-top:1px solid #333f58'>"+BANK_SYMS[s].label+"<div style='color:#8a94a8;font-size:11px;font-weight:normal'>"+s+"</div></td>"
+      +"<td style='text-align:right;padding:10px 4px;border-top:1px solid #333f58'>"+h.units.toFixed(4)+"<br>"+fmt(val)+"タノ</td>"
+      +"<td style='text-align:right;padding:10px 4px;border-top:1px solid #333f58'>"+(avg?avg.toFixed(2):"-")+"<br>"+price.toFixed(2)+"</td>"
+      +"<td style='text-align:right;padding:10px 4px;border-top:1px solid #333f58;color:"+col+";font-weight:bold'>"+(pl>=0?"+":"")+fmt(pl)+"タノ</td></tr>"};
+  });
+  const totalPl=rows.reduce((a,r)=>a+r.pl,0);
+  $("holdings").innerHTML="<div style='display:flex;justify-content:space-between;align-items:center;background:#232d42;border-radius:10px;padding:10px 12px;margin:10px 0'><span>評価損益</span><span style='font-size:20px;font-weight:900;color:"+(totalPl>0?"#ff5a5a":totalPl<0?"#5aa2ff":"inherit")+"'>"+(totalPl>=0?"+":"")+fmt(totalPl)+"タノ</span></div>"
+    +"<table style='width:100%;border-collapse:collapse;font-size:13px'><tr><th style='text-align:left;color:#b8c0d0;font-weight:normal;padding:6px 4px'>銘柄</th><th style='text-align:right;color:#b8c0d0;font-weight:normal;padding:6px 4px'>保有数量(口)<br>評価額</th><th style='text-align:right;color:#b8c0d0;font-weight:normal;padding:6px 4px'>平均取得<br>現在値</th><th style='text-align:right;color:#b8c0d0;font-weight:normal;padding:6px 4px'>含み損益</th></tr>"
+    +rows.map(r=>r.html).join("")+"</table>";
   const labels={DEP:"預金",WDR:"引き出し",SEND:"送金",RECV:"受取",LOAN:"融資",REPAY:"返済",BUY:"投資買付",SELL:"投資売却"};
   const mine=bankRows.filter(r=>r.name===n).slice().sort((a,b)=>b.t-a.t).slice(0,15);
   $("hist").innerHTML=mine.length?mine.map(r=>{
