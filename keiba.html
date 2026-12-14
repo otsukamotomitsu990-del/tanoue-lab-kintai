@@ -43,7 +43,7 @@ button.start:disabled{opacity:.5}
 <b style="display:block;margin-top:14px">出走馬（タップで選択）</b><div id="horses"></div>
 <label style="display:block;margin-top:12px">賭け金（タノ）</label>
 <input id="amount" type="number" min="10" max="3000" step="10" value="100">
-<button class="start" id="start">まとめて投票する</button>
+<button class="start" id="addcart" style="background:#245c46;margin-bottom:8px">＋ この買い目をリストに追加</button><div id="cart"></div><button class="start" id="start">まとめて投票する</button>
 <div class="note">勝ち負けはカジノ収支に記録されます。</div>
 </div>
 <form id="betform" method="post" target="frame" action="https://docs.google.com/forms/d/e/1FAIpQLSeKYSnwnjFUfA92M_gQnMpvno0vPwOIG3LM_WJM5xjbVo-Wkw/formResponse" hidden>
@@ -395,7 +395,7 @@ function renderCart(){
 }
 $("addcart").onclick=()=>{
   if(picks.length!==BET_TYPES[betType].need){$("result").textContent=BET_TYPES[betType].need+"頭選んでください";return;}
-  const amount=Math.floor(+$("bet").value||0);
+  const amount=Math.floor(+$("amount").value||0);
   if(amount<10||amount>3000){$("result").textContent="掛け金は10〜3,000タノです";return;}
   cart.push({type:betType,picks:[...picks],odds:currentOdds(),amount});
   picks=[];renderHorses();renderCart();
