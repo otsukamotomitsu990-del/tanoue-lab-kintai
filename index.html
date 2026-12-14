@@ -906,7 +906,15 @@ checkVersion();setInterval(checkVersion,60000);
                 if (c[1] === currentName) { lastType = c[2]; lastAt = new Date(c[0].replace(/\//g, '-')).getTime(); }
               });
               var working = lastType === '入室' && Date.now() - lastAt < 16 * 3600 * 1000;
-              record(currentName, working ? '退室' : '入室');
+              try {
+                var savedToggle = JSON.parse(localStorage.getItem('tano-toggle-' + currentName) || 'null');
+                if (savedToggle && Date.now() - savedToggle.at < 10 * 60 * 1000 && savedToggle.at > lastAt) {
+                  working = savedToggle.type === '入室';
+                }
+              } catch (e) {}
+              var nextType = working ? '退室' : '入室';
+              try { localStorage.setItem('tano-toggle-' + currentName, JSON.stringify({ type: nextType, at: Date.now() })); } catch (e) {}
+              record(currentName, nextType);
             })
             .catch(function () { showReady(); });
         } else if (pendingType && currentName) {
