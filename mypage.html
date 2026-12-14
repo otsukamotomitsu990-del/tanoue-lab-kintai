@@ -39,7 +39,7 @@ button{width:100%;margin-top:10px;background:#1b2334;color:#e8c96a;border:0;bord
 <div class="note" id="peakhour"></div></div>
 <div class="card"><b>🏠 タノモンセンター</b>
 <div class="note" style="margin-top:6px">1日5,000タノで相棒をお預かり。預けた日は来なくても死なず、お腹も空きません（連勤も維持）。</div>
-<input type="date" id="dcdate" style="margin-top:10px">
+<input type="date" id="dcdate" style="margin-top:10px"><input type="password" id="dcpin" inputmode="numeric" maxlength="4" placeholder="PIN（4桁）" style="margin-top:8px">
 <button id="dcbtn" style="width:100%;margin-top:10px;background:#b8912f;color:#fff;border:0;border-radius:12px;padding:13px;font-weight:900;font-family:inherit">この日に預ける（5,000タノ）</button>
 <div class="note" id="dcmsg"></div></div>
 <div class="card"><b>相棒に名前をつける</b>
@@ -196,8 +196,18 @@ document.getElementById("petsave").onclick=()=>{
 const dc=document.getElementById("dcdate");
 const tomorrow=new Date(Date.now()+86400000);
 dc.value=tomorrow.getFullYear()+"-"+String(tomorrow.getMonth()+1).padStart(2,"0")+"-"+String(tomorrow.getDate()).padStart(2,"0");
-document.getElementById("dcbtn").onclick=()=>{
+document.getElementById("dcbtn").onclick=async()=>{
   if(!dc.value)return;
+  const pin=document.getElementById("dcpin").value.trim();
+  if(!/^\d{4}$/.test(pin)){document.getElementById("dcmsg").textContent="PINは4桁の数字で入力してね";return;}
+  try{
+    const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("tano-casino:"+name+":"+pin));
+    const hash=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+    const r=await fetch("https://docs.google.com/spreadsheets/d/1U8Si0gilKME1zqbo7T-ig6AW0xTtstZx6dzpLPhwBbk/gviz/tq?tqx=out:csv&gid=208984811&t="+Date.now());
+    let saved="";
+    (await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=l.split(",").map(x=>x.replace(/^"|"$/g,"").trim());if(c[1]===name)saved=c[2];});
+    if(saved!==hash){document.getElementById("dcmsg").textContent="PINが違います";return;}
+  }catch(e){document.getElementById("dcmsg").textContent="確認できませんでした。もう一度試してね";return;}
   const f=document.createElement("form");f.method="post";f.target="dcframe";
   f.action="https://docs.google.com/forms/d/e/1FAIpQLSeKYSnwnjFUfA92M_gQnMpvno0vPwOIG3LM_WJM5xjbVo-Wkw/formResponse";
   const add=(n,v)=>{const i=document.createElement("input");i.name=n;i.value=v;f.appendChild(i);};
