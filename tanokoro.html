@@ -79,9 +79,9 @@ function keibaPayout(desc){
   const probs=(parts[0]==="KEIBA"?parts[5]:parts[6]).split(" ").map(Number);
   const idx=probs.map((_,i)=>i),order=[];
   while(idx.length){
-    const total=idx.reduce((a,i)=>a+Math.sqrt(probs[i]),0);
+    const total=idx.reduce((a,i)=>a+Math.pow(probs[i],0.9),0);
     let r=rand()*total,pick=idx[idx.length-1];
-    for(const i of idx){r-=Math.sqrt(probs[i]);if(r<=0){pick=i;break;}}
+    for(const i of idx){r-=Math.pow(probs[i],0.9);if(r<=0){pick=i;break;}}
     order.push(pick);idx.splice(idx.indexOf(pick),1);
   }
   if(parts[0]==="KEIBA")return order[0]===+parts[2]?Math.floor(+parts[4]*+parts[3]):0;
