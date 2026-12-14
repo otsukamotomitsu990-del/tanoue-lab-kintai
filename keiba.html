@@ -249,7 +249,7 @@ function makeRace(pets){
   const memberPick=shuffle(names).slice(0,memberCount);
   const exemptRace=currentStart.getTime()<new Date(2026,11,14,11,40).getTime()||currentStart.getTime()===new Date(2026,11,14,13,0).getTime();
   const fictionMap=new Map();
-  while(fictionMap.size<fieldSize-memberCount){const pre=rand()<0.25?["ドッパリ","バッコリ","ベンゴリ","ゴッソリ","ベッツシ","マンマリ","パチコリ","ポングリ","ボッソリ","ベッソリ","ベンズリ","パッコリ","ホッソリ","スングリ","ペンジリ","フンゴリ"][Math.floor(rand()*16)]:"";const useLab=rand()<0.5;const idx=rand();const suf=SUFFIX[Math.floor(rand()*SUFFIX.length)];const oldName=pre+(useLab?LAB_OLD[Math.floor(idx*LAB_OLD.length)]:ARCH[Math.floor(idx*ARCH.length)])+suf;const newName=exemptRace?oldName:pre+(useLab?LAB[Math.floor(idx*LAB.length)]:ARCH[Math.floor(idx*ARCH.length)])+suf;if(!fictionMap.has(newName))fictionMap.set(newName,oldName);}
+  while(fictionMap.size<fieldSize-memberCount){const pre=rand()<0.25?["ドッパリ","バッコリ","ベンゴリ","ゴッソリ","ベッツシ","マンマリ","パチコリ","ポングリ","ボッソリ","ベッソリ","ベンズリ","パッコリ","ホッソリ","スングリ","ペンジリ","フンゴリ"][Math.floor(rand()*16)]:"";const useLab=rand()<0.5;const idx=rand();const suf=SUFFIX[Math.floor(rand()*SUFFIX.length)];const oldName=pre+(useLab?LAB_OLD[Math.floor(idx*LAB_OLD.length)]:ARCH[Math.floor(idx*ARCH.length)])+suf;const newName=exemptRace?oldName:pre+(useLab?LAB[Math.floor(idx*LAB.length)]:ARCH[Math.floor(idx*ARCH.length)])+suf;if(currentStart.getTime()>=new Date(2026,11,15).getTime()&&newName.length>14)continue;if(!fictionMap.has(newName))fictionMap.set(newName,oldName);}
   const fictionPick=[...fictionMap.keys()];
   const shuffled=shuffle([...memberPick,...fictionPick]);
   const courses=[["芝","1200m"],["芝","1600m"],["芝","2000m"],["芝","2400m"],["ダート","1200m"],["ダート","1800m"]];
