@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>宝探し</title>
+<style>
+body{font-family:"Zen Kaku Gothic New",sans-serif;background:#1b2334;color:#f5eeda;margin:0;padding:28px 16px;text-align:center}
+h1{color:#e8c96a;font-size:24px}
+button{background:#b8912f;color:#1b2334;border:none;border-radius:10px;padding:13px 22px;font-size:16px;font-weight:bold;cursor:pointer}
+input,select{font-size:18px;padding:11px;border-radius:8px;border:none;margin:6px;text-align:center}
+#msg{font-size:17px;min-height:30px;margin:14px}
+.small{color:#b9c9bd;font-size:13px}
+</style></head><body>
+<h1>💎 宝探し</h1>
+<p>田上研究室のどこかに、宝が眠っている。<br>鍵は、秘密のPINコード。</p>
+<p><b>最初に見つけた人に 5,000タノ</b></p>
+<div id="form">
+<select id="name"></select><br>
+<input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="PINコード"><br>
+<button onclick="claim()">宝箱を開ける</button>
+</div>
+<div id="msg">確認中…</div>
+<p class="small">ヒントは、研究室のどこかにある。</p>
+<iframe name="hidden" style="display:none"></iframe>
+<form id="ledger" method="POST" target="hidden" action="https://docs.google.com/forms/d/e/1iLSLWy6r_0L1kfVmciUP3uTOHPmO1mIo3o20vlHA2Rc/formResponse" style="display:none">
+<input name="entry.1868926729" id="lname"><input name="entry.1626875731" id="lnet"><input name="entry.1570598213" id="ldesc"></form>
+<script>
+const HASH='dc3917e57d5d4be73f5df26808669237e688f451b8575b881fdc21cb6f2b4b15';
+const MEMBERS=['大塚','Maxon','榊原','野島','才川','吉岡','中村い','中村あ','佐藤','加治屋','川中','廣田','植村','池田','長嶺','鬼丸'];
+const sel=document.getElementById('name');
+sel.innerHTML='<option value="">名前を選んでね</option>'+MEMBERS.map(n=>'<option>'+n+'</option>').join('');
+const saved=localStorage.getItem('tano-name');if(saved)sel.value=saved;
+let claimedBy=null;
+async function check(){
+ try{
+  const r=await fetch('https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591');
+  const t=await r.text();
+  const m=t.split('\n').find(l=>l.includes('TREASURE|第一号'));
+  if(m){claimedBy=m.split('","')[1]||'誰か';
+   document.getElementById('msg').textContent='宝はすでに '+claimedBy+' が見つけました。';
+   document.getElementById('form').style.display='none';
+  }else document.getElementById('msg').textContent='宝はまだ眠っている…';
+ }catch(e){document.getElementById('msg').textContent='宝はまだ眠っている…';}
+}
+async function claim(){
+ const name=sel.value,pin=document.getElementById('pin').value;
+ if(!name){document.getElementById('msg').textContent='名前を選んでね';return;}
+ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tano-treasure:'+pin));
+ const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+ if(hex!==HASH){document.getElementById('msg').textContent='鍵が合わない…';return;}
+ await check();
+ if(claimedBy)return;
+ if(localStorage.getItem('tano-treasure-claimed')){document.getElementById('msg').textContent='宝はすでに見つかっています。';return;}
+ localStorage.setItem('tano-treasure-claimed',name);
+ document.getElementById('lname').value=name;
+ document.getElementById('lnet').value=5000;
+ document.getElementById('ldesc').value='TREASURE|第一号 宝探し報酬5000タノ';
+ document.getElementById('ledger').submit();
+ document.getElementById('form').style.display='none';
+ document.getElementById('msg').innerHTML='🎉 宝箱が開いた！<br><b>'+name+' に 5,000タノ</b> が入りました。';
+}
+check();
+</script></body></html>
