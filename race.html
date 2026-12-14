@@ -495,6 +495,7 @@ function runRace(pick,amount,myType,myPicks,odds){
       const el=$("run"+i);if(el){el.style.transition="none";el.style.left=Math.min(target,Math.max(2,pos))+"%";}
       const fe=$("form"+i);if(fe){fe.style.transition="none";fe.style.left=Math.min(target,Math.max(2,pos))+"%";}
     });
+    const formEl=$("formation");if(formEl){formEl.style.transition="transform 3s ease";formEl.style.transformOrigin="82% 50%";formEl.style.transform=t>0.8?"scale(1.35)":"scale(1)";}
     const rankNow=posArr.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
     if(!rankMid&&t>=0.5)rankMid=rankNow.slice();
     if(rankMid&&t>0.6){
