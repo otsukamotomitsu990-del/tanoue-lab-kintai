@@ -190,7 +190,7 @@
     <button id="tano-keiba-btn" onclick="const el=document.getElementById('tano-keiba');const open=el.style.display!=='none';el.style.display=open?'none':'block';this.textContent=open?'🐎 タノ競馬 ▼':'🐎 タノ競馬 ▲'" style="width:100%;background:#123524;color:#e8c96a;border:none;border-radius:12px;padding:14px;font-weight:900;font-size:16px;font-family:inherit;cursor:pointer;margin-top:10px">🐎 タノ競馬 ▼</button>
     <div id="tano-keiba" style="display:none;background:#fffdf8;border:1px solid #e3d9bd;border-radius:14px;padding:14px;margin-top:10px">
       <div style="font-weight:900;font-size:17px;margin-bottom:8px"><img src="./tra-logo.svg" alt="TRA" style="height:26px;vertical-align:middle;margin-right:8px">田上競馬場</div>
-      <img src="./racecourse.jpg" alt="田上競馬場" style="width:100%;border-radius:10px;display:block;margin-bottom:12px">
+      <img id="racecourseImg" src="./racecourse.jpg" alt="田上競馬場" style="width:100%;border-radius:10px;display:block;margin-bottom:12px">
       <div style="display:flex;gap:8px">
         <a href="./keiba.html" style="flex:1;text-align:center;background:#b8912f;color:#fff;border-radius:10px;padding:14px;font-weight:900;text-decoration:none"><span id="keiba-btn">投票所へ →</span></a>
         <a href="./race.html" style="flex:1;text-align:center;background:#1b2334;color:#e8c96a;border-radius:10px;padding:14px;font-weight:900;text-decoration:none">観覧席へ →</a>
@@ -657,5 +657,6 @@ document.querySelectorAll("a").forEach(a=>{if(a.href.includes("race.html")){a.st
     <p class="cap">🧪 テスト会場（関係者以外立入禁止）</p>
     <a href="./blackjack.html" style="display:inline-block;background:#1b2334;color:#e8c96a;border-radius:10px;padding:12px 20px;text-decoration:none;font-weight:bold">🃏 タノジャックホール（テスト）</a>
   </section>
+<script>(function(){var h=new Date().getHours();var f=h>=5&&h<10?'racecourse-morning.jpg':h>=10&&h<16?'racecourse.jpg':h>=16&&h<19?'racecourse-evening.jpg':'racecourse-night.jpg';var el=document.getElementById('racecourseImg');if(el)el.src='./'+f;})();</script>
 </body>
 </html>
