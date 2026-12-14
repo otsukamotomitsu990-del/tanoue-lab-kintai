@@ -23,7 +23,7 @@ input{font-size:20px;padding:10px;width:140px;text-align:center;border-radius:8p
 </div>
 <div id="game" style="display:none">
 <h1>🃏 タノジャックホール（テスト）</h1>
-<p class="small">テスト用残高で遊べます。本物のタノは動きません。</p>
+<p class="small">テスト用残高で遊べます。本物のタノは動きません。</p><p id="seat"></p><p class="small" id="roundInfo"></p>
 <p>残高 <b id="bal">10,000</b> ／ ベット <b id="bet">0</b></p>
 <div id="chips">
 <button class="chip" onclick="addBet(100)">100</button>
@@ -41,12 +41,12 @@ input{font-size:20px;padding:10px;width:140px;text-align:center;border-radius:8p
 <button id="doubleBtn" onclick="doubleDown()" disabled>ダブル</button>
 </div>
 <script>
-const HASH='12b80aaea8f603093be3757249dd4492c63eeba2b6e0852c62ee5eaf13eebf17';
+const PINS={'12b80aaea8f603093be3757249dd4492c63eeba2b6e0852c62ee5eaf13eebf17':'大塚','5cf517a76d47f86ebdac798c1e410bf45ee4b1c1085a38c88a03cdfd2bf96bd5':'廣田'};let me='';
 async function unlock(){
  const v=document.getElementById('pin').value;
  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tano-bj-test:'+v));
  const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
- if(hex===HASH){document.getElementById('gate').style.display='none';document.getElementById('game').style.display='block';}
+ if(PINS[hex]){me=PINS[hex];document.getElementById('gate').style.display='none';document.getElementById('game').style.display='block';document.getElementById('seat').textContent='🪑 '+me+' の席（同じテーブル：大塚・廣田）';startRoundTimer();}
  else document.getElementById('gateMsg').textContent='PINが違います';
 }
 let bal=10000,bet=0,deck=[],player=[],dealer=[],playing=false;
@@ -68,10 +68,19 @@ function render(hideDealer){
  $('pScore').textContent=player.length?'('+val(player)+')':'';
  $('dScore').textContent=dealer.length?(hideDealer?'(?)':'('+val(dealer)+')'):'';
 }
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function roundDealer(){
+ const round=Math.floor(Date.now()/120000);const rnd=mulberry32(round);
+ const suits=['♠','♥','♦','♣'],ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+ const draw=()=>({s:suits[Math.floor(rnd()*4)],r:ranks[Math.floor(rnd()*13)]});
+ const d=[draw(),draw()];while(val(d)<17)d.push(draw());return d;
+}
+function startRoundTimer(){setInterval(()=>{const left=120-Math.floor(Date.now()/1000)%120;
+ $('roundInfo').textContent='同じディーラーと対戦中（ラウンド更新まで '+left+' 秒）';},1000);}
 function deal(){
  if(bet<=0){$('msg').textContent='ベットしてね';return;}
  if(deck.length<60)newDeck();
- bal-=bet;player=[deck.pop(),deck.pop()];dealer=[deck.pop(),deck.pop()];playing=true;
+ bal-=bet;player=[deck.pop(),deck.pop()];dealer=roundDealer();playing=true;
  $('dealBtn').disabled=true;$('hitBtn').disabled=false;$('standBtn').disabled=false;$('doubleBtn').disabled=bal<bet;
  $('msg').textContent='ヒット？ スタンド？';render(true);
  if(val(player)===21)stand();
@@ -81,7 +90,7 @@ function hit(){$('doubleBtn').disabled=true;player.push(deck.pop());render(true)
 function doubleDown(){bal-=bet;bet*=2;player.push(deck.pop());render(true);
  if(val(player)>21)finish('バースト！ 負け');else stand();}
 function stand(){
- while(val(dealer)<17)dealer.push(deck.pop());
+ /* dealer hand is shared per round */
  const p=val(player),d=val(dealer);
  if(player.length===2&&p===21&&d!==21){const pay=Math.floor(bet*2.5);bal+=pay;finish('ブラックジャック！ +'+fmt(pay-bet));}
  else if(d>21||p>d){bal+=bet*2;finish('勝ち！ +'+fmt(bet));}
