@@ -134,7 +134,7 @@ for(let i=1;i<=34;i+=3){const o=document.createElement("option");o.value=i;o.tex
 //           BANK|LOAN|額 / BANK|REPAY|額 / BANK|BUY|銘柄|額|価格|口数 / BANK|SELL|銘柄|額|価格|口数
 // 手元(使える残高)=稼いだ分+カジノ収支+銀行現金収支 / 総資産=手元+預金(利息込)+投資評価額-借金(利息込)
 const BANK_DEP_RATE=0.005, BANK_LOAN_RATE=0.01, BANK_LOAN_LIMIT=10000;
-const BANK_SYMS={SP:{label:"タノS&P500",drift:0.0003,vol:0.011},GOLD:{label:"タノゴールド",drift:0.0002,vol:0.008},BTC:{label:"タノビットコイン",drift:0.0005,vol:0.04},NIKKEI:{label:"タノ日経平均",drift:0.00025,vol:0.013},SPACE:{label:"タノ宇宙開発",drift:0.002,vol:0.12}};
+const BANK_SYMS={SP:{label:"タノS&P500",drift:0.0003,vol:0.011},GOLD:{label:"タノゴールド",drift:0.0002,vol:0.008},BTC:{label:"タノビットコイン",drift:0.0005,vol:0.04},NIKKEI:{label:"タノ日経平均",drift:0.00025,vol:0.013},SPACE:{label:"タノ宇宙開発",drift:0.002,vol:0.36}};
 window._btcReal=+localStorage.getItem('tano-btc-real')||0;
 fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd').then(r=>r.json()).then(d=>{
   const v=d&&d.bitcoin&&d.bitcoin.usd;if(v){window._btcReal=v;localStorage.setItem('tano-btc-real',v);
