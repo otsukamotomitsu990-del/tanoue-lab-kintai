@@ -237,7 +237,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-15-1900";
+const APP_VERSION="2026-12-15-1950";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
@@ -729,11 +729,9 @@ setInterval(render, 1000);
 (function(){const n=new Date();const closed=n.getHours()<8||(n.getHours()===8&&n.getMinutes()<30)||n.getHours()>=22;
 if(closed){const el=document.getElementById("keiba-btn");if(el){el.textContent="田上競馬場（本日は閉場、朝9:00から発走）";el.closest("a").style.opacity=".45";el.closest("a").style.filter="grayscale(.6)";}
 document.querySelectorAll("a").forEach(a=>{if(a.href.includes("race.html")){a.style.opacity=".45";a.style.filter="grayscale(.6)";}});}})();
-</script>  <section style="text-align:center;opacity:.85">
-    <p class="cap">🧪 テスト会場（関係者以外立入禁止）</p>
-    <a href="./blackjack.html" style="display:inline-block;background:#1b2334;color:#e8c96a;border-radius:10px;padding:12px 20px;text-decoration:none;font-weight:bold">🃏 タノジャックホール（テスト）</a>
-    <a href="./estate.html" style="display:inline-block;background:#241a10;color:#e8c96a;border:1px solid #b8912f;border-radius:10px;padding:12px 20px;text-decoration:none;font-weight:bold;margin-left:8px">🔑 タノ不動産（テスト）</a>
-  </section>
+</script>  <div style="width:100vw;margin-left:calc(50% - 50vw);margin-top:28px;line-height:0">
+<video src="./tano-city-orbit-web.mp4" autoplay muted loop playsinline preload="metadata" style="width:100%;height:auto;display:block"></video>
+</div>
 <script>(function(){var h=new Date().getHours();var f=h>=22||h<6?'racecourse-closed.jpg':h<10?'racecourse-morning.jpg':h<16?'racecourse.jpg':h<19?'racecourse-evening.jpg':'racecourse-night.jpg';var el=document.getElementById('racecourseImg');if(el)el.src='./'+f;})();</script>
 </body>
 </html>
