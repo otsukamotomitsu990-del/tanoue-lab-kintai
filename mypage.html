@@ -51,7 +51,7 @@ button{width:100%;margin-top:10px;background:#1b2334;color:#e8c96a;border:0;bord
 <input name="entry.134923565" id="petfieldname"><input name="entry.930406519" id="petfieldpet">
 </form><iframe name="petframe" hidden></iframe>
 <script>
-const APP_VERSION="2026-12-16-0720";
+const APP_VERSION="2026-12-16-0800";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 checkVersion();setInterval(checkVersion,60000);
 
@@ -92,6 +92,8 @@ document.getElementById("name").textContent=name||"名前がありません";
 // === タノ銀行（共有計算） ===
 // 台帳desc: BANK|DEP|額 / BANK|WDR|元本|利息 / BANK|SEND|相手|額 / BANK|RECV|相手|額
 //           BANK|LOAN|額 / BANK|REPAY|額 / BANK|BUY|銘柄|額|価格|口数 / BANK|SELL|銘柄|額|価格|口数
+//           BANK|ORDER|注文ID|BUY/SELL|銘柄|数量|指値|期限ISO（net=0、集計対象外） / BANK|CANCEL|注文ID（net=0）
+//           指値約定は BANK|BUY/SELL|...|ORDER:注文ID / BANK|DIV|HIBANK|額|対象年月（配当、net=+額で手元に入る）
 // 手元(使える残高)=稼いだ分+カジノ収支+銀行現金収支 / 総資産=手元+預金(利息込)+投資評価額-借金(利息込)
 const BANK_DEP_RATE=0.005, BANK_LOAN_RATE=0.01, BANK_LOAN_LIMIT=10000;
 const BANK_SYMS={SP:{label:"タノS&P500",drift:0.0003,vol:0.011},GOLD:{label:"タノゴールド",drift:0.0002,vol:0.008},BTC:{label:"タノビットコイン",drift:0.0005,vol:0.04},NIKKEI:{label:"タノ日経平均",drift:0.00025,vol:0.013},SPACE:{label:"タノ宇宙開発",drift:0.002,vol:0.36},HIBANK:{label:"廣田避難所バンク",drift:0.0005,vol:0.06}};
@@ -118,9 +120,17 @@ function _hourlyPrice(sym,when){
   }
   return cache.hourly[hours];
 }
-const PRICE_LIMITS={SPACE:0.10,HIBANK:0.03};
+const PRICE_LIMITS={SPACE:0.15,HIBANK:0.03};
 const _prevCloseCache={};
+const GAP_SWITCH=new Date(2026,11,16,9);
+function isTradingTime(when){const h=when.getHours();return h>=9&&h<22;}
 function _rawPrice(sym,when){
+  // BTC以外は9:00〜22:00だけ価格が動く。時間外は前日22:00の価格で止まり、翌9:00に夜の変動分がギャップとして出る
+  if(sym!=='BTC'&&when>=GAP_SWITCH&&!isTradingTime(when)){
+    const close=new Date(when.getFullYear(),when.getMonth(),when.getDate(),22);
+    if(when.getHours()<9)close.setDate(close.getDate()-1);
+    when=close;
+  }
   if(when<=PRICE_SWITCH)return _hourlyPrice(sym,when);
   const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[sym==='HIBANK'?35:100],minute:null});
   if(!cache.minute)cache.minute=[_hourlyPrice(sym,PRICE_SWITCH)];
@@ -139,7 +149,7 @@ function bankPrice(sym,when){
   if(!lim||when<new Date(2026,11,16))return raw;
   const dayStart=new Date(when.getFullYear(),when.getMonth(),when.getDate());
   const key=sym+":"+dayStart.getTime();
-  if(_prevCloseCache[key]===undefined)_prevCloseCache[key]=dayStart<=new Date(2026,11,16)?_rawPrice(sym,dayStart):bankPrice(sym,new Date(dayStart.getTime()-60000));
+  if(_prevCloseCache[key]===undefined)_prevCloseCache[key]=dayStart<=new Date(2026,11,16)?_rawPrice(sym,dayStart):bankPrice(sym,new Date(dayStart.getTime()-2*3600000));
   const prev=_prevCloseCache[key];
   return Math.min(prev*(1+lim),Math.max(prev*(1-lim),raw));
 }
@@ -148,7 +158,7 @@ function priceLimitState(sym,when){
   if(!lim||when<new Date(2026,11,16))return null;
   const dayStart=new Date(when.getFullYear(),when.getMonth(),when.getDate());
   const key=sym+":"+dayStart.getTime();
-  if(_prevCloseCache[key]===undefined)_prevCloseCache[key]=dayStart<=new Date(2026,11,16)?_rawPrice(sym,dayStart):bankPrice(sym,new Date(dayStart.getTime()-60000));
+  if(_prevCloseCache[key]===undefined)_prevCloseCache[key]=dayStart<=new Date(2026,11,16)?_rawPrice(sym,dayStart):bankPrice(sym,new Date(dayStart.getTime()-2*3600000));
   const prev=_prevCloseCache[key],raw=_rawPrice(sym,when);
   if(raw>=prev*(1+lim))return "high";
   if(raw<=prev*(1-lim))return "low";

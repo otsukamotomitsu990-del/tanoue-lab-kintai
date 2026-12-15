@@ -29,13 +29,14 @@ td{padding:10px 4px;border-top:1px solid #333f58}
 <a href="./ranking.html">← ランキングに戻る</a>　<a href="./bank.html">🏦 タノ銀行へ</a>
 <div class="eyebrow" style="margin-top:12px">TANO SECURITIES</div>
 <h1>📈 タノ証券</h1>
-<div class="note">価格は1分ごとに動きます。タノビットコインは実際のビットコイン価格（CoinGecko）に連動します。🚀タノ宇宙開発ベンチャー株と🏦廣田避難所バンク株式会社は1株単位で売買します。<br>※タノは研究室内だけの架空のポイントです。現金や景品との交換はできません。</div>
+<div class="note">取引時間は9:00〜22:00です（タノビットコインは24時間取引可）。価格は取引時間中に1分ごとに動き、夜の間は止まって翌朝9:00にギャップして始まります。タノビットコインは実際のビットコイン価格（CoinGecko）に連動します。🚀タノ宇宙開発ベンチャー株と🏦廣田避難所バンク株式会社は1株単位で売買します。<br>※タノは研究室内だけの架空のポイントです。現金や景品との交換はできません。</div>
 <div class="card"><label>名前</label><select id="name"></select>
 <div class="note" id="balance">残高を確認中…</div></div>
+<div class="card"><b>📰 タノ証券ニュース</b><div class="note" id="secnews">読み込み中…</div></div>
 <div class="card"><div class="note">保有資産の評価額</div>
 <div class="big" id="invtotal">-</div>
 <div id="invpl" style="font-weight:900"></div>
-<div id="holdings"></div></div>
+<div id="holdings"></div><div class="note">🏦廣田避難所バンク：配当は毎月1日に1株あたり2タノ（2027年1月分から、保有株数に応じて自動で手元に入ります）／🚀タノ宇宙開発：無配</div></div>
 <div style="font-weight:900;margin:18px 0 4px">銘柄一覧</div>
 <div id="symlist"></div>
 <div class="card"><b id="charttitle">チャート</b>
@@ -47,18 +48,27 @@ td{padding:10px 4px;border-top:1px solid #333f58}
 <div class="note">橙＝陽線（上昇）／白＝陰線（下落）／ピンク・緑＝移動平均</div>
 </div>
 <div class="card"><b>売買</b>
+<div class="note" id="tradestatus" style="font-weight:900"></div>
 <div class="note" id="tradenote"></div>
 <input id="invamount" type="number" min="10" step="10" value="1000" placeholder="金額（タノ）">
 <label style="display:block;margin-top:12px">PIN（4桁）※売買の確定時のみ必要です</label>
 <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
 <div class="row"><button class="act" id="buy" style="background:#c0392b">買う</button><button class="act" id="sell" style="background:#2471a3">売る</button></div>
 </div>
+<div class="card"><b>指値注文</b>
+<div class="note" id="limitnote"></div>
+<input id="limitprice" type="number" min="0" step="0.1" placeholder="指値価格（タノ）">
+<div class="note">数量は上の売買欄の入力を使います。有効期限は1週間。条件を満たすと、誰かがタノ証券を開いたときに自動で約定します。注文は取引時間外でも出せます。</div>
+<div class="row"><button class="act" id="limitbuy" style="background:#7d2a20">指値で買う</button><button class="act" id="limitsell" style="background:#1a4a6b">指値で売る</button></div>
+<div style="font-weight:900;margin-top:16px">自分の注文</div>
+<div class="note" id="orderlist">読み込み中…</div>
+</div>
 <div id="msg"></div>
 <form id="bankform" method="post" target="frame" action="https://docs.google.com/forms/d/e/1FAIpQLSeKYSnwnjFUfA92M_gQnMpvno0vPwOIG3LM_WJM5xjbVo-Wkw/formResponse" hidden>
 <input name="entry.1868926729" id="bfname"><input name="entry.1626875731" id="bfnet"><input name="entry.1570598213" id="bfdesc"></form>
 <iframe name="frame" hidden></iframe>
 <script>
-const APP_VERSION="2026-12-16-0720";
+const APP_VERSION="2026-12-16-0800";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const MEMBERS=["大塚","Maxon","榊原","野島","才川","吉岡","中村い","中村あ","佐藤","加治屋","川中","廣田","植村","池田","長嶺","鬼丸"];
@@ -102,6 +112,8 @@ function keibaPayout(desc){
 // === タノ銀行（共有計算） ===
 // 台帳desc: BANK|DEP|額 / BANK|WDR|元本|利息 / BANK|SEND|相手|額 / BANK|RECV|相手|額
 //           BANK|LOAN|額 / BANK|REPAY|額 / BANK|BUY|銘柄|額|価格|口数 / BANK|SELL|銘柄|額|価格|口数
+//           BANK|ORDER|注文ID|BUY/SELL|銘柄|数量|指値|期限ISO（net=0、集計対象外） / BANK|CANCEL|注文ID（net=0）
+//           指値約定は BANK|BUY/SELL|...|ORDER:注文ID / BANK|DIV|HIBANK|額|対象年月（配当、net=+額で手元に入る）
 // 手元(使える残高)=稼いだ分+カジノ収支+銀行現金収支 / 総資産=手元+預金(利息込)+投資評価額-借金(利息込)
 const BANK_DEP_RATE=0.005, BANK_LOAN_RATE=0.01, BANK_LOAN_LIMIT=10000;
 const BANK_SYMS={SP:{label:"タノS&P500",drift:0.0003,vol:0.011},GOLD:{label:"タノゴールド",drift:0.0002,vol:0.008},BTC:{label:"タノビットコイン",drift:0.0005,vol:0.04},NIKKEI:{label:"タノ日経平均",drift:0.00025,vol:0.013},SPACE:{label:"タノ宇宙開発",drift:0.002,vol:0.36},HIBANK:{label:"廣田避難所バンク",drift:0.0005,vol:0.06}};
@@ -128,9 +140,17 @@ function _hourlyPrice(sym,when){
   }
   return cache.hourly[hours];
 }
-const PRICE_LIMITS={SPACE:0.10,HIBANK:0.03};
+const PRICE_LIMITS={SPACE:0.15,HIBANK:0.03};
 const _prevCloseCache={};
+const GAP_SWITCH=new Date(2026,11,16,9);
+function isTradingTime(when){const h=when.getHours();return h>=9&&h<22;}
 function _rawPrice(sym,when){
+  // BTC以外は9:00〜22:00だけ価格が動く。時間外は前日22:00の価格で止まり、翌9:00に夜の変動分がギャップとして出る
+  if(sym!=='BTC'&&when>=GAP_SWITCH&&!isTradingTime(when)){
+    const close=new Date(when.getFullYear(),when.getMonth(),when.getDate(),22);
+    if(when.getHours()<9)close.setDate(close.getDate()-1);
+    when=close;
+  }
   if(when<=PRICE_SWITCH)return _hourlyPrice(sym,when);
   const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[sym==='HIBANK'?35:100],minute:null});
   if(!cache.minute)cache.minute=[_hourlyPrice(sym,PRICE_SWITCH)];
@@ -149,7 +169,7 @@ function bankPrice(sym,when){
   if(!lim||when<new Date(2026,11,16))return raw;
   const dayStart=new Date(when.getFullYear(),when.getMonth(),when.getDate());
   const key=sym+":"+dayStart.getTime();
-  if(_prevCloseCache[key]===undefined)_prevCloseCache[key]=dayStart<=new Date(2026,11,16)?_rawPrice(sym,dayStart):bankPrice(sym,new Date(dayStart.getTime()-60000));
+  if(_prevCloseCache[key]===undefined)_prevCloseCache[key]=dayStart<=new Date(2026,11,16)?_rawPrice(sym,dayStart):bankPrice(sym,new Date(dayStart.getTime()-2*3600000));
   const prev=_prevCloseCache[key];
   return Math.min(prev*(1+lim),Math.max(prev*(1-lim),raw));
 }
@@ -158,7 +178,7 @@ function priceLimitState(sym,when){
   if(!lim||when<new Date(2026,11,16))return null;
   const dayStart=new Date(when.getFullYear(),when.getMonth(),when.getDate());
   const key=sym+":"+dayStart.getTime();
-  if(_prevCloseCache[key]===undefined)_prevCloseCache[key]=dayStart<=new Date(2026,11,16)?_rawPrice(sym,dayStart):bankPrice(sym,new Date(dayStart.getTime()-60000));
+  if(_prevCloseCache[key]===undefined)_prevCloseCache[key]=dayStart<=new Date(2026,11,16)?_rawPrice(sym,dayStart):bankPrice(sym,new Date(dayStart.getTime()-2*3600000));
   const prev=_prevCloseCache[key],raw=_rawPrice(sym,when);
   if(raw>=prev*(1+lim))return "high";
   if(raw<=prev*(1-lim))return "low";
@@ -227,6 +247,7 @@ async function loadAll(){
     }
   }catch(e){}
   showAll();
+  processAuto();
 }
 function stateOf(n){const bk=bankState(n,bankRows);const cash=(earned[n]||0)+(casinoNet[n]||0)+bk.cashFlow;return{bk,cash,total:cash+bk.dep+bk.inv-bk.debt};}
 const fmt=v=>Math.floor(v).toLocaleString();
@@ -262,6 +283,12 @@ function showAll(){
   $("tradenote").textContent=BANK_SYMS[curSym].label+"（現在値 "+bankPrice(curSym,now).toFixed(2)+"）を"+(sp?"株数":"金額")+"で売買します。";
   const inp=$("invamount");
   inp.placeholder=sp?"株数（1株単位）":"金額（タノ）";inp.step=sp?"1":"10";inp.min=sp?"1":"10";
+  const trading=isTradingTime(now);
+  $("tradestatus").textContent=curSym==="BTC"?"タノビットコインは24時間取引できます":trading?"取引時間中です（9:00〜22:00）":"取引時間外です（9:00〜22:00）";
+  $("tradestatus").style.color=(curSym==="BTC"||trading)?"#7ee08a":"#ff8a7a";
+  $("limitnote").textContent=BANK_SYMS[curSym].label+"（現在値 "+bankPrice(curSym,now).toFixed(2)+"）を、指値以下で買う／指値以上で売る注文です。";
+  renderOrders();
+  renderNews();
   drawCharts();
 }
 function selectSym(s){curSym=s;const sp=(s==="SPACE"||s==="HIBANK");const inp=$("invamount");if(sp&&(+inp.value>=100))inp.value=10;if(!sp&&(+inp.value<100))inp.value=1000;showAll();}
@@ -342,7 +369,7 @@ function amountOf(){
   if(!(a>=1)){$("msg").textContent="数量を入力してね";return null;}
   return a;
 }
-$("buy").onclick=async()=>{const ls0=priceLimitState(curSym,new Date());if(ls0){$("msg").textContent=(ls0==="high"?"ストップ高":"ストップ安")+"のため、現在この銘柄は取引できません";return;}const n=await checkPin();if(!n)return;const a=amountOf();if(!a)return;
+$("buy").onclick=async()=>{if(curSym!=="BTC"&&!isTradingTime(new Date())){$("msg").textContent="取引時間外です（9:00〜22:00）";return;}const ls0=priceLimitState(curSym,new Date());if(ls0){$("msg").textContent=(ls0==="high"?"ストップ高":"ストップ安")+"のため、現在この銘柄は取引できません";return;}const n=await checkPin();if(!n)return;const a=amountOf();if(!a)return;
   const sym=curSym,price=bankPrice(sym,new Date());
   $("buy").disabled=$("sell").disabled=true;$("msg").textContent="送信中…（このまま待ってね）";
   if(sym==="SPACE"||sym==="HIBANK"){const shares=a,cost=Math.ceil(shares*price);
@@ -356,7 +383,7 @@ $("buy").onclick=async()=>{const ls0=priceLimitState(curSym,new Date());if(ls0){
     await recordWait(n,-a,"BANK|BUY|"+sym+"|"+a+"|"+price.toFixed(4)+"|"+units.toFixed(6));
     $("msg").textContent=BANK_SYMS[sym].label+"を"+a.toLocaleString()+"タノ分買いました";}
   $("buy").disabled=$("sell").disabled=false;showAll();};
-$("sell").onclick=async()=>{const ls0=priceLimitState(curSym,new Date());if(ls0){$("msg").textContent=(ls0==="high"?"ストップ高":"ストップ安")+"のため、現在この銘柄は取引できません";return;}const n=await checkPin();if(!n)return;const a=amountOf();if(!a)return;
+$("sell").onclick=async()=>{if(curSym!=="BTC"&&!isTradingTime(new Date())){$("msg").textContent="取引時間外です（9:00〜22:00）";return;}const ls0=priceLimitState(curSym,new Date());if(ls0){$("msg").textContent=(ls0==="high"?"ストップ高":"ストップ安")+"のため、現在この銘柄は取引できません";return;}const n=await checkPin();if(!n)return;const a=amountOf();if(!a)return;
   const sym=curSym,st=stateOf(n),price=bankPrice(sym,new Date());
   $("buy").disabled=$("sell").disabled=true;$("msg").textContent="送信中…（このまま待ってね）";
   if(sym==="SPACE"||sym==="HIBANK"){const shares=a,have=Math.floor(st.bk.hold[sym].units);
@@ -373,6 +400,155 @@ $("sell").onclick=async()=>{const ls0=priceLimitState(curSym,new Date());if(ls0)
     await recordWait(n,sellAmt,"BANK|SELL|"+sym+"|"+sellAmt+"|"+price.toFixed(4)+"|"+units.toFixed(6));
     $("msg").textContent=BANK_SYMS[sym].label+"を"+sellAmt.toLocaleString()+"タノ分売りました";}
   $("buy").disabled=$("sell").disabled=false;showAll();};
+// === 指値注文・配当・ニュース ===
+function parseOrders(){
+  const orders={},filled={},cancelled={};
+  const sorted=bankRows.slice().sort((a,b)=>(a.t||0)-(b.t||0));
+  for(const r of sorted){
+    const p=(r.desc||"").split("|");
+    if(p[0]!=="BANK")continue;
+    if(p[1]==="ORDER"&&p[2])orders[p[2]]={id:p[2],name:r.name,side:p[3],sym:p[4],qty:+p[5]||0,limit:+p[6]||0,expiry:new Date(p[7]),t:r.t};
+    else if(p[1]==="CANCEL"&&p[2])cancelled[p[2]]=true;
+    else if((p[1]==="BUY"||p[1]==="SELL")&&p[6]&&p[6].startsWith("ORDER:"))filled[p[6].slice(6)]=true;
+  }
+  return Object.values(orders).map(o=>({...o,status:filled[o.id]?"filled":cancelled[o.id]?"cancelled":(o.expiry<new Date()?"expired":"open")}));
+}
+function orderQtyLabel(o){
+  return (o.sym==="SPACE"||o.sym==="HIBANK")?o.qty+"株":o.qty.toLocaleString()+"タノ分";
+}
+function renderOrders(){
+  const mine=parseOrders().filter(o=>o.name===sel.value).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,10);
+  if(!mine.length){$("orderlist").textContent="注文はありません";return;}
+  const now=new Date();
+  $("orderlist").innerHTML=mine.map(o=>{
+    const label=BANK_SYMS[o.sym]?BANK_SYMS[o.sym].label:o.sym;
+    const side=o.side==="BUY"?"買い":"売り";
+    let st="";
+    if(o.status==="filled")st="約定済み";
+    else if(o.status==="cancelled")st="取消済み";
+    else if(o.status==="expired")st="失効（期限切れ）";
+    else{
+      const price=bankPrice(o.sym,now);
+      const hit=o.side==="BUY"?price<=o.limit:price>=o.limit;
+      st=hit?"条件到達・約定待ち（残高/保有不足か取引時間外・ストップ中）":"未約定（期限 "+(o.expiry.getMonth()+1)+"/"+o.expiry.getDate()+"まで）";
+    }
+    const btn=o.status==="open"?" <button onclick=\"cancelOrder('"+o.id+"')\" style='background:#333f58;color:#fff;border:0;border-radius:8px;padding:4px 10px;font-weight:900;cursor:pointer'>取消</button>":"";
+    return "<div style='padding:6px 0;border-top:1px solid #333f58'>"+label+" "+side+" "+orderQtyLabel(o)+" ＠指値"+o.limit+"<br><span style='color:#8a94a8'>"+st+"</span>"+btn+"</div>";
+  }).join("");
+}
+async function cancelOrder(id){
+  const n=await checkPin();if(!n)return;
+  const o=parseOrders().find(x=>x.id===id);
+  if(!o||o.name!==n||o.status!=="open"){$("msg").textContent="この注文は取消できません";return;}
+  await recordWait(n,0,"BANK|CANCEL|"+id);
+  $("msg").textContent="注文を取り消しました";
+  showAll();
+}
+async function placeOrder(side){
+  const n=await checkPin();if(!n)return;
+  const a=amountOf();if(!a)return;
+  const sym=curSym,sp=(sym==="SPACE"||sym==="HIBANK");
+  const limit=+$("limitprice").value||0;
+  if(!(limit>0)){$("msg").textContent="指値価格を入力してね";return;}
+  if(!sp&&a<10){$("msg").textContent="金額は10タノ以上で入力してね";return;}
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const expiry=new Date(Date.now()+7*86400000);
+  $("limitbuy").disabled=$("limitsell").disabled=true;$("msg").textContent="注文を送信中…（このまま待ってね）";
+  await recordWait(n,0,"BANK|ORDER|"+id+"|"+side+"|"+sym+"|"+a+"|"+limit+"|"+expiry.toISOString());
+  $("limitbuy").disabled=$("limitsell").disabled=false;
+  $("msg").textContent=BANK_SYMS[sym].label+"の指値"+(side==="BUY"?"買い":"売り")+"注文を受け付けました（期限 "+(expiry.getMonth()+1)+"/"+expiry.getDate()+"まで）";
+  await processAuto();
+  showAll();
+}
+$("limitbuy").onclick=()=>placeOrder("BUY");
+$("limitsell").onclick=()=>placeOrder("SELL");
+let _autoBusy=false;
+async function processAuto(){
+  if(_autoBusy)return;
+  _autoBusy=true;
+  try{
+    let changed=false;
+    // 配当：廣田避難所バンク、毎月1日に1株2タノ（2027-01分から）。保有は配当日の0:00時点
+    const now=new Date();
+    for(let y=2027,m=0;;){
+      const divDate=new Date(y,m,1);
+      if(divDate>now)break;
+      const ym=y+"-"+String(m+1).padStart(2,"0");
+      for(const n of MEMBERS){
+        if(bankRows.some(r=>r.name===n&&(r.desc||"").startsWith("BANK|DIV|HIBANK|")&&(r.desc||"").endsWith("|"+ym)))continue;
+        const shares=Math.floor(bankState(n,bankRows,divDate).hold.HIBANK.units);
+        if(shares>0){
+          const amt=shares*2;
+          await recordWait(n,amt,"BANK|DIV|HIBANK|"+amt+"|"+ym);
+          changed=true;
+        }
+      }
+      m++;if(m>11){m=0;y++;}
+    }
+    // 指値約定：取引時間内・ストップ中でない・条件到達の注文を現在値で約定
+    {
+      for(const o of parseOrders().filter(x=>x.status==="open")){
+        if(o.sym!=="BTC"&&!isTradingTime(new Date()))continue;
+        if(priceLimitState(o.sym,new Date()))continue;
+        const price=bankPrice(o.sym,new Date());
+        const hit=o.side==="BUY"?price<=o.limit:price>=o.limit;
+        if(!hit)continue;
+        const sp=(o.sym==="SPACE"||o.sym==="HIBANK"),st=stateOf(o.name);
+        if(o.side==="BUY"){
+          if(sp){
+            const cost=Math.ceil(o.qty*price);
+            if(cost>st.cash)continue;
+            await recordWait(o.name,-cost,"BANK|BUY|"+o.sym+"|"+cost+"|"+price.toFixed(4)+"|"+o.qty+"|ORDER:"+o.id);
+          }else{
+            if(o.qty>st.cash)continue;
+            await recordWait(o.name,-o.qty,"BANK|BUY|"+o.sym+"|"+o.qty+"|"+price.toFixed(4)+"|"+(o.qty/price).toFixed(6)+"|ORDER:"+o.id);
+          }
+          changed=true;
+        }else{
+          if(sp){
+            const have=Math.floor(st.bk.hold[o.sym].units);
+            if(o.qty>have)continue;
+            const proceeds=Math.floor(o.qty*price);
+            await recordWait(o.name,proceeds,"BANK|SELL|"+o.sym+"|"+proceeds+"|"+price.toFixed(4)+"|"+o.qty+"|ORDER:"+o.id);
+          }else{
+            const val=st.bk.hold[o.sym].units*price;
+            const sellAmt=Math.min(o.qty,Math.floor(val));
+            if(sellAmt<1)continue;
+            await recordWait(o.name,sellAmt,"BANK|SELL|"+o.sym+"|"+sellAmt+"|"+price.toFixed(4)+"|"+(sellAmt/price).toFixed(6)+"|ORDER:"+o.id);
+          }
+          changed=true;
+        }
+      }
+    }
+    if(changed)showAll();
+  }catch(e){}
+  _autoBusy=false;
+}
+function renderNews(){
+  const items=[];
+  const now=new Date();
+  // 本日のストップ高・安（9:00〜現在を5分刻みで確認）
+  for(const sym of ["SPACE","HIBANK"]){
+    const start=new Date(now.getFullYear(),now.getMonth(),now.getDate(),9);
+    const end=new Date(Math.min(now.getTime(),new Date(now.getFullYear(),now.getMonth(),now.getDate(),22).getTime()));
+    let found=null;
+    for(let t=start.getTime();t<=end.getTime();t+=300000){
+      const ls=priceLimitState(sym,new Date(t));
+      if(ls){found={ls,t:new Date(t)};break;}
+    }
+    if(found)items.push({t:found.t,text:BANK_SYMS[sym].label+"が"+(found.ls==="high"?"ストップ高":"ストップ安")+"になりました"});
+  }
+  for(const r of bankRows){
+    if(!r.t)continue;
+    const p=(r.desc||"").split("|");
+    if(p[1]==="DIV")items.push({t:r.t,text:r.name+"さんに廣田避難所バンクの配当 "+(+p[3]||0).toLocaleString()+"タノ（"+p[4]+"分）が支払われました"});
+    else if((p[1]==="BUY"||p[1]==="SELL")&&p[6]&&p[6].startsWith("ORDER:"))items.push({t:r.t,text:r.name+"さんの指値注文が約定しました（"+(BANK_SYMS[p[2]]?BANK_SYMS[p[2]].label:p[2])+" "+(p[1]==="BUY"?"買い":"売り")+" "+(+p[3]||0).toLocaleString()+"タノ）"});
+    else if(p[1]==="ORDER")items.push({t:r.t,text:r.name+"さんが指値注文を出しました（"+(BANK_SYMS[p[4]]?BANK_SYMS[p[4]].label:p[4])+" "+(p[3]==="BUY"?"買い":"売り")+" ＠"+p[6]+"）"});
+  }
+  items.sort((a,b)=>b.t-a.t);
+  const top=items.slice(0,8);
+  $("secnews").innerHTML=top.length?top.map(i=>"<div style='padding:4px 0;border-top:1px solid #333f58'><span style='color:#8a94a8'>"+(i.t.getMonth()+1)+"/"+i.t.getDate()+" "+i.t.getHours()+":"+String(i.t.getMinutes()).padStart(2,"0")+"</span> "+i.text+"</div>").join(""):"まだニュースはありません";
+}
 loadAll().catch(()=>{const b=document.getElementById("balance");if(b)b.textContent="残高の読み込みに失敗しました。再読み込みしてください";});
-setInterval(()=>{if(bankRows.length||Object.keys(earned).length)showAll();},60000);
+setInterval(()=>{if(bankRows.length||Object.keys(earned).length)processAuto().finally(()=>showAll());},60000);
 </script></main></body></html>
