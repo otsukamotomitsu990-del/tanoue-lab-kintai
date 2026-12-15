@@ -71,7 +71,7 @@ const BANK_SYMS={SP:{label:"タノS&P500",drift:0.0003,vol:0.011},GOLD:{label:"�
 window._btcReal=+localStorage.getItem('tano-btc-real')||0;
 fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd').then(r=>r.json()).then(d=>{
   const v=d&&d.bitcoin&&d.bitcoin.usd;if(v){window._btcReal=v;localStorage.setItem('tano-btc-real',v);
-  if(typeof loadAll==='function')loadAll();else if(typeof showAll==='function')showAll();}
+  if(typeof showAll==='function')showAll();}
 }).catch(()=>{});
 function bankPrice(sym,when){
   if(sym==='BTC'&&window._btcReal&&Math.abs(Date.now()-when.getTime())<7200000)return window._btcReal/482.27;
