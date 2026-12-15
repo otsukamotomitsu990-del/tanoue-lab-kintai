@@ -177,6 +177,7 @@
     <p class="cap" style="margin:0">預金・投資・税金はこちら</p>
     </div>
     <a href="./bank.html" style="display:block;text-align:center;background:#1b2334;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-bottom:10px">🏦 タノ銀行（預金・送金・融資・投資）→</a>
+    <a href="./estate.html" style="display:block;text-align:center;background:#241a10;color:#e8c96a;border:1px solid #b8912f;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-bottom:10px">🔑 タノ不動産（有名建築トロフィー）→</a>
     <a href="./tax.html" style="display:block;text-align:center;background:#3a2c08;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-bottom:10px">🏛 卒制基金（税金・シミュレーター）→</a>
   </section>
 
@@ -281,6 +282,14 @@ function donorStamp(name,min){
   if(total>=1000)return '<span class="donor-stamp">篤志家</span>';
   if(total>=100&&(!min||total>=min))return '<span class="donor-stamp">寄付者</span>';
   return '';
+}
+function estateTrophy(name){
+  const EST={house:["🏠","ふつうの家",5000],suburb:["🏡","郊外の一戸建て",12000],savoye:["⬜","サヴォア邸",80000],glass:["🪟","グラスハウス",120000],falling:["💧","落水荘",200000],sagrada:["⛪","サグラダ・ファミリア",350000],tower:["🗼","東京タワー",500000],hills:["🏙️","六本木ヒルズ",1000000]};
+  const owned=bankRows.filter(r=>r.name===name&&(r.desc||"").startsWith("BANK|ESTATE|")).map(r=>EST[r.desc.split("|")[2]]).filter(Boolean);
+  if(!owned.length)return "";
+  const top=owned.sort((a,b)=>b[2]-a[2])[0];
+  return '<div style="margin-top:6px"><div style="font-size:30px;line-height:1.1">'+top[0]+'</div><div style="font-size:11px;font-weight:900;color:#b8912f">'+top[1]+' 所有</div>'
+    +(owned.length>1?'<div style="font-size:11px;color:#6b6250">🏠 所有物件 '+owned.length+'件</div>':"")+'</div>';
 }
 function donorBadges(name){
   const total=bankRows.filter(x=>x.name===name&&(x.desc||"").startsWith("BANK|DONATE|")).reduce((a,x)=>a-x.net,0);
@@ -561,7 +570,7 @@ function render() {
       '<div class="streak-pay">' + Math.floor(r.pay).toLocaleString() + ' タノ</div></div>'
     :
       '<div class="streak-card" data-name="' + esc(r.name) + '" style="cursor:pointer;' + cardStyle(r.st) + (donorStamp(r.name)?';min-width:210px;padding:22px 18px;border:2px solid #c0392b;box-shadow:0 8px 22px rgba(192,57,43,.25)':'') + '"><div class="streak-emoji">' + evoEmoji(r.st) + '</div>' +
-      '<div class="streak-name">' + (r.working ? '<span class="dot"></span>' : '') + esc(r.name) + '</div>' + donorBadges(r.name) +
+      '<div class="streak-name">' + (r.working ? '<span class="dot"></span>' : '') + esc(r.name) + '</div>' + donorBadges(r.name) + estateTrophy(r.name) +
       (petNames[r.name] && petSetAt[r.name] && petSetAt[r.name] >= new Date(now.getFullYear(), now.getMonth(), now.getDate() - r.st - 2) ? '<div style="font-size:11px;color:#8a6d2f;font-weight:700">「' + esc(petNames[r.name]) + '」</div>' : '') +
       '<div class="streak-days">' + r.st + '連勤目</div>' +
       '<div style="font-size:11px;color:#8a8474;line-height:1.5;margin-top:2px">' + (r.hungry ? 'お腹すいた…' : evoComment(r.st)) + '</div>' +
