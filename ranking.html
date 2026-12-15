@@ -121,8 +121,9 @@
 <main>
   <div id="updates" style="text-align:center;font-size:12px;color:#8a8474;margin:0 0 14px;min-height:1.4em;transition:opacity .6s"></div>
   <section>
-    <button id="news-toggle" style="width:100%;background:#1b2334;color:#e8c96a;border:none;border-radius:12px;padding:14px;font-weight:900;font-size:16px;font-family:inherit;cursor:pointer">📰 ニュース ▼</button>
+    <button id="news-toggle" style="width:100%;background:#1b2334;color:#e8c96a;border:none;border-radius:12px;padding:14px;font-weight:900;font-size:16px;font-family:inherit;cursor:pointer">📰 ニュース <span id="news-badge" style="display:none;background:#e63946;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;vertical-align:2px">NEW</span> ▼</button>
     <div id="news-panel" style="display:none;border:2px solid #b8912f;background:#fff8e6;border-radius:14px;padding:14px;margin-top:10px">
+    <div id="news-latest" style="font-size:13.5px;line-height:1.9;color:#1b2334;margin-bottom:14px"></div>
     <div style="font-weight:900;font-size:17px;margin-bottom:8px">🎓 卒制応援税が始まります</div>
     <p class="cap" style="font-size:14px;line-height:1.9;color:#1b2334">
       毎週月曜、総資産に応じた累進資産税を徴収します。<br>
@@ -237,7 +238,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-15-2030";
+const APP_VERSION="2026-12-15-2035";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
@@ -718,7 +719,19 @@ document.getElementById("zemi-grant").onclick=async()=>{
   msg.textContent=name+"さんに発表手当3,000タノを付与しました";
   renderZemi();render();
 };
-document.getElementById("news-toggle").onclick=function(){const el=document.getElementById("news-panel");const open=el.style.display!=="none";el.style.display=open?"none":"block";this.textContent=open?"📰 ニュース ▼":"📰 ニュース ▲";};
+// === ニュース未読バッジ ===
+(function(){const badge=document.getElementById("news-badge");
+ const seen=localStorage.getItem("tano-news-seen");
+ if(badge&&UPDATES.length&&seen!==UPDATES[0]){badge.style.display="inline-block";
+  badge.animate([{transform:"scale(1)"},{transform:"scale(1.25)"},{transform:"scale(1)"}],{duration:900,iterations:Infinity});
+  const btn=document.getElementById("news-toggle");btn.style.boxShadow="0 0 0 3px #e63946";}
+ const lat=document.getElementById("news-latest");
+ if(lat)lat.innerHTML="<div style='font-weight:900;font-size:15px;margin-bottom:6px'>🆕 最新アップデート</div>"+UPDATES.slice(0,3).map(u=>"・"+u.replace(/^（[^）]*）/,"")).join("<br>");
+})();
+document.getElementById("news-toggle").onclick=function(){const el=document.getElementById("news-panel");const open=el.style.display!=="none";el.style.display=open?"none":"block";
+ const badge=document.getElementById("news-badge");
+ if(!open){localStorage.setItem("tano-news-seen",UPDATES[0]||"");if(badge)badge.style.display="none";this.style.boxShadow="none";}
+ this.innerHTML=open?'📰 ニュース <span id="news-badge" style="display:none;background:#e63946;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;vertical-align:2px">NEW</span> ▼':"📰 ニュース ▲";};
 document.getElementById("zemi-toggle").onclick=function(){const el=document.getElementById("zemi-panel");const open=el.style.display!=="none";el.style.display=open?"none":"block";this.textContent=open?"🎤 今日はゼミの日！発表手当 3,000タノ ▼":"🎤 今日はゼミの日！発表手当 3,000タノ ▲";};
 renderZemi();setInterval(renderZemi,5000);
 // === ゼミ発表手当ここまで ===
