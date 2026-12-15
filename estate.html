@@ -187,12 +187,12 @@ function stateOf(n){const bk=bankState(n,bankRows);const cash=(earned[n]||0)+(ca
 const ESTATES=[
 {id:"house",name:"ふつうの家",price:5000,x:7},
 {id:"suburb",name:"郊外の一戸建て",price:12000,x:19.5},
-{id:"savoye",name:"サヴォア邸",price:80000,x:32},
-{id:"glass",name:"グラスハウス",price:120000,x:44.5},
-{id:"falling",name:"落水荘",price:200000,x:57},
-{id:"sagrada",name:"サグラダ・ファミリア",price:350000,x:69.5},
-{id:"tower",name:"東京タワー",price:500000,x:82},
-{id:"hills",name:"六本木ヒルズ",price:1000000,x:93.5}];
+{id:"savoye",name:"タヴォア邸",price:80000,x:32},
+{id:"glass",name:"タノグラスハウス",price:120000,x:44.5},
+{id:"falling",name:"落タノ荘",price:200000,x:57},
+{id:"sagrada",name:"タグラダ・ファミリア",price:350000,x:69.5},
+{id:"tower",name:"タノキョータワー",price:500000,x:82},
+{id:"hills",name:"六本木タノヒルズ",price:1000000,x:93.5}];
 function ownedOf(n){return bankRows.filter(r=>r.name===n&&r.desc.startsWith("BANK|ESTATE|")).map(r=>r.desc.split("|")[2]);}
 function showAll(){
   const n=sel.value,st=stateOf(n);
