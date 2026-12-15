@@ -63,7 +63,7 @@ button.spin:disabled{opacity:.5}
 <input name="entry.1868926729" id="bfname"><input name="entry.1626875731" id="bfnet"><input name="entry.1570598213" id="bfdesc"></form>
 <iframe name="frame" hidden></iframe>
 <script>
-const APP_VERSION="2026-12-16-0800";
+const APP_VERSION="2026-12-16-0900";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const MEMBERS=["大塚","Maxon","榊原","野島","才川","吉岡","中村い","中村あ","佐藤","加治屋","川中","廣田","植村","池田","長嶺","鬼丸"];
@@ -164,6 +164,43 @@ const PRICE_LIMITS={SPACE:0.15,HIBANK:0.03};
 const _prevCloseCache={};
 const GAP_SWITCH=new Date(2026,11,16,9);
 function isTradingTime(when){const h=when.getHours();return h>=9&&h<22;}
+const ALGO_SWITCH_MIN=1560; // 2026-12-17 09:00（PRICE_SWITCH=12/16 07:00から1560分後）。これ以前の価格は従来通り
+const _symHash={};
+function _jumpU(sym,i){
+  if(_symHash[sym]===undefined){let h=0;for(let j=0;j<sym.length;j++)h=(h*31+sym.charCodeAt(j))>>>0;_symHash[sym]=h;}
+  let seed=(Math.imul(i,2654435761)^_symHash[sym])>>>0;
+  seed^=seed>>>15;seed=Math.imul(seed,2246822519);seed^=seed>>>13;
+  return (seed>>>0)/4294967296;
+}
+function _volMult(sym,dayOffset){
+  // 荒さの日替わり：対数倍率が前日の65%を引き継ぐ（荒れた日は数日続く）。倍率は0.6〜1.8に制限
+  if(dayOffset<1)return 1;
+  const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[sym==='HIBANK'?35:100],minute:null});
+  if(cache.volDay===dayOffset)return cache.volMultCache;
+  if(!cache.volLog)cache.volLog=[0];
+  while(cache.volLog.length<=dayOffset){
+    const d=cache.volLog.length;
+    let v=0.65*cache.volLog[d-1]+0.64*_seededZ(sym+":vol:"+d)-0.04;
+    cache.volLog.push(Math.min(Math.log(1.8),Math.max(Math.log(0.6),v)));
+  }
+  cache.volDay=dayOffset;cache.volMultCache=Math.exp(cache.volLog[dayOffset]);
+  return cache.volMultCache;
+}
+function _minuteReturn(sym,i,vol){
+  const z=_seededZ(sym+":m"+i);
+  if(sym==='BTC'||i<=ALGO_SWITCH_MIN)return BANK_SYMS[sym].drift/1440+z*vol/Math.sqrt(1440);
+  // 2026-12-17 09:00以降：大ジャンプ・荒さの日替わり・時間帯の差（U字）を入れる
+  const hour=(7+Math.floor(i/60))%24;
+  const dayOffset=Math.floor((420+i)/1440); // 12/16を0とする日付オフセット
+  let u=(hour>=9&&hour<10)||(hour>=20&&hour<22)?1.4:(hour>=12&&hour<15)?0.7:(hour>=9&&hour<22)?1.0:0.7;
+  u/=0.907; // 1日の平均的な荒さが従来と大きく変わらないよう正規化
+  let ret=BANK_SYMS[sym].drift/1440+z*vol/Math.sqrt(1440)*0.85*u*_volMult(sym,dayOffset);
+  if(_jumpU(sym,i)<1/(5*1440)){
+    const jz=_seededZ(sym+":js"+i);
+    ret+=(jz>=0?1:-1)*(vol/3)*(0.7+0.9*Math.abs(jz)); // 数日に1回程度の大きなジャンプ（銘柄の荒さに比例）
+  }
+  return ret;
+}
 function _rawPrice(sym,when){
   // BTC以外は9:00〜22:00だけ価格が動く。時間外は前日22:00の価格で止まり、翌9:00に夜の変動分がギャップとして出る
   if(sym!=='BTC'&&when>=GAP_SWITCH&&!isTradingTime(when)){
@@ -178,7 +215,7 @@ function _rawPrice(sym,when){
   const vol=sym==='BTC'?0.12:BANK_SYMS[sym].vol;
   while(cache.minute.length<=minutes){
     const i=cache.minute.length;
-    cache.minute.push(cache.minute[i-1]*(1+BANK_SYMS[sym].drift/1440+_seededZ(sym+":m"+i)*vol/Math.sqrt(1440)));
+    cache.minute.push(cache.minute[i-1]*(1+_minuteReturn(sym,i,vol)));
   }
   return cache.minute[minutes];
 }
