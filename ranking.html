@@ -193,7 +193,8 @@
     <h2>🏦 タノ金融センター</h2>
     <p class="cap" style="margin:0">預金・投資・税金はこちら</p>
     </div>
-    <a href="./bank.html" style="display:block;text-align:center;background:#1b2334;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-bottom:10px">🏦 タノ銀行（預金・送金・融資・投資）→</a>
+    <a href="./bank.html" style="display:block;text-align:center;background:#1b2334;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-bottom:10px">🏦 タノ銀行（預金・送金・融資）→</a>
+    <a href="./securities.html" style="display:block;text-align:center;background:#16215e;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-bottom:10px">📈 タノ証券（投資・チャート）→</a>
     <a href="./tax.html" style="display:block;text-align:center;background:#3a2c08;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-bottom:10px">🏛 卒制基金（税金・シミュレーター）→</a>
   </section>
 
@@ -238,7 +239,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-15-2045";
+const APP_VERSION="2026-12-16-0700";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
@@ -285,16 +286,36 @@ fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=u
   const v=d&&d.bitcoin&&d.bitcoin.usd;if(v){window._btcReal=v;localStorage.setItem('tano-btc-real',v);
   if(typeof loadAll==='function')loadAll();else if(typeof showAll==='function')showAll();}
 }).catch(()=>{});
+const PRICE_SWITCH=new Date(2026,11,16,7);
+const _priceCache={};
+function _seededZ(key){
+  let seed=0;for(let j=0;j<key.length;j++)seed=(seed*31+key.charCodeAt(j))>>>0;
+  const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  return (rnd()+rnd()+rnd()-1.5)/1.5;
+}
+function _hourlyPrice(sym,when){
+  const epoch=(sym==='SPACE'||sym==='HIBANK')?new Date(2026,11,15,20):new Date(2026,11,14);
+  const hours=Math.max(0,Math.floor((when-epoch)/3600000));
+  const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[sym==='HIBANK'?35:100],minute:null});
+  while(cache.hourly.length<=hours){
+    const i=cache.hourly.length;
+    const vol=(sym==='BTC'&&i>24)?0.12:BANK_SYMS[sym].vol;
+    cache.hourly.push(cache.hourly[i-1]*(1+BANK_SYMS[sym].drift/24+_seededZ(sym+":"+i)*vol/Math.sqrt(24)));
+  }
+  return cache.hourly[hours];
+}
 function bankPrice(sym,when){
   if(sym==='BTC'&&window._btcReal&&Math.abs(Date.now()-when.getTime())<7200000)return window._btcReal/482.27;
-  const epoch=(sym==='SPACE'||sym==='HIBANK')?new Date(2026,11,15,20):new Date(2026,11,14);const days=Math.max(0,Math.floor((when-epoch)/3600000));let p=sym==='HIBANK'?35:100;
-  for(let i=1;i<=days;i++){
-    let seed=0;const key=sym+":"+i;for(let j=0;j<key.length;j++)seed=(seed*31+key.charCodeAt(j))>>>0;
-    const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
-    const z=(rnd()+rnd()+rnd()-1.5)/1.5;
-    const vol=(sym==='BTC'&&i>24)?0.12:BANK_SYMS[sym].vol;p*=1+BANK_SYMS[sym].drift/24+z*vol/Math.sqrt(24);
+  if(when<=PRICE_SWITCH)return _hourlyPrice(sym,when);
+  const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[sym==='HIBANK'?35:100],minute:null});
+  if(!cache.minute)cache.minute=[_hourlyPrice(sym,PRICE_SWITCH)];
+  const minutes=Math.floor((when-PRICE_SWITCH)/60000);
+  const vol=sym==='BTC'?0.12:BANK_SYMS[sym].vol;
+  while(cache.minute.length<=minutes){
+    const i=cache.minute.length;
+    cache.minute.push(cache.minute[i-1]*(1+BANK_SYMS[sym].drift/1440+_seededZ(sym+":m"+i)*vol/Math.sqrt(1440)));
   }
-  return p;
+  return cache.minute[minutes];
 }
 function donorStamp(name,min){
   const total=bankRows.filter(x=>x.name===name&&(x.desc||"").startsWith("BANK|DONATE|")).reduce((a,x)=>a-x.net,0); if(min&&total<min)return '';
