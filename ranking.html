@@ -239,7 +239,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-16-0700";
+const APP_VERSION="2026-12-16-0720";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
@@ -304,8 +304,9 @@ function _hourlyPrice(sym,when){
   }
   return cache.hourly[hours];
 }
-function bankPrice(sym,when){
-  if(sym==='BTC'&&window._btcReal&&Math.abs(Date.now()-when.getTime())<7200000)return window._btcReal/482.27;
+const PRICE_LIMITS={SPACE:0.10,HIBANK:0.03};
+const _prevCloseCache={};
+function _rawPrice(sym,when){
   if(when<=PRICE_SWITCH)return _hourlyPrice(sym,when);
   const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[sym==='HIBANK'?35:100],minute:null});
   if(!cache.minute)cache.minute=[_hourlyPrice(sym,PRICE_SWITCH)];
@@ -316,6 +317,28 @@ function bankPrice(sym,when){
     cache.minute.push(cache.minute[i-1]*(1+BANK_SYMS[sym].drift/1440+_seededZ(sym+":m"+i)*vol/Math.sqrt(1440)));
   }
   return cache.minute[minutes];
+}
+function bankPrice(sym,when){
+  if(sym==='BTC'&&window._btcReal&&Math.abs(Date.now()-when.getTime())<7200000)return window._btcReal/482.27;
+  const raw=_rawPrice(sym,when);
+  const lim=PRICE_LIMITS[sym];
+  if(!lim||when<new Date(2026,11,16))return raw;
+  const dayStart=new Date(when.getFullYear(),when.getMonth(),when.getDate());
+  const key=sym+":"+dayStart.getTime();
+  if(_prevCloseCache[key]===undefined)_prevCloseCache[key]=dayStart<=new Date(2026,11,16)?_rawPrice(sym,dayStart):bankPrice(sym,new Date(dayStart.getTime()-60000));
+  const prev=_prevCloseCache[key];
+  return Math.min(prev*(1+lim),Math.max(prev*(1-lim),raw));
+}
+function priceLimitState(sym,when){
+  const lim=PRICE_LIMITS[sym];
+  if(!lim||when<new Date(2026,11,16))return null;
+  const dayStart=new Date(when.getFullYear(),when.getMonth(),when.getDate());
+  const key=sym+":"+dayStart.getTime();
+  if(_prevCloseCache[key]===undefined)_prevCloseCache[key]=dayStart<=new Date(2026,11,16)?_rawPrice(sym,dayStart):bankPrice(sym,new Date(dayStart.getTime()-60000));
+  const prev=_prevCloseCache[key],raw=_rawPrice(sym,when);
+  if(raw>=prev*(1+lim))return "high";
+  if(raw<=prev*(1-lim))return "low";
+  return null;
 }
 function donorStamp(name,min){
   const total=bankRows.filter(x=>x.name===name&&(x.desc||"").startsWith("BANK|DONATE|")).reduce((a,x)=>a-x.net,0); if(min&&total<min)return '';

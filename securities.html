@@ -58,7 +58,7 @@ td{padding:10px 4px;border-top:1px solid #333f58}
 <input name="entry.1868926729" id="bfname"><input name="entry.1626875731" id="bfnet"><input name="entry.1570598213" id="bfdesc"></form>
 <iframe name="frame" hidden></iframe>
 <script>
-const APP_VERSION="2026-12-16-0710";
+const APP_VERSION="2026-12-16-0720";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const MEMBERS=["大塚","Maxon","榊原","野島","才川","吉岡","中村い","中村あ","佐藤","加治屋","川中","廣田","植村","池田","長嶺","鬼丸"];
@@ -128,8 +128,9 @@ function _hourlyPrice(sym,when){
   }
   return cache.hourly[hours];
 }
-function bankPrice(sym,when){
-  if(sym==='BTC'&&window._btcReal&&Math.abs(Date.now()-when.getTime())<7200000)return window._btcReal/482.27;
+const PRICE_LIMITS={SPACE:0.10,HIBANK:0.03};
+const _prevCloseCache={};
+function _rawPrice(sym,when){
   if(when<=PRICE_SWITCH)return _hourlyPrice(sym,when);
   const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[sym==='HIBANK'?35:100],minute:null});
   if(!cache.minute)cache.minute=[_hourlyPrice(sym,PRICE_SWITCH)];
@@ -140,6 +141,28 @@ function bankPrice(sym,when){
     cache.minute.push(cache.minute[i-1]*(1+BANK_SYMS[sym].drift/1440+_seededZ(sym+":m"+i)*vol/Math.sqrt(1440)));
   }
   return cache.minute[minutes];
+}
+function bankPrice(sym,when){
+  if(sym==='BTC'&&window._btcReal&&Math.abs(Date.now()-when.getTime())<7200000)return window._btcReal/482.27;
+  const raw=_rawPrice(sym,when);
+  const lim=PRICE_LIMITS[sym];
+  if(!lim||when<new Date(2026,11,16))return raw;
+  const dayStart=new Date(when.getFullYear(),when.getMonth(),when.getDate());
+  const key=sym+":"+dayStart.getTime();
+  if(_prevCloseCache[key]===undefined)_prevCloseCache[key]=dayStart<=new Date(2026,11,16)?_rawPrice(sym,dayStart):bankPrice(sym,new Date(dayStart.getTime()-60000));
+  const prev=_prevCloseCache[key];
+  return Math.min(prev*(1+lim),Math.max(prev*(1-lim),raw));
+}
+function priceLimitState(sym,when){
+  const lim=PRICE_LIMITS[sym];
+  if(!lim||when<new Date(2026,11,16))return null;
+  const dayStart=new Date(when.getFullYear(),when.getMonth(),when.getDate());
+  const key=sym+":"+dayStart.getTime();
+  if(_prevCloseCache[key]===undefined)_prevCloseCache[key]=dayStart<=new Date(2026,11,16)?_rawPrice(sym,dayStart):bankPrice(sym,new Date(dayStart.getTime()-60000));
+  const prev=_prevCloseCache[key],raw=_rawPrice(sym,when);
+  if(raw>=prev*(1+lim))return "high";
+  if(raw<=prev*(1-lim))return "low";
+  return null;
 }
 function bankState(name,rows,asOf){
   asOf=asOf||new Date();
@@ -228,7 +251,9 @@ function showAll(){
   $("symlist").innerHTML=Object.keys(BANK_SYMS).map(s=>{
     const p=bankPrice(s,now),py=bankPrice(s,yest),chg=(p/py-1)*100;
     const col=chg>0?"#ff5a5a":chg<0?"#5aa2ff":"inherit";
-    return "<div class='symrow"+(s===curSym?" sel":"")+"' onclick=\"selectSym('"+s+"')\"><div style='font-weight:900'>"+BANK_SYMS[s].label+"</div>"
+    const ls=priceLimitState(s,now);
+    const badge=ls==="high"?" <span style='background:#c0392b;color:#fff;border-radius:6px;padding:1px 7px;font-size:11px'>ストップ高</span>":ls==="low"?" <span style='background:#2471a3;color:#fff;border-radius:6px;padding:1px 7px;font-size:11px'>ストップ安</span>":"";
+    return "<div class='symrow"+(s===curSym?" sel":"")+"' onclick=\"selectSym('"+s+"')\"><div style='font-weight:900'>"+BANK_SYMS[s].label+badge+"</div>"
       +"<div style='text-align:right'><div style='font-weight:900;font-size:17px'>"+p.toFixed(2)+"</div>"
       +"<div style='font-size:12px;color:"+col+";font-weight:900'>前日比 "+(chg>=0?"+":"")+chg.toFixed(2)+"%</div></div></div>";
   }).join("");
@@ -317,7 +342,7 @@ function amountOf(){
   if(!(a>=1)){$("msg").textContent="数量を入力してね";return null;}
   return a;
 }
-$("buy").onclick=async()=>{const n=await checkPin();if(!n)return;const a=amountOf();if(!a)return;
+$("buy").onclick=async()=>{const ls0=priceLimitState(curSym,new Date());if(ls0){$("msg").textContent=(ls0==="high"?"ストップ高":"ストップ安")+"のため、現在この銘柄は取引できません";return;}const n=await checkPin();if(!n)return;const a=amountOf();if(!a)return;
   const sym=curSym,price=bankPrice(sym,new Date());
   $("buy").disabled=$("sell").disabled=true;$("msg").textContent="送信中…（このまま待ってね）";
   if(sym==="SPACE"||sym==="HIBANK"){const shares=a,cost=Math.ceil(shares*price);
@@ -331,7 +356,7 @@ $("buy").onclick=async()=>{const n=await checkPin();if(!n)return;const a=amountO
     await recordWait(n,-a,"BANK|BUY|"+sym+"|"+a+"|"+price.toFixed(4)+"|"+units.toFixed(6));
     $("msg").textContent=BANK_SYMS[sym].label+"を"+a.toLocaleString()+"タノ分買いました";}
   $("buy").disabled=$("sell").disabled=false;showAll();};
-$("sell").onclick=async()=>{const n=await checkPin();if(!n)return;const a=amountOf();if(!a)return;
+$("sell").onclick=async()=>{const ls0=priceLimitState(curSym,new Date());if(ls0){$("msg").textContent=(ls0==="high"?"ストップ高":"ストップ安")+"のため、現在この銘柄は取引できません";return;}const n=await checkPin();if(!n)return;const a=amountOf();if(!a)return;
   const sym=curSym,st=stateOf(n),price=bankPrice(sym,new Date());
   $("buy").disabled=$("sell").disabled=true;$("msg").textContent="送信中…（このまま待ってね）";
   if(sym==="SPACE"||sym==="HIBANK"){const shares=a,have=Math.floor(st.bk.hold[sym].units);
