@@ -120,8 +120,9 @@
 </header>
 <main>
   <div id="updates" style="text-align:center;font-size:12px;color:#8a8474;margin:0 0 14px;min-height:1.4em;transition:opacity .6s"></div>
-  <section style="border:2px solid #b8912f;background:#fff8e6">
-    <h2>📰 ニュース</h2>
+  <section>
+    <button id="news-toggle" style="width:100%;background:#1b2334;color:#e8c96a;border:none;border-radius:12px;padding:14px;font-weight:900;font-size:16px;font-family:inherit;cursor:pointer">📰 ニュース ▼</button>
+    <div id="news-panel" style="display:none;border:2px solid #b8912f;background:#fff8e6;border-radius:14px;padding:14px;margin-top:10px">
     <div style="font-weight:900;font-size:17px;margin-bottom:8px">🎓 卒制応援税が始まります</div>
     <p class="cap" style="font-size:14px;line-height:1.9;color:#1b2334">
       毎週月曜、総資産に応じた累進資産税を徴収します。<br>
@@ -132,6 +133,21 @@
       また、タノ銀行から<b>卒制基金協会</b>へ寄付もできるようになりました。寄付金も卒制基金に積み立てられます。<br>
       <a href="./tax.html" style="color:#b8912f;font-weight:900">卒制基金とシミュレーターはこちら →</a>
     </p>
+    </div>
+  </section>
+
+  <section id="zemi-section" style="display:none">
+    <button id="zemi-toggle" style="width:100%;background:linear-gradient(135deg,#b8912f,#8a6d1f);color:#fff;border:none;border-radius:12px;padding:14px;font-weight:900;font-size:16px;font-family:inherit;cursor:pointer">🎤 今日はゼミの日！発表手当 3,000タノ ▼</button>
+    <div id="zemi-panel" style="display:none;background:#fff8e6;border:2px solid #b8912f;border-radius:14px;padding:14px;margin-top:10px">
+    <p class="cap" style="font-size:14px;line-height:1.9;color:#1b2334">ゼミで発表した人には<b>発表手当 3,000タノ</b>がつきます。付与は運営が行います。</p>
+    <div id="zemi-today" style="font-size:13.5px;line-height:1.9;margin-bottom:10px">今日の発表者：まだいません</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <select id="zemi-name" style="padding:10px;border-radius:10px;border:1px solid #cbbd8f;font-family:inherit;font-weight:900;background:#fff"></select>
+      <input id="zemi-pin" type="password" inputmode="numeric" maxlength="4" placeholder="運営PIN" style="width:110px;padding:10px;border-radius:10px;border:1px solid #cbbd8f;font-family:inherit">
+      <button id="zemi-grant" style="background:#b8912f;color:#fff;border:none;border-radius:999px;padding:11px 20px;font-weight:900;font-family:inherit;cursor:pointer">🎤 発表手当を付与</button>
+    </div>
+    <div id="zemi-msg" style="font-size:13px;margin-top:8px;color:#8a6d1f;font-weight:900"></div>
+    </div>
   </section>
 
   <section>
@@ -213,9 +229,15 @@
   <input type="hidden" name="entry.1497289413" id="proxyName">
   <input type="hidden" name="entry.1140672079" value="退室">
 </form>
+<form id="zemiForm" method="post" target="zemiFrame" action="https://docs.google.com/forms/d/e/1FAIpQLSeKYSnwnjFUfA92M_gQnMpvno0vPwOIG3LM_WJM5xjbVo-Wkw/formResponse" hidden>
+  <input type="hidden" name="entry.1868926729" id="zemiFormName">
+  <input type="hidden" name="entry.1626875731" value="3000">
+  <input type="hidden" name="entry.1570598213" id="zemiFormDesc">
+</form>
+<iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-15-1845";
+const APP_VERSION="2026-12-15-1855";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
@@ -652,6 +674,51 @@ document.getElementById("streaks").addEventListener("click", e => {
   const card = e.target.closest(".streak-card");
   if (card) location.href = "mypage.html?name=" + encodeURIComponent(card.dataset.name);
 });
+// === ゼミ発表手当 ===
+const ZEMI_DATES=["2026-12-16","2026-12-23","2027-01-06","2027-01-13"];
+const ZEMI_MEMBERS=["大塚","Maxon","榊原","野島","才川","吉岡","中村い","中村あ","佐藤","加治屋","川中","廣田","植村","池田","長嶺","鬼丸"];
+const ZEMI_ADMIN_HASH="38ff264f8ddeae3340d234367eaa6ead63e4c6ba05a8ced64aa3f27aedd27515";
+function zemiToday(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function renderZemi(){
+  const sec=document.getElementById("zemi-section");
+  if(sec)sec.style.display=ZEMI_DATES.includes(zemiToday())?"block":"none";
+  const sel=document.getElementById("zemi-name");
+  if(sel&&!sel.options.length){ZEMI_MEMBERS.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;sel.appendChild(o);});}
+  const el=document.getElementById("zemi-today");if(!el)return;
+  const desc="BANK|ZEMI|"+zemiToday();
+  const got=bankRows.filter(r=>r.desc===desc).map(r=>r.name);
+  el.innerHTML=got.length?("🎤 今日の発表者：<b>"+got.map(esc).join("・")+"</b>（各 +3,000タノ）"):"今日の発表者：まだいません";
+}
+document.getElementById("zemi-grant").onclick=async()=>{
+  const name=document.getElementById("zemi-name").value;
+  const pin=document.getElementById("zemi-pin").value.trim();
+  const msg=document.getElementById("zemi-msg");
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("tano-zemi-admin:"+pin));
+  const hash=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  if(hash!==ZEMI_ADMIN_HASH){msg.textContent="運営PINが違います";return;}
+  const desc="BANK|ZEMI|"+zemiToday();
+  if(bankRows.some(r=>r.name===name&&r.desc===desc)){msg.textContent=name+"さんには今日すでに付与済みです";return;}
+  const btn=document.getElementById("zemi-grant");btn.disabled=true;
+  msg.textContent="付与を送信中…（このまま待ってね）";
+  document.getElementById("zemiFormName").value=name;
+  document.getElementById("zemiFormDesc").value=desc;
+  await new Promise(resolve=>{
+    const frame=document.getElementById("zemiFrame");let done=false;
+    const finish=()=>{if(!done){done=true;frame.onload=null;resolve();}};
+    frame.onload=finish;
+    document.getElementById("zemiForm").submit();
+    setTimeout(finish,4000);
+  });
+  bankRows.push({t:new Date(),name,net:3000,desc});
+  document.getElementById("zemi-pin").value="";
+  btn.disabled=false;
+  msg.textContent=name+"さんに発表手当3,000タノを付与しました";
+  renderZemi();render();
+};
+document.getElementById("news-toggle").onclick=function(){const el=document.getElementById("news-panel");const open=el.style.display!=="none";el.style.display=open?"none":"block";this.textContent=open?"📰 ニュース ▼":"📰 ニュース ▲";};
+document.getElementById("zemi-toggle").onclick=function(){const el=document.getElementById("zemi-panel");const open=el.style.display!=="none";el.style.display=open?"none":"block";this.textContent=open?"🎤 今日はゼミの日！発表手当 3,000タノ ▼":"🎤 今日はゼミの日！発表手当 3,000タノ ▲";};
+renderZemi();setInterval(renderZemi,5000);
+// === ゼミ発表手当ここまで ===
 load(); loadIdeas();
 setInterval(load, 30000);
 setInterval(loadIdeas, 30000);
