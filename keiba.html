@@ -39,10 +39,14 @@ button.start:disabled{opacity:.5}
 <div class="note" id="balance">残高を確認中…</div>
 </div>
 <div class="card"><b>賭け方</b><div id="bettypes" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div>
+<div id="betmodes" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
+<div id="betgroups" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
+<div id="axispos" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
 <div class="note" id="picknote"></div>
 <b style="display:block;margin-top:14px">出走馬（タップで選択）</b><div id="horses"></div>
 <label style="display:block;margin-top:12px">賭け金（タノ）</label>
 <input id="amount" type="number" min="10" max="10000" step="10" value="100">
+<div class="note" id="combosummary"></div>
 <button class="start" id="addcart" style="background:#245c46;margin-bottom:8px">＋ この買い目をリストに追加</button><div id="cart"></div><button class="start" id="start">まとめて投票する</button>
 <div class="note">勝ち負けはカジノ収支に記録されます。</div>
 </div>
@@ -51,7 +55,7 @@ button.start:disabled{opacity:.5}
 <iframe name="frame" id="betframe" hidden></iframe>
 <script>
 window.addEventListener("error",e=>{const d=document.createElement("div");d.style.cssText="background:#c0392b;color:#fff;padding:10px;border-radius:8px;margin:10px 0;font-weight:700";d.textContent="エラー: "+e.message;document.body.prepend(d);});
-const APP_VERSION="2026-12-15-2030";
+const APP_VERSION="2026-12-15-2300";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const MEMBERS=["大塚","Maxon","榊原","野島","才川","吉岡","中村い","中村あ","佐藤","加治屋","川中","廣田","植村","池田","長嶺","鬼丸"];
@@ -184,6 +188,75 @@ function betProb(type,picks,probs){
 }
 const BET_TYPES={tan:{label:"単勝",need:1},fuku:{label:"複勝",need:1},wide:{label:"ワイド",need:2},umaren:{label:"馬連",need:2},umatan:{label:"馬単",need:2},sanrentan:{label:"三連単",need:3},sanrenpuku:{label:"三連複",need:3}};
 let betType="tan",picks=[0];
+let betMode="normal",axisPos="multi",activeGroup="sel";
+let groups={sel:[0],axis:[],partners:[],g1:[],g2:[],g3:[]};
+const BET_MODES={normal:"通常",box:"ボックス",nagashi:"流し",formation:"フォーメーション"};
+const isOrdered=()=>betType==="umatan"||betType==="sanrentan";
+function groupDefs(){
+  if(betMode==="normal"||betMode==="box")return[["sel",betMode==="box"?"ボックス対象":"選択中"]];
+  if(betMode==="nagashi")return[["axis","軸（1頭）"],["partners","相手"]];
+  return BET_TYPES[betType].need===3?[["g1","1着候補"],["g2","2着候補"],["g3","3着候補"]]:[["g1","1着候補"],["g2","2着候補"]];
+}
+function combosOf(arr,k){if(k===0)return[[]];if(arr.length<k)return[];const r=[];for(let i=0;i<=arr.length-k;i++)combosOf(arr.slice(i+1),k-1).forEach(c=>r.push([arr[i]].concat(c)));return r;}
+function permsOf(arr,k){if(k===0)return[[]];const r=[];arr.forEach((x,i)=>permsOf(arr.filter((_,j)=>j!==i),k-1).forEach(c=>r.push([x].concat(c))));return r;}
+function genCombos(){
+  const need=BET_TYPES[betType].need,ordered=isOrdered();
+  if(betMode==="normal")return groups.sel.length===need?[groups.sel.slice()]:[];
+  if(betMode==="box"){const sel=groups.sel.slice().sort((a,b)=>a-b);return ordered?permsOf(sel,need):combosOf(sel,need);}
+  if(betMode==="nagashi"){
+    if(groups.axis.length!==1)return[];
+    const a=groups.axis[0],P=groups.partners.filter(x=>x!==a);
+    if(need===2){
+      if(!ordered)return P.map(x=>[a,x].sort((m,n)=>m-n));
+      if(axisPos==="1")return P.map(x=>[a,x]);
+      if(axisPos==="2")return P.map(x=>[x,a]);
+      const r=[];P.forEach(x=>{r.push([a,x]);r.push([x,a]);});return r;
+    }
+    const pairs=combosOf(P.slice().sort((m,n)=>m-n),2);
+    if(!ordered)return pairs.map(pr=>[a].concat(pr).sort((m,n)=>m-n));
+    const out=[];
+    pairs.forEach(pr=>{
+      if(axisPos==="multi")permsOf([a].concat(pr),3).forEach(c=>out.push(c));
+      else{const pos=+axisPos-1;permsOf(pr,2).forEach(rest=>{const c=rest.slice();c.splice(pos,0,a);out.push(c);});}
+    });
+    return out;
+  }
+  const gs=need===3?[groups.g1,groups.g2,groups.g3]:[groups.g1,groups.g2];
+  let res=[[]];
+  gs.forEach(g=>{const next=[];res.forEach(c=>g.forEach(x=>{if(!c.includes(x))next.push(c.concat([x]));}));res=next;});
+  if(!ordered){const seen=new Set(),ded=[];res.forEach(c=>{const sc=c.slice().sort((m,n)=>m-n),k=sc.join("-");if(!seen.has(k)){seen.add(k);ded.push(sc);}});return ded;}
+  return res;
+}
+function oddsFor(type,pk){const pr=betProb(type,pk,horses.map(h=>h.prob));return pr>0?Math.max(1.1,Math.round(0.8/pr*10)/10):0;}
+function resetGroups(){groups={sel:[],axis:[],partners:[],g1:[],g2:[],g3:[]};picks=[];activeGroup=groupDefs()[0][0];}
+function renderModeUI(){
+  const need=BET_TYPES[betType].need;
+  const chip=(label,on,fn)=>{const b=document.createElement("button");b.textContent=label;b.style.cssText="border:2px solid "+(on?"#e8c96a":"rgba(232,201,106,.35)")+";background:"+(on?"rgba(232,201,106,.18)":"transparent")+";color:#f3e9c8;border-radius:999px;padding:6px 14px;font-weight:900;font-family:inherit;cursor:pointer;font-size:13px";b.onclick=fn;return b;};
+  const modesEl=$("betmodes");modesEl.innerHTML="";
+  if(need>=2)Object.entries(BET_MODES).forEach(([k,v])=>modesEl.appendChild(chip(v,betMode===k,()=>{betMode=k;resetGroups();renderHorses();})));
+  const defs=groupDefs();
+  if(!defs.some(d=>d[0]===activeGroup))activeGroup=defs[0][0];
+  const gEl=$("betgroups");gEl.innerHTML="";
+  if(defs.length>1)defs.forEach(([k,label])=>{
+    const sel=groups[k].slice().sort((a,b)=>a-b).map(x=>x+1).join("・");
+    gEl.appendChild(chip(label+(sel?"："+sel:""),activeGroup===k,()=>{activeGroup=k;renderHorses();}));
+  });
+  const apEl=$("axispos");apEl.innerHTML="";
+  if(betMode==="nagashi"&&isOrdered()){
+    const opts=need===3?[["1","軸1着固定"],["2","軸2着固定"],["3","軸3着固定"],["multi","マルチ"]]:[["1","軸1着固定"],["2","軸2着固定"],["multi","マルチ"]];
+    opts.forEach(([k,label])=>apEl.appendChild(chip(label,axisPos===k,()=>{axisPos=k;renderHorses();})));
+  }
+  const sumEl=$("combosummary");
+  if(betMode==="normal"){sumEl.textContent="";}
+  else{
+    const cs=genCombos(),amount=Math.max(0,Math.floor(+$("amount").value||0));
+    if(!cs.length)sumEl.textContent=BET_TYPES[betType].label+BET_MODES[betMode]+"：馬を選ぶと買い目が出ます（金額は1点あたり）";
+    else{
+      const list=cs.slice(0,30).map(c=>c.map(x=>x+1).join(isOrdered()?"→":"－")).join("　");
+      sumEl.innerHTML="<b>"+BET_TYPES[betType].label+BET_MODES[betMode]+"　"+cs.length+"点</b>　合計 <b>"+(cs.length*amount).toLocaleString()+"タノ</b>（1点"+amount.toLocaleString()+"タノ）"+(cs.length>60?'　<span style="color:#e88">60点までです</span>':"")+"<br>"+list+(cs.length>30?"　…ほか"+(cs.length-30)+"点":"");
+    }
+  }
+}
 function keibaPayout(desc){
   const parts=desc.split("|");
   if(parts[0]==="KEIBA"){
@@ -244,7 +317,9 @@ let currentStart=null;
 let selectedStart=null;let scheduleOffset=0;
 window.toggleDay=function(){scheduleOffset=scheduleOffset?0:1;const n=new Date();selectedStart=new Date(n.getFullYear(),n.getMonth(),n.getDate()+scheduleOffset,9,0);renderSchedule();makeRaceKeep();};
 function makeRace(pets){
+  const prevStart=currentStart;
   currentStart=selectedStart||nextRace();
+  if(prevStart&&prevStart.getTime()!==currentStart.getTime()){resetGroups();cart=[];if(typeof renderCart==="function")renderCart();}
   renderSchedule();
   const rand=rng(Math.floor(currentStart.getTime()/60000));
   const names=MEMBERS.map(n=>KANA[n]+(pets[n]?toKana(pets[n]):""));
@@ -352,25 +427,33 @@ function currentOdds(){
 function renderBetTypes(){
   $("bettypes").innerHTML=Object.entries(BET_TYPES).map(([k,v])=>
     '<button data-t="'+k+'" style="border:2px solid '+(k===betType?'#e8c96a':'rgba(232,201,106,.35)')+';background:'+(k===betType?'rgba(232,201,106,.18)':'transparent')+';color:#f3e9c8;border-radius:999px;padding:8px 16px;font-weight:900;font-family:inherit;cursor:pointer">'+v.label+'</button>').join("");
-  document.querySelectorAll("#bettypes button").forEach(b=>b.onclick=()=>{betType=b.dataset.t;picks=[];renderBetTypes();renderHorses();});
+  document.querySelectorAll("#bettypes button").forEach(b=>b.onclick=()=>{betType=b.dataset.t;if(BET_TYPES[betType].need<2)betMode="normal";resetGroups();renderBetTypes();renderHorses();});
   const need=BET_TYPES[betType].need;
-  $("picknote").textContent=picks.length<need
-    ? BET_TYPES[betType].label+"：あと"+(need-picks.length)+(betType==="wakuren"?"枠":"頭")+"選んでね"+(betType==="sanrentan"?"（1着→2着→3着の順）":"")
-    : BET_TYPES[betType].label+" "+picks.map(i=>betType==="wakuren"?(i+1)+"枠":(i+1)+"番"+horses[i].name).join(" → ")+"　オッズ "+currentOdds().toFixed(1)+"倍";
+  if(betMode!=="normal"){
+    $("picknote").textContent=BET_TYPES[betType].label+BET_MODES[betMode]+"："+(groupDefs().length>1?"上の欄を選んでから馬をタップしてね":"馬をタップして選んでね");
+  }else{
+    $("picknote").textContent=picks.length<need
+      ? BET_TYPES[betType].label+"：あと"+(need-picks.length)+(betType==="wakuren"?"枠":"頭")+"選んでね"+(betType==="sanrentan"?"（1着→2着→3着の順）":"")
+      : BET_TYPES[betType].label+" "+picks.map(i=>betType==="wakuren"?(i+1)+"枠":(i+1)+"番"+horses[i].name).join(" → ")+"　オッズ "+currentOdds().toFixed(1)+"倍";
+  }
+  renderModeUI();
 }
 function renderHorses(){
   $("horses").innerHTML=horses.map((h,i)=>{
-    const pi=picks.indexOf(i);
+    const pi=groups[activeGroup].indexOf(i);
     const FRAME=[["#ffffff","#14161c"],["#14161c","#ffffff"],["#d92323","#ffffff"],["#1d4fa1","#ffffff"],["#f2c200","#14161c"],["#1e7a4f","#ffffff"],["#e67e22","#ffffff"],["#f2a7c3","#14161c"]];
     const fc=FRAME[Math.floor(i/2)];
     const pop=[...horses].sort((a,b)=>a.odds-b.odds).indexOf(h)+1;
-    return '<div class="horse'+(pi>=0?' sel':'')+'" data-i="'+i+'"><span style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:'+fc[0]+';color:'+fc[1]+';font-weight:900;font-size:17px;margin-right:8px;border:1px solid rgba(0,0,0,.25)">'+(i+1)+'</span>🐎 '+h.name+' <small style="color:#cbbd8f">'+h.style+(h.turfGood?'・芝得意':'・ダート得意')+(h.mudGood?'・道悪得意':'')+'</small>'+(pi>=0?' <b style="color:#e8c96a">'+(betType==="sanrentan"?(pi+1)+"着":"✓")+'</b>':'')+'<span class="odds">'+h.odds.toFixed(1)+'倍 <small style="color:#cbbd8f">'+pop+'番人気</small></span></div>';
+    return '<div class="horse'+(pi>=0?' sel':'')+'" data-i="'+i+'"><span style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:'+fc[0]+';color:'+fc[1]+';font-weight:900;font-size:17px;margin-right:8px;border:1px solid rgba(0,0,0,.25)">'+(i+1)+'</span>🐎 '+h.name+' <small style="color:#cbbd8f">'+h.style+(h.turfGood?'・芝得意':'・ダート得意')+(h.mudGood?'・道悪得意':'')+'</small>'+(pi>=0?' <b style="color:#e8c96a">'+(betMode==="normal"&&betType==="sanrentan"?(pi+1)+"着":"✓")+'</b>':'')+(betMode!=="normal"&&groupDefs().length>1?(()=>{const tags=groupDefs().filter(d=>groups[d[0]].includes(i)).map(d=>d[1].replace("候補","").replace("（1頭）",""));return tags.length?' <small style="background:#1b2334;color:#e8c96a;border-radius:6px;padding:1px 5px;font-weight:900">'+tags.join("/")+"</small>":"";})():"")+'<span class="odds">'+h.odds.toFixed(1)+'倍 <small style="color:#cbbd8f">'+pop+'番人気</small></span></div>';
   }).join("");
   document.querySelectorAll(".horse").forEach(el=>el.onclick=()=>{
     let i=+el.dataset.i;const need=BET_TYPES[betType].need;
     if(betType==="wakuren")i=Math.floor(i/2);
-    if(picks.includes(i))picks=picks.filter(x=>x!==i);
-    else{picks.push(i);if(picks.length>need)picks.shift();}
+    const g=groups[activeGroup];
+    if(g.includes(i))groups[activeGroup]=g.filter(x=>x!==i);
+    else if(activeGroup==="axis")groups.axis=[i];
+    else{g.push(i);if(betMode==="normal"&&g.length>need)g.shift();}
+    picks=groups.sel;
     selected=picks[0]??0;
     renderBetTypes();renderHorses();
   });
@@ -436,6 +519,7 @@ function showBalance(){
   $("balance").textContent=n+"さん：使える残高（手元） "+balanceOf(n).toLocaleString()+"タノ（カジノ収支 "+((casinoNet[n]||0)>=0?"+":"")+(casinoNet[n]||0).toLocaleString()+"）";
 }
 sel.onchange=()=>{showBalance();showMyBets();};
+$("amount").addEventListener("input",()=>renderModeUI());
 async function hashPin(n,pin){
   const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("tano-casino:"+n+":"+pin));
   return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
@@ -443,15 +527,37 @@ async function hashPin(n,pin){
 let cart=[];
 function renderCart(){
   const el=$("cart");
-  el.innerHTML=cart.length?'<div style="margin:8px 0">'+cart.map((c,i)=>'<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12)"><span>'+BET_TYPES[c.type].label+" "+c.picks.map(x=>(x+1)+"番").join("→")+"　"+c.amount.toLocaleString()+"タノ（"+c.odds+"倍）</span><button data-i="+i+' style="background:none;border:none;color:#e88;cursor:pointer;font-family:inherit">削除</button></div>').join("")+'<div style="text-align:right;font-weight:900;color:#e8c96a;padding-top:6px">合計 '+cart.reduce((a,c)=>a+c.amount,0).toLocaleString()+'タノ</div></div>':"";
-  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.i,1);renderCart();});
+  if(!cart.length){el.innerHTML="";return;}
+  const rows=[];let i=0;
+  while(i<cart.length){
+    const c=cart[i];
+    if(c.group){
+      let j=i;while(j<cart.length&&cart[j].group===c.group)j++;
+      const items=cart.slice(i,j),total=items.reduce((a,x)=>a+x.amount,0);
+      rows.push({label:c.groupLabel+"　合計"+total.toLocaleString()+"タノ",from:i,to:j});
+      i=j;
+    }else{
+      rows.push({label:BET_TYPES[c.type].label+" "+c.picks.map(x=>(x+1)+"番").join("→")+"　"+c.amount.toLocaleString()+"タノ（"+c.odds+"倍）",from:i,to:i+1});
+      i++;
+    }
+  }
+  el.innerHTML='<div style="margin:8px 0">'+rows.map(r=>'<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12)"><span>'+r.label+'</span><button data-from="'+r.from+'" data-to="'+r.to+'" style="background:none;border:none;color:#e88;cursor:pointer;font-family:inherit">削除</button></div>').join("")+'<div style="text-align:right;font-weight:900;color:#e8c96a;padding-top:6px">合計 '+cart.reduce((a,c)=>a+c.amount,0).toLocaleString()+'タノ</div></div>';
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.from,+b.dataset.to-+b.dataset.from);renderCart();});
 }
 $("addcart").onclick=()=>{
-  if(picks.length!==BET_TYPES[betType].need){$("result").textContent=BET_TYPES[betType].need+"頭選んでください";return;}
   const amount=Math.floor(+$("amount").value||0);
   const lim=(stakesFor(currentStart)||{}).grade==="TⅠ"?10000:3000;if(amount<10||amount>lim){$("result").textContent="掛け金は10〜"+lim.toLocaleString()+"タノです";return;}
-  cart.push({type:betType,picks:[...picks],odds:currentOdds(),amount});
-  picks=[];renderHorses();renderCart();
+  if(betMode==="normal"){
+    if(picks.length!==BET_TYPES[betType].need){$("result").textContent=BET_TYPES[betType].need+"頭選んでください";return;}
+    cart.push({type:betType,picks:[...picks],odds:currentOdds(),amount});
+  }else{
+    const cs=genCombos();
+    if(!cs.length){$("result").textContent="買い目がありません。馬の選び方を確認してね";return;}
+    if(cs.length>60){$("result").textContent="買い目は60点までです（いま"+cs.length+"点）";return;}
+    const gid="g"+Date.now(),label=BET_TYPES[betType].label+BET_MODES[betMode]+" "+cs.length+"点（1点"+amount.toLocaleString()+"タノ）";
+    cs.forEach(pk=>cart.push({type:betType,picks:pk,odds:oddsFor(betType,pk),amount,group:gid,groupLabel:label}));
+  }
+  resetGroups();renderHorses();renderCart();
   $("result").textContent="リストに追加しました。別の買い方も続けて選べます";
 };
 $("start").onclick=async()=>{
@@ -465,8 +571,15 @@ $("start").onclick=async()=>{
   let bets=cart.length?[...cart]:null;
   if(!bets){
     const lim=(stakesFor(currentStart)||{}).grade==="TⅠ"?10000:3000;if(!(amount>=10&&amount<=lim)){$("result").textContent="賭け金は10〜"+lim.toLocaleString()+"タノで";return;}
-    if(picks.length<BET_TYPES[betType].need){$("result").textContent="馬を"+BET_TYPES[betType].need+"頭選んでね";return;}
-    bets=[{type:betType,picks:[...picks],odds:currentOdds(),amount}];
+    if(betMode==="normal"){
+      if(picks.length<BET_TYPES[betType].need){$("result").textContent="馬を"+BET_TYPES[betType].need+"頭選んでね";return;}
+      bets=[{type:betType,picks:[...picks],odds:currentOdds(),amount}];
+    }else{
+      const cs=genCombos();
+      if(!cs.length){$("result").textContent="買い目がありません。馬の選び方を確認してね";return;}
+      if(cs.length>60){$("result").textContent="買い目は60点までです（いま"+cs.length+"点）";return;}
+      bets=cs.map(pk=>({type:betType,picks:pk,odds:oddsFor(betType,pk),amount}));
+    }
   }
   const total=bets.reduce((a,b)=>a+b.amount,0);
   if(total>balanceOf(n)){$("result").textContent="残高が足りません";return;}
@@ -490,8 +603,8 @@ $("start").onclick=async()=>{
     await new Promise(r=>setTimeout(r,250));
   }
   $("start").disabled=false;
-  localStorage.setItem("tano-my-bets",JSON.stringify(myBets.slice(-50)));
-  cart=[];picks=[];renderCart();renderHorses();
+  localStorage.setItem("tano-my-bets",JSON.stringify(myBets.slice(-200)));
+  cart=[];resetGroups();renderCart();renderHorses();
   showBalance();showMyBets();
   $("result").textContent=raceLabel(currentStart)+" に"+bets.length+"件、合計"+total.toLocaleString()+"タノ投票しました。発走までお待ちください";
 };
