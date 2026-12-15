@@ -526,7 +526,7 @@ function runRace(pick,amount,myType,myPicks,odds){
         const before=rankMid.indexOf(i),now=rankNow.indexOf(i);
         const fe=$("form"+i),el=$("run"+i);
         const gate=((currentStart.getTime()/60000|0)*7+i*13)%2===0;
-        const surging=(before-now>=3&&now<=4)||(profiles[i].kick>1.15&&now<=1&&before>=3);
+        const surging=(before-now>=2&&now<=5)||(profiles[i].kick>1.05&&now<=2&&before>=2);
         if(fe)fe.classList.toggle("flame",surging&&t<1);
         const pop=byOdds.indexOf(h)+1;
         if(fe)fe.classList.toggle("gold",pop>=10&&now<=2&&t>0.75&&t<1);
