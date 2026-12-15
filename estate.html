@@ -22,6 +22,25 @@ select,input{width:100%;box-sizing:border-box;border:1px solid rgba(232,201,106,
 .tag button{background:#b8912f;color:#fff;border:0;border-radius:8px;padding:7px 22px;font-weight:900;font-family:inherit;cursor:pointer}
 .tag button:disabled{background:#555;cursor:default}
 </style></head><body><main>
+<div id="gate" style="position:fixed;inset:0;background:#101c2b;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
+<div style="font-size:40px">🔑</div><h2>タノ不動産（テスト会場）</h2>
+<div class="note">関係者以外立入禁止。テスト用PINを入力してください。</div>
+<input id="gatepin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="max-width:220px;text-align:center;font-size:22px;letter-spacing:8px">
+<button id="gatebtn" style="margin-top:14px;background:#b8912f;color:#fff;border:0;border-radius:12px;padding:13px 34px;font-weight:900;font-family:inherit;cursor:pointer">入る</button>
+<div id="gatemsg" class="note"></div></div>
+<script>
+const GATE_HASHES=["12b80aaea8f603093be3757249dd4492c63eeba2b6e0852c62ee5eaf13eebf17", "5cf517a76d47f86ebdac798c1e410bf45ee4b1c1085a38c88a03cdfd2bf96bd5"];
+async function gateCheck(){
+  const pin=document.getElementById("gatepin").value.trim();
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("tano-bj-test:"+pin));
+  const h=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  if(GATE_HASHES.includes(h)){document.getElementById("gate").style.display="none";sessionStorage.setItem("tano-estate-test","1");}
+  else document.getElementById("gatemsg").textContent="PINが違います";
+}
+document.getElementById("gatebtn").onclick=gateCheck;
+if(sessionStorage.getItem("tano-estate-test")==="1")document.getElementById("gate").style.display="none";
+</script>
+
 <div class="eyebrow">TANO REAL ESTATE</div>
 <h1>🔑 タノ不動産</h1>
 <div class="note" style="text-align:center">有名建築のトロフィーモデルを販売中。横にスクロールして物件を見てください。<br>買った家は連勤カードとマイページに飾られます。<br>※タノは研究室内だけの架空のポイントです。現金や景品との交換はできません。</div>
