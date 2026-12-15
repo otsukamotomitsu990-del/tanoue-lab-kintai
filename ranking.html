@@ -237,7 +237,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-15-1855";
+const APP_VERSION="2026-12-15-1900";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
@@ -634,6 +634,7 @@ async function loadIdeas() {
   }
 }
 const UPDATES = [
+  "（12月15日18時54分 システムアップデート）ゼミ発表手当が始まります。ゼミの日だけランキングにボタンが出て、発表者には3,000タノがつきます。ニュース欄もボタンで開く形になりました",
   "（12月15日18時43分 システムアップデート）タノ銀行の送金でも、片方の記録だけ落ちる可能性があったため修正しました。送信が終わるまで待つようになったので、送金中は画面を閉じずにお待ちください",
   "（12月15日17時42分 システムアップデート）田上競馬場でまとめて投票したとき、一部の買い目が記録されない不具合を修正しました。送信が終わるまで待つようになったので、投票中は画面を閉じずにお待ちください",
   "（12月14日22時44分 システムアップデート）卒制基金が始まりました。毎週月曜に累進資産税（1万タノまで非課税、1万〜3万の部分5%、3万超の部分12%）を徴収し、卒業設計の入賞者に順位に応じて配分します。シミュレーターで受取額を確認できます",
