@@ -297,7 +297,7 @@ $("buy").onclick=async()=>{const n=await checkPin();if(!n)return;const a=amountO
 $("sell").onclick=async()=>{const n=await checkPin();if(!n)return;const a=amountOf("invamount");if(!a)return;
   const sym=$("sym").value,st=stateOf(n),price=bankPrice(sym,new Date());
   const val=st.bk.hold[sym].units*price;
-  if(val<=0){$("msg").textContent="保有していません";return;}
+  if(val<1){$("msg").textContent=val<=0?"保有していません":"保有分が1タノ未満のため売却できません";return;}
   const sellAmt=Math.min(a,Math.floor(val));
   const units=sellAmt/price;
   record(n,sellAmt,"BANK|SELL|"+sym+"|"+sellAmt+"|"+price.toFixed(4)+"|"+units.toFixed(6));
