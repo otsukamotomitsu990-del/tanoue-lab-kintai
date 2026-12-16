@@ -45,6 +45,13 @@ td{padding:10px 4px;border-top:1px solid #6b4a1f}
 <input id="symname" maxlength="20" placeholder="">
 <label style="display:block;margin-top:10px">目標（週に何回やるか）</label>
 <select id="goal"><option value="1">週1回</option><option value="2">週2回</option><option value="3" selected>週3回</option><option value="4">週4回</option><option value="5">週5回</option><option value="6">週6回</option><option value="7">毎日</option></select>
+<label style="display:flex;align-items:center;gap:8px;margin-top:14px;cursor:pointer"><input type="checkbox" id="wincheck" style="width:auto;margin:0">報告できる時間帯を決める</label>
+<div class="note">早起きのように、やる時間が決まっている目標向けです。チェックしない場合はいつでも報告できます。</div>
+<div id="winrow" class="row" style="display:none">
+<select id="winstart"></select>
+<select id="winend"></select>
+</div>
+<div class="note" id="winnote" style="display:none">この時間帯の間だけ報告できます（例：6時〜8時なら6:00〜7:59）。22時〜2時のような深夜またぎも設定できます。</div>
 <button class="act" id="list">💪 上場する</button></div>
 
 <div style="font-weight:900;margin:18px 0 4px">銘柄一覧</div>
@@ -62,7 +69,7 @@ td{padding:10px 4px;border-top:1px solid #6b4a1f}
 <input name="entry.1868926729" id="bfname"><input name="entry.1626875731" id="bfnet"><input name="entry.1570598213" id="bfdesc"></form>
 <iframe name="frame" hidden></iframe>
 <script>
-const APP_VERSION="2026-12-16-1110";
+const APP_VERSION="2026-12-16-1300";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const MEMBERS=["大塚","Maxon","榊原","野島","才川","吉岡","中村い","中村あ","佐藤","加治屋","川中","廣田","植村","池田","長嶺","鬼丸"];
@@ -215,7 +222,7 @@ function priceLimitState(sym,when){
   if(raw<=prev*(1-lim))return "low";
   return null;
 }
-// タノジム: 継続目標の銘柄（1人で複数上場可）。desc BANK|GYM|LIST|週目標|銘柄名 / BANK|GYM|REPORT|YYYY-MM-DD|銘柄名 / BANK|GYM|BUY|持ち主|金額|価格|筋数|銘柄名 / BANK|GYM|SELL|...
+// タノジム: 継続目標の銘柄（1人で複数上場可）。desc BANK|GYM|LIST|週目標|銘柄名|報告時間帯（例 6-8、省略可） / BANK|GYM|REPORT|YYYY-MM-DD|銘柄名 / BANK|GYM|BUY|持ち主|金額|価格|筋数|銘柄名 / BANK|GYM|SELL|...
 // 銘柄名なしの旧形式は「持ち主の筋肉」として扱う。銘柄の識別子は「持ち主|銘柄名」。
 function gymDateStr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function gymKey(owner,symName){return owner+"|"+(symName||owner+"の筋肉");}
@@ -227,13 +234,28 @@ function gymListings(rows,asOf){
     const p=r.desc.split("|");
     if(p[2]==="LIST"){
       const symName=p[4]||r.name+"の筋肉",key=gymKey(r.name,symName);
-      if(!info[key])info[key]={owner:r.name,name:symName,goal:+p[3]||0,listDate:gymDateStr(r.t),reports:{}};
+      if(!info[key]){
+        // 報告できる時間帯（任意）: "開始時-終了時"（例 6-8 = 6:00〜7:59に報告可。22-2 のような深夜またぎも可）。なし・不正な値は時間帯なし
+        let winStart=null,winEnd=null;
+        const wm=/^(\d{1,2})-(\d{1,2})$/.exec(p[5]||"");
+        if(wm){const a=+wm[1],b=+wm[2];if(a>=0&&a<=23&&b>=1&&b<=24&&a!==b){winStart=a;winEnd=b;}}
+        info[key]={owner:r.name,name:symName,goal:+p[3]||0,listDate:gymDateStr(r.t),reports:{},winStart,winEnd};
+      }
     }else if(p[2]==="REPORT"&&p[3]){
       const inf=info[gymKey(r.name,p[4])];
       if(inf)inf.reports[p[3]]=true;
     }
   }
   return info;
+}
+function gymWindowLabel(inf){
+  return (inf&&inf.winStart!==null&&inf.winStart!==undefined)?inf.winStart+"時〜"+inf.winEnd+"時":null;
+}
+function gymCanReport(inf,now){
+  // 時間帯なしはいつでも報告可。時間帯ありは開始時ちょうど〜終了時の直前まで（深夜またぎ対応）
+  if(!inf||inf.winStart===null||inf.winStart===undefined)return true;
+  const h=(now||new Date()).getHours();
+  return inf.winStart<inf.winEnd?(h>=inf.winStart&&h<inf.winEnd):(h>=inf.winStart||h<inf.winEnd);
 }
 function gymPrice(key,info,asOf){
   asOf=asOf||new Date();
@@ -386,9 +408,13 @@ function showAll(){
     const today=gymDateStr(now);
     $("reportlist").innerHTML=myKeys.map(k=>{
       const inf=info[k],done=!!inf.reports[today];
+      const win=gymWindowLabel(inf),canRep=gymCanReport(inf,now);
+      const status=done?"今日は報告済みです。22:00に価格が跳ね上がります"
+        :(!canRep?"報告できるのは"+win+"です"
+        :"今日はまだ報告していません。報告なしだと-4%になります");
       return "<div class='musrow'><div><div style='font-weight:900'>💪 "+esc(inf.name)+"</div>"
-        +"<div style='font-size:12px;color:#b8a88f'>目標 週"+inf.goal+"回（直近7日 "+recentReportCount(inf,now)+"回）／ "+(done?"今日は報告済みです。22:00に価格が跳ね上がります":"今日はまだ報告していません。報告なしだと-4%になります")+"</div></div>"
-        +"<button class='small' "+(done?"disabled":"")+" onclick=\"gymReport("+gymKeys.indexOf(k)+")\">"+(done?"💪 報告済み":"💪 やった")+"</button></div>";
+        +"<div style='font-size:12px;color:#b8a88f'>目標 週"+inf.goal+"回（直近7日 "+recentReportCount(inf,now)+"回）"+(win?"／報告 "+win:"")+"／ "+status+"</div></div>"
+        +"<button class='small' "+(done||!canRep?"disabled":"")+" onclick=\"gymReport("+gymKeys.indexOf(k)+")\">"+(done?"💪 報告済み":"💪 やった")+"</button></div>";
     }).join("");
   }
   // 銘柄一覧
@@ -402,7 +428,7 @@ function showAll(){
       const col=chg>0?"#ff5a5a":chg<0?"#5aa2ff":"inherit";
       const have=(bk.gymHold[key]||{units:0}).units;
       return "<div class='musrow'><div><div style='font-weight:900'>💪 "+esc(inf.name)+"</div>"
-        +"<div style='font-size:12px;color:#b8a88f'>持ち主 "+esc(inf.owner)+"／目標 週"+inf.goal+"回（直近7日 "+recentReportCount(inf,now)+"回）／ "+lastReportInfo(inf,now)+(have>0?" ／ 保有 "+have.toLocaleString()+"筋":"")+"</div></div>"
+        +"<div style='font-size:12px;color:#b8a88f'>持ち主 "+esc(inf.owner)+"／目標 週"+inf.goal+"回（直近7日 "+recentReportCount(inf,now)+"回）"+(gymWindowLabel(inf)?"／報告 "+gymWindowLabel(inf):"")+"／ "+lastReportInfo(inf,now)+(have>0?" ／ 保有 "+have.toLocaleString()+"筋":"")+"</div></div>"
         +"<div style='text-align:right'><div style='font-weight:900;font-size:17px'>"+price.toFixed(2)+"<span style='font-size:11px'> タノ/筋</span></div>"
         +"<div style='font-size:12px;color:"+col+";font-weight:900'>前日比 "+(chg>=0?"+":"")+chg.toFixed(2)+"%</div></div>"
         +"<div style='display:flex;flex-direction:column;gap:6px;margin-left:10px'>"
@@ -476,6 +502,7 @@ async function gymReport(idx){
   if(!inf||inf.owner!==n){$("msg").textContent="自分の銘柄だけ報告できます";return;}
   const today=gymDateStr(now);
   if(inf.reports[today]){$("msg").textContent="「"+inf.name+"」は今日もう報告済みです";return;}
+  if(!gymCanReport(inf,now)){$("msg").textContent="「"+inf.name+"」を報告できるのは"+gymWindowLabel(inf)+"です";return;}
   busy=true;$("msg").textContent="送信中…（このまま待ってね）";
   await recordWait(n,0,"BANK|GYM|REPORT|"+today+"|"+inf.name);
   busy=false;
@@ -491,13 +518,22 @@ $("list").onclick=async()=>{
   const st=stateOf(n);
   if(st.bk.gymInfo[gymKey(n,symName)]){$("msg").textContent="「"+symName+"」はすでに上場しています。別の名前を付けてください";return;}
   const goal=+$("goal").value;
+  let winDesc="";
+  if($("wincheck").checked){
+    const ws=+$("winstart").value,we=+$("winend").value;
+    if(ws===we){$("msg").textContent="報告できる時間帯の開始と終了が同じです。別の時刻を選んでください";return;}
+    winDesc="|"+ws+"-"+we;
+  }
   busy=true;$("msg").textContent="送信中…（このまま待ってね）";
-  await recordWait(n,0,"BANK|GYM|LIST|"+goal+"|"+symName);
+  await recordWait(n,0,"BANK|GYM|LIST|"+goal+"|"+symName+winDesc);
   busy=false;
-  $("symname").value="";
-  $("msg").textContent="「"+symName+"」が上場しました 💪 目標は週"+goal+"回、開始値は1筋=10タノです";
+  $("symname").value="";$("wincheck").checked=false;$("winrow").style.display="none";$("winnote").style.display="none";
+  $("msg").textContent="「"+symName+"」が上場しました 💪 目標は週"+goal+"回"+(winDesc?"、報告できるのは"+winDesc.slice(1).replace("-","時〜")+"時":"")+"、開始値は1筋=10タノです";
   showAll();
 };
+for(let h=0;h<24;h++){$("winstart").innerHTML+="<option value='"+h+"'"+(h===6?" selected":"")+">"+h+"時から</option>";}
+for(let h=1;h<=24;h++){$("winend").innerHTML+="<option value='"+h+"'"+(h===8?" selected":"")+">"+h+"時まで</option>";}
+$("wincheck").onchange=()=>{const on=$("wincheck").checked;$("winrow").style.display=on?"flex":"none";$("winnote").style.display=on?"block":"none";};
 loadAll().catch(()=>{const b=document.getElementById("balance");if(b)b.textContent="残高の読み込みに失敗しました。再読み込みしてください";});
 setInterval(()=>{if(bankRows.length||Object.keys(earned).length)showAll();},60000);
 </script>
