@@ -18,18 +18,23 @@ button{background:#e8c96a;color:#3a2c08;border:0;border-radius:12px;padding:12px
 #receipt{display:none;background:#fff;color:#222;border-radius:6px;padding:16px 20px;margin:14px auto;max-width:280px;text-align:left;font-family:monospace;font-size:14px;line-height:1.9;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 #receipt .ttl{text-align:center;font-weight:900;font-size:16px}
 #receipt hr{border:0;border-top:1px dashed #999}
-#receipt .total{font-size:18px;font-weight:900;text-align:right}</style></head>
+#receipt .total{font-size:18px;font-weight:900;text-align:right}#bighit{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:60;pointer-events:none;background:radial-gradient(circle,rgba(255,233,138,.35),rgba(0,0,0,.55) 70%)}
+#bighit img{width:min(72vw,340px);height:min(72vw,340px);object-fit:cover;border-radius:50%;border:6px solid #e8c96a;box-shadow:0 0 60px 18px rgba(232,201,106,.8);animation:zoom .45s cubic-bezier(.2,1.6,.4,1)}
+#bighit .word{font-size:64px;font-weight:900;color:#ffe98a;text-shadow:0 4px 0 #8a5a00,0 8px 24px rgba(0,0,0,.6);margin-top:10px;animation:zoom .45s cubic-bezier(.2,1.6,.4,1)}
+#bighit .amt{font-size:30px;font-weight:900;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+@keyframes zoom{from{transform:scale(.2) rotate(-8deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+</style></head>
 <body>
 <h1>🍣 タノ寿司</h1>
-<div class="note">モックアップです。タノは動きません。次に流れてくるネタを予想してください。たまにガリが流れてきます</div>
+<div class="note">モックアップです。タノは動きません。1回的中は小さめ、連続で当てると賞金がドカッと跳ね上がります。たまにガリが流れてきます</div>
 <div id="belt"></div>
 <div id="streak"></div>
 <div id="msg">100タノ賭けて、次に来るネタを選んでください</div>
 <div id="choices"></div>
 <button id="cash" style="display:none">ここでやめて受け取る</button>
-<div id="receipt"></div>
+<div id="receipt"></div><div id="bighit"><img id="bighit-img"><div class="word" id="bighit-word">的中！</div><div class="amt" id="bighit-amt"></div></div>
 <script>
-var NETA=[['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-maguro.jpg','まぐろ',0.285,3],['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-salmon.jpg','サーモン',0.238,3.6],['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-ebi.jpg','えび',0.19,4.5],['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-tamago.jpg','たまご',0.114,7.5],['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-tako.jpg','たこ',0.076,11],['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-otoro.jpg','大トロ',0.047,18],['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-gari.jpg','ガリ',0.05,0]];
+var NETA=[['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-maguro.jpg','まぐろ',0.285,1.8],['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-salmon.jpg','サーモン',0.238,2.1],['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-ebi.jpg','えび',0.19,2.6],['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-tamago.jpg','たまご',0.114,4],['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-tako.jpg','たこ',0.076,6],['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-otoro.jpg','大トロ',0.047,10],['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-gari.jpg','ガリ',0.05,0]];
 var streak=0,prize=0,playing=false,eaten=[];
 var belt=document.getElementById('belt');
 function plateEl(neta,x,gold){
@@ -43,6 +48,23 @@ function renderChoices(){
   document.getElementById('choices').innerHTML=NETA.slice(0,6).map(function(n,i){
     return '<button class="choice" data-i="'+i+'"><img src="'+n[0]+'" style="width:64px;height:64px;object-fit:cover;border-radius:50%"><small>'+n[1]+' '+n[3]+'倍</small></button>';}).join('');
   document.querySelectorAll('.choice').forEach(function(b){b.onclick=function(){guess(+b.dataset.i);};});
+}
+function bigHit(answer,streak,prize){
+  var bh=document.getElementById('bighit');
+  document.getElementById('bighit-img').src=NETA[answer][0];
+  document.getElementById('bighit-word').textContent=streak>=3?streak+'連続的中！！':(streak===2?'2連続的中！':'的中！');
+  document.getElementById('bighit-amt').textContent='+'+prize.toLocaleString()+'タノ';
+  bh.style.display='flex';
+  if(navigator.vibrate)navigator.vibrate(streak>=2?[80,40,160]:60);
+  try{
+    var ctx=new (window.AudioContext||window.webkitAudioContext)();
+    var o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='sine';o.frequency.setValueAtTime(160,ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(45,ctx.currentTime+0.35);
+    g.gain.setValueAtTime(0.9,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.4);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.45);
+  }catch(e){}
+  setTimeout(function(){bh.style.display='none';},streak>=2?1900:1300);
 }
 function coins(n){
   for(var i=0;i<n;i++){
@@ -74,7 +96,7 @@ function judge(i,answer,p){
   eaten.push(NETA[answer][1]);
   if(i===answer){
     streak++;
-    prize=Math.floor((streak===1?100:prize)*NETA[answer][3]);
+    var bonus=[1,1,3,10,40,150][Math.min(streak,5)];prize=Math.floor((streak===1?100:prize)*NETA[answer][3]*(streak===1?1:bonus/[1,1,3,10,40,150][Math.min(streak-1,5)]));bigHit(answer,streak,prize);
     coins(Math.min(10+streak*12,60));
     st.textContent='🔥 '+streak+'連続的中！ 現在の賞金 '+prize.toLocaleString()+'タノ';
     msg.textContent='🎉 的中！'+NETA[answer][1]+'（'+NETA[answer][3]+'倍）でした';
