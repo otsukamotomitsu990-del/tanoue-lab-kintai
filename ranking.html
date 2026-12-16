@@ -235,7 +235,7 @@
 
   <section>
     <h2>連勤記録</h2>
-    <p class="cap">連続で研究室に来た日数。連勤が続くほど進化します（横スクロール）</p>
+    <p class="cap">連続で研究室に来た日数。相棒は累計で来た日数で進化します（横スクロール）</p>
     <div class="streak-scroll" id="streaks"></div>
   </section>
 
@@ -255,7 +255,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-16-1700";
+const APP_VERSION="2026-12-16-1800";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
@@ -869,6 +869,12 @@ function render() {
     if (e.type === "入室") (attendDays[e.name] = attendDays[e.name] || new Set()).add(dayKey(e.t));
   }
   for (const n in daycareDays) daycareDays[n].forEach(d => (attendDays[n] = attendDays[n] || new Set()).add(d));
+  // 進化用の累計出勤日数の起点（最初の入室・預かり日。土日の自動出勤を足す前に取る）
+  const firstAttend = {};
+  for (const n in attendDays) {
+    const ds = [...attendDays[n]].map(d => new Date(d)).filter(d => !isNaN(d));
+    if (ds.length) firstAttend[n] = new Date(Math.min(...ds));
+  }
   // 土日は休んでも連勤が途切れない
   for (const n in attendDays) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -887,6 +893,22 @@ function render() {
     while (days.has(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
     return streak;
   };
+  // 進化は累計出勤日数で判定する（連勤表示は従来通り）。
+  // 最初の出勤日から今日まで、入室・預かり・土日の自動出勤を数える。
+  // 欠席1〜2日では減らず、3日連続欠席（死亡）でリセットして卵から再開する。
+  const cumOf = name => {
+    const days = attendDays[name] || new Set();
+    const first = firstAttend[name];
+    if (!first) return { cum: 0, since: null };
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let cum = 0, absent = 0, since = null;
+    for (let d = new Date(first); d <= today; d.setDate(d.getDate() + 1)) {
+      const attended = days.has(dayKey(d)) || d.getDay() === 0 || d.getDay() === 6;
+      if (attended) { if (cum === 0) since = new Date(d); cum++; absent = 0; }
+      else { absent++; if (absent >= 3) { cum = 0; since = null; } }
+    }
+    return { cum, since };
+  };
   const cardStyle = st => st >= 14 ? 'color:#3a2c08;background:linear-gradient(115deg,#b8912f,#e8c96a,#fff3c4,#e8c96a,#b8912f);border:2px solid #8a6d1f;box-shadow:0 10px 26px rgba(184,145,47,.55)'
     : st >= 8 ? 'background:linear-gradient(160deg,#ffe9a8,#e8c96a);border:2px solid #b8912f;box-shadow:0 6px 18px rgba(184,145,47,.35)'
     : st >= 4 ? 'background:linear-gradient(160deg,#fff8e6,#f3e2b3);border:1px solid #e0c87e'
@@ -904,7 +926,7 @@ function render() {
   };
   const isDead = name => daysSince(name) >= 3;
   document.getElementById("streaks").innerHTML = rows
-    .map(r => ({ ...r, st: streakOf(r.name), dead: isDead(r.name), hungry: daysSince(r.name) === 2 }))
+    .map(r => ({ ...r, st: streakOf(r.name), ...cumOf(r.name), dead: isDead(r.name), hungry: daysSince(r.name) === 2 }))
     .sort((a, b) => b.st - a.st || b.pay - a.pay)
     .map(r => r.dead ?
       '<div class="streak-card" data-name="' + esc(r.name) + '" style="filter:grayscale(.6);opacity:.75;cursor:pointer"><div class="streak-emoji">🪦</div>' +
@@ -912,13 +934,14 @@ function render() {
       '<div style="font-size:11px;color:#8a8474;line-height:1.6;margin-top:6px">あなたの相棒は死にました。<br>またタマゴから育てましょう 🥚</div>' +
       '<div class="streak-pay">' + Math.floor(r.pay).toLocaleString() + ' タノ</div></div>'
     :
-      '<div class="streak-card" data-name="' + esc(r.name) + '" style="cursor:pointer;' + cardStyle(r.st) + (donorStamp(r.name)?';min-width:210px;padding:22px 18px;border:2px solid #c0392b;box-shadow:0 8px 22px rgba(192,57,43,.25)':'') + '"><div class="streak-emoji">' + evoEmoji(r.st) + '</div>' +
+      '<div class="streak-card" data-name="' + esc(r.name) + '" style="cursor:pointer;' + cardStyle(r.cum) + (donorStamp(r.name)?';min-width:210px;padding:22px 18px;border:2px solid #c0392b;box-shadow:0 8px 22px rgba(192,57,43,.25)':'') + '"><div class="streak-emoji">' + evoEmoji(r.cum) + '</div>' +
       '<div class="streak-name">' + (r.working ? '<span class="dot"></span>' : '') + esc(r.name) + '</div>' + donorBadges(r.name) +
-      (petNames[r.name] && petSetAt[r.name] && petSetAt[r.name] >= new Date(now.getFullYear(), now.getMonth(), now.getDate() - r.st - 2) ? '<div style="font-size:11px;color:#8a6d2f;font-weight:700">「' + esc(petNames[r.name]) + '」</div>' : '') +
+      (petNames[r.name] && petSetAt[r.name] && r.since && petSetAt[r.name] >= new Date(r.since.getTime() - 2 * 86400000) ? '<div style="font-size:11px;color:#8a6d2f;font-weight:700">「' + esc(petNames[r.name]) + '」</div>' : '') +
       '<div class="streak-days">' + r.st + '連勤目</div>' +
-      '<div style="font-size:11px;color:#8a8474;line-height:1.5;margin-top:2px">' + (r.hungry ? 'お腹すいた…' : evoComment(r.st)) + '</div>' +
+      '<div style="font-size:11px;color:#8a8474">累計 ' + r.cum + '日</div>' +
+      '<div style="font-size:11px;color:#8a8474;line-height:1.5;margin-top:2px">' + (r.hungry ? 'お腹すいた…' : evoComment(r.cum)) + '</div>' +
       '<div class="streak-pay">' + Math.floor(r.pay).toLocaleString() + ' タノ</div>' +
-      (nextEvo(r.st) ? '<div class="streak-next">あと' + (nextEvo(r.st)[0] - r.st) + '日で <span class="silhouette">' + nextEvo(r.st)[1] + '</span></div>' : '<div class="streak-next">最終進化</div>') + '</div>'
+      (nextEvo(r.cum) ? '<div class="streak-next">あと' + (nextEvo(r.cum)[0] - r.cum) + '日で <span class="silhouette">' + nextEvo(r.cum)[1] + '</span></div>' : '<div class="streak-next">最終進化</div>') + '</div>'
     ).join("");
 
   const maxPay = rows.length ? rows[0].pay : 1;

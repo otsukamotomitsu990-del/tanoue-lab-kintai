@@ -51,7 +51,7 @@ button{width:100%;margin-top:10px;background:#1b2334;color:#e8c96a;border:0;bord
 <input name="entry.134923565" id="petfieldname"><input name="entry.930406519" id="petfieldpet">
 </form><iframe name="petframe" hidden></iframe>
 <script>
-const APP_VERSION="2026-12-16-1700";
+const APP_VERSION="2026-12-16-1800";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 checkVersion();setInterval(checkVersion,60000);
 
@@ -490,12 +490,30 @@ async function main(){
     const dr=await fetch("https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591&t="+Date.now());
     (await dr.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=l.split(",").map(x=>x.replace(/^"|"$/g,"").trim());if(c[1]===name&&(c[3]||"").startsWith("DAYCARE|"))attend.add(c[3].split("|")[1]);});
   }catch(e){}
+  // 進化用の累計の起点（最初の入室・預かり日。土日の自動出勤を足す前に取る）
+  const firstAttendDay=(()=>{const ds=[...attend].map(d=>new Date(d)).filter(d=>!isNaN(d));return ds.length?new Date(Math.min(...ds)):null;})();
   for(let i=0;i<60;i++){const wd=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);if(wd.getDay()===0||wd.getDay()===6)attend.add(dayKey(wd));}
   let streak=0;const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   let back=0;
   while(!attend.has(dayKey(d0))&&back<2){d0.setDate(d0.getDate()-1);back++;}
   if(attend.has(dayKey(d0)))while(attend.has(dayKey(d0))){streak++;d0.setDate(d0.getDate()-1);}
-  document.getElementById("emoji").textContent=evoEmoji(streak);
+  // 進化は累計出勤日数で判定する（連勤表示は従来通り）。ranking.htmlのcumOfと同じ定義：
+  // 最初の出勤（入室・預かり）から今日まで、土日の自動出勤も数え、3日連続欠席でリセット。
+  let cum=0;
+  {
+    const first=firstAttendDay;
+    if(first){
+      const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+      let absent=0;
+      for(let d=new Date(first);d<=today;d.setDate(d.getDate()+1)){
+        const attended=attend.has(dayKey(d))||d.getDay()===0||d.getDay()===6;
+        if(attended){cum++;absent=0;}
+        else{absent++;if(absent>=3)cum=0;}
+      }
+    }
+  }
+  document.getElementById("emoji").textContent=evoEmoji(cum);
+  window._cum=cum;
   let casino=0;const ledger=[];
   try{
     const cr=await fetch("https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591&t="+Date.now());
@@ -545,7 +563,7 @@ async function loadPet(){
     }
   }catch(e){}
   if(!pet)pet=localStorage.getItem("tano-pet-"+name)||"";
-  document.getElementById("petline").textContent=(pet?"相棒「"+pet+"」・":"")+(window._streak||0)+"連勤目";
+  document.getElementById("petline").textContent=(pet?"相棒「"+pet+"」・":"")+(window._streak||0)+"連勤目・累計"+(window._cum||0)+"日";
   document.getElementById("petinput").value=pet;
 }
 document.getElementById("petsave").onclick=()=>{
