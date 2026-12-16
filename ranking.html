@@ -255,7 +255,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-16-1300";
+const APP_VERSION="2026-12-16-1310";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
@@ -771,6 +771,7 @@ async function loadIdeas() {
     const el = document.getElementById("ideas");
     el.className = rows.length ? "" : "empty";
     const ANSWERS = [
+      { key: "ルーレット履歴", done: true, text: "実装済み！マイページの出入金履歴（直近2日分）で、ルーレットの結果が1回ごとに見られます" },
       { key: "タノモンセンター", done: true, text: "実装済み！マイページから1日5,000タノでお預かりできます" },
       { key: "タノカジ", done: true, text: "実装済み！タノカジノ（ルーレット）と田上競馬場が開場しました" },
       { key: "上限", done: true, text: "対応済み！ルーレット赤黒・偶奇は上限10,000タノ、数字1点は1,000タノになりました" },
