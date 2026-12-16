@@ -63,7 +63,7 @@ button.spin:disabled{opacity:.5}
 <input name="entry.1868926729" id="bfname"><input name="entry.1626875731" id="bfnet"><input name="entry.1570598213" id="bfdesc"></form>
 <iframe name="frame" hidden></iframe>
 <script>
-const APP_VERSION="2026-12-16-1400";
+const APP_VERSION="2026-12-16-1500";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const MEMBERS=["大塚","Maxon","榊原","野島","才川","吉岡","中村い","中村あ","佐藤","加治屋","川中","廣田","植村","池田","長嶺","鬼丸"];
@@ -258,11 +258,20 @@ function gymListings(rows,asOf){
         let winStart=null,winEnd=null;
         const wm=/^(\d{1,2})-(\d{1,2})$/.exec(p[5]||"");
         if(wm){const a=+wm[1],b=+wm[2];if(a>=0&&a<=23&&b>=1&&b<=24&&a!==b){winStart=a;winEnd=b;}}
-        info[key]={owner:r.name,name:symName,goal:+p[3]||0,listDate:gymDateStr(r.t),reports:{},winStart,winEnd};
+        info[key]={owner:r.name,name:symName,goal:+p[3]||0,listDate:gymDateStr(r.t),listTime:r.t,reports:{},reportTimes:{},winStart,winEnd,delisted:false,delistTime:null};
       }
     }else if(p[2]==="REPORT"&&p[3]){
+      // 整合性チェック: 上場済み・持ち主本人の銘柄のみ。報告日は記録時刻から決まる有効日と一致するものだけ有効
+      // （過去日・未来日の付け足し、時間帯外の報告、22:00以降の報告の遡り反映を無効化）
       const inf=info[gymKey(r.name,p[4])];
-      if(inf)inf.reports[p[3]]=true;
+      if(inf&&!(inf.delisted&&r.t>=inf.delistTime)){
+        const eff=gymReportEffDate(inf,r.t);
+        if(eff&&p[3]===eff&&!inf.reports[eff]){inf.reports[eff]=true;inf.reportTimes[eff]=r.t;}
+      }
+    }else if(p[2]==="DELIST"){
+      // 上場廃止: BANK|GYM|DELIST|持ち主|銘柄名（運営PINを通った画面から記録される前提）
+      const inf=info[gymKey(p[3],p[4])];
+      if(inf&&!inf.delisted){inf.delisted=true;inf.delistTime=r.t;}
     }
   }
   return info;
@@ -276,15 +285,38 @@ function gymCanReport(inf,now){
   const h=(now||new Date()).getHours();
   return inf.winStart<inf.winEnd?(h>=inf.winStart&&h<inf.winEnd):(h>=inf.winStart||h<inf.winEnd);
 }
+function gymCrosses22(inf){
+  // 22:00以降も報告できる時間帯か（例 20-23、22-2、23-2）
+  return !!(inf&&inf.winStart!==null&&inf.winStart!==undefined&&(inf.winStart>=inf.winEnd||inf.winEnd>22));
+}
+function gymReportEffDate(inf,t){
+  // 報告が何日分として数えられるか。22:00より前の報告はその日分。
+  // 22:00以降の報告は、その日の価格がすでに確定しているためその日分には数えない。
+  // ただし22時をまたぐ時間帯の銘柄では翌日分として数える（価格は翌日22:00に跳ね、翌日は売買停止）。
+  // 時間帯なし・22時までに終わる時間帯では、22:00以降の報告は無効（null）。
+  if(!inf||!t||!gymCanReport(inf,t))return null;
+  const mins=t.getHours()*60+t.getMinutes()+t.getSeconds()/60;
+  if(mins<22*60)return gymDateStr(t);
+  if(!gymCrosses22(inf))return null;
+  return gymDateStr(new Date(t.getFullYear(),t.getMonth(),t.getDate()+1));
+}
 function gymHaltReason(inf,now){
   // その日の結果が確定した銘柄は、その日の22:00（価格反映）まで売買停止。
   // 報告済みなら値上がり確定、22:00までに報告できる機会がもう無ければ報告なし（-4%）確定。
-  // 22:00以降は価格に反映済みなので停止しない。
+  // 22:00以降は価格に反映済みなので停止しない。ただし22時をまたぐ時間帯で翌日分の報告が
+  // すでに出ている場合は、翌日の値上がりが確定しているため翌日22:00まで停止する。
   if(!inf)return null;
   now=now||new Date();
+  if(inf.delisted&&inf.delistTime&&now>=inf.delistTime)return "上場廃止のため売買できません";
   const mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
-  if(mins>=22*60)return null;
-  if(inf.reports[gymDateStr(now)])return "本日報告済みのため22:00まで売買停止";
+  if(mins>=22*60){
+    const nx=gymDateStr(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1));
+    const rt=inf.reportTimes&&inf.reportTimes[nx];
+    if(inf.reports[nx]&&rt&&rt<=now)return "明日分の報告が出ているため明日の22:00まで売買停止";
+    return null;
+  }
+  const rt=inf.reportTimes&&inf.reportTimes[gymDateStr(now)];
+  if(inf.reports[gymDateStr(now)]&&(!rt||rt<=now))return "本日報告済みのため22:00まで売買停止";
   // 今日22:00までにまだ報告できる時間があるか（時間帯なしは常にある）
   let intervals;
   if(inf.winStart===null||inf.winStart===undefined)intervals=[[0,1440]];
@@ -297,6 +329,8 @@ function gymPrice(key,info,asOf){
   asOf=asOf||new Date();
   const inf=info&&info[key];
   if(!inf)return 10;
+  // 上場廃止後は下限1タノに落とす（不正銘柄の益を残さない）。廃止前の時点では従来価格
+  if(inf.delisted&&inf.delistTime&&asOf>=inf.delistTime)return 1;
   let price=10;
   const start=new Date(inf.listDate+"T00:00:00");
   for(let d=new Date(start);;d=new Date(d.getTime()+86400000)){
@@ -313,25 +347,62 @@ function bankState(name,rows,asOf){
   asOf=asOf||new Date();
   const depLots=[],loanLots=[],hold={SP:{units:0,cost:0},GOLD:{units:0,cost:0},BTC:{units:0,cost:0},NIKKEI:{units:0,cost:0},SPACE:{units:0,cost:0},HIBANK:{units:0,cost:0}};
   let cashFlow=0;
-  const gymHold={},gymInfo=gymListings(rows,asOf);
+  const gymHold={},gymLotsState={},gymInfo=gymListings(rows,asOf);
   const sorted=rows.filter(r=>r.name===name&&r.t&&r.t<=asOf&&(r.desc||"").startsWith("BANK|")).slice().sort((a,b)=>a.t-b.t);
   for(const r of sorted){
-    cashFlow+=r.net||0;
     const p=r.desc.split("|"),kind=p[1];
+    if(kind==="GYM"){
+      // タノジムの整合性チェック: 正しい形の売買記録だけを現金・保有に反映する。
+      // LIST/REPORT/DELIST等のnetは現金に影響させない（net改ざんを無効化）。
+      if(p[2]==="BUY"||p[2]==="SELL"){
+        const owner=p[3],symName=p[7]||(owner?owner+"の筋肉":""),key=owner?gymKey(owner,symName):null;
+        const inf=key?gymInfo[key]:null;
+        const amt=+p[4],qty=+p[6];
+        let ok=!!inf&&r.t>=inf.listTime&&!(inf.delisted&&r.t>=inf.delistTime)
+          &&Number.isInteger(qty)&&qty>0&&qty%100===0&&Number.isInteger(amt)&&amt>0
+          &&(p[2]==="BUY"?r.net===-amt:r.net===amt)
+          &&!gymHaltReason(inf,r.t);
+        if(ok){
+          const price=gymPrice(key,gymInfo,r.t);
+          const expect=p[2]==="BUY"?Math.ceil(qty*price):Math.floor(qty*price);
+          if(Math.abs(amt-expect)>1)ok=false;
+        }
+        if(ok&&p[2]==="SELL"){
+          const lots=gymLotsState[key]||[];
+          const sellable=lots.reduce((a,l)=>a+(l.t.getTime()+7*86400000<=r.t.getTime()?l.units:0),0);
+          if(qty>sellable)ok=false; // 保有数量と最低保有7日（FIFOロット）の範囲内のみ
+        }
+        if(ok){
+          cashFlow+=r.net;
+          if(!gymHold[key])gymHold[key]={units:0,cost:0,owner,name:symName};
+          const h=gymHold[key];
+          if(p[2]==="BUY"){
+            h.units+=qty;h.cost+=amt;
+            (gymLotsState[key]=gymLotsState[key]||[]).push({t:r.t,units:qty});
+          }else{
+            if(h.units>0)h.cost*=Math.max(0,(h.units-qty)/h.units);
+            h.units-=qty;if(h.units<0.5){h.units=0;h.cost=0;}
+            let u=qty;const lots=gymLotsState[key]||[];
+            while(u>0&&lots.length){const take=Math.min(u,lots[0].units);lots[0].units-=take;u-=take;if(lots[0].units<=0)lots.shift();}
+          }
+        }
+      }
+      continue;
+    }
+    cashFlow+=r.net||0;
     if(kind==="DEP")depLots.push({t:r.t,principal:+p[2]||0});
     else if(kind==="WDR"){let amt=+p[2]||0;while(amt>0&&depLots.length){const take=Math.min(amt,depLots[0].principal);depLots[0].principal-=take;amt-=take;if(depLots[0].principal<=0.0001)depLots.shift();}}
     else if(kind==="LOAN")loanLots.push({t:r.t,principal:+p[2]||0});
     else if(kind==="REPAY"){let amt=+p[2]||0;while(amt>0.0001&&loanLots.length){const lot=loanLots[0];const age=(r.t-lot.t)/86400000;const val=lot.principal*(1+BANK_LOAN_RATE*Math.max(0,age));if(amt>=val){amt-=val;loanLots.shift();}else{lot.principal-=amt/(1+BANK_LOAN_RATE*Math.max(0,age));amt=0;}}}
     else if(kind==="BUY"&&hold[p[2]]){hold[p[2]].units+=+p[5]||0;hold[p[2]].cost+=+p[3]||0;}
     else if(kind==="SELL"&&hold[p[2]]){const u=+p[5]||0;const h=hold[p[2]];if(h.units>0)h.cost*=Math.max(0,(h.units-u)/h.units);h.units=Math.max(0,h.units-u);if(h.units<0.000001){h.units=0;h.cost=0;}}
-    else if(kind==="GYM"&&(p[2]==="BUY"||p[2]==="SELL")){const owner=p[3];if(owner){const symName=p[7]||owner+"の筋肉",key=gymKey(owner,symName);if(!gymHold[key])gymHold[key]={units:0,cost:0,owner,name:symName};const h=gymHold[key],u=+p[6]||0;if(p[2]==="BUY"){h.units+=u;h.cost+=+p[4]||0;}else{if(h.units>0)h.cost*=Math.max(0,(h.units-u)/h.units);h.units=Math.max(0,h.units-u);if(h.units<0.5){h.units=0;h.cost=0;}}}}
   }
   const depPrincipal=depLots.reduce((a,l)=>a+l.principal,0);
   const dep=depLots.reduce((a,l)=>a+l.principal*(1+BANK_DEP_RATE*Math.max(0,(asOf-l.t)/86400000)),0);
   const debt=loanLots.reduce((a,l)=>a+l.principal*(1+BANK_LOAN_RATE*Math.max(0,(asOf-l.t)/86400000)),0);
   let inv=0;for(const s in hold)inv+=hold[s].units*bankPrice(s,asOf);
   let gym=0;for(const o in gymHold)gym+=gymHold[o].units*gymPrice(o,gymInfo,asOf);
-  return {cashFlow,dep,depPrincipal,depInterest:dep-depPrincipal,debt,inv,hold,depLots,loanLots,gym,gymHold,gymInfo};
+  return {cashFlow,dep,depPrincipal,depInterest:dep-depPrincipal,debt,inv,hold,depLots,loanLots,gym,gymHold,gymInfo,gymLots:gymLotsState};
 }
 function bankWithdrawInterest(state,principal,when){
   let amt=principal,interest=0;
