@@ -28,7 +28,7 @@ td{padding:10px 4px;border-top:1px solid #6b4a1f}
 <a href="./ranking.html">← ランキングに戻る</a>　<a href="./securities.html">📈 タノ証券へ</a>
 <div style="background:linear-gradient(90deg,rgba(20,16,12,.92) 0%,rgba(20,16,12,.75) 38%,rgba(20,16,12,.15) 70%,rgba(20,16,12,0) 100%),url('./gym.jpg') center/cover;border-radius:12px;padding:18px 14px;margin-top:12px"><div class="eyebrow">TANO GYM</div>
 <h1 style="margin:4px 0 0">💪 タノジム</h1></div>
-<div class="note">継続目標に換筋しよう。筋トレはもちろん、早起きや読書など、続けたい目標を銘柄として上場できます（1人で複数上場OK）。持ち主が「やった」と報告した日は、その日の<b>22:00</b>に価格が跳ね上がります（上げ幅は目標頻度で変わり、目標達成で週+5%くらいになります）。報告がなかった日は22:00に<b>-4%</b>下がります。換筋・売却は<b>100筋単位</b>（開始値1筋=10タノ、100筋=1,000タノ）。買った分は<b>7日間売却できません</b>（持ち主がその日やるか事前に分かるため）。その日の結果が確定した銘柄（報告が出た銘柄、報告時間帯が終わって報告がなかった銘柄）は、価格が反映される<b>22:00まで売買停止</b>になります。<br>※タノは研究室内だけの架空のポイントです。現金や景品との交換はできません。</div>
+<div class="note">継続目標に換筋しよう。筋トレはもちろん、早起きや読書など、続けたい目標を銘柄として上場できます（1人で複数上場OK）。持ち主が「やった」と報告した日は、その日の<b>22:00</b>に価格が跳ね上がります（上げ幅は目標頻度で変わり、目標達成で週+5%くらいになります）。報告がなかった日は22:00に<b>-4%</b>下がります。換筋・売却は<b>100筋単位</b>（開始値1筋=10タノ、100筋=1,000タノ）。買った分は<b>7日間売却できません</b>（持ち主がその日やるか事前に分かるため）。その日の結果が確定した銘柄（報告が出た銘柄、報告時間帯が終わって報告がなかった銘柄）は、価格が反映される<b>22:00まで売買停止</b>になります。<b>14日間報告がない銘柄は自動で上場廃止</b>になり、価格は下限1タノに落ちて換筋・売却・報告ができなくなります。自動廃止の後は同じ名前で再上場でき、開始値1筋=10タノからやり直しになります（運営による上場廃止は同名で再上場できません）。<br>※タノは研究室内だけの架空のポイントです。現金や景品との交換はできません。</div>
 
 <div class="card"><label>名前</label><select id="name"></select>
 <label style="display:block;margin-top:12px">PIN（4桁）</label>
@@ -40,7 +40,7 @@ td{padding:10px 4px;border-top:1px solid #6b4a1f}
 <div class="note">報告はその日の22:00に価格へ反映されます。押さなければ、しなかった判定で価格が下がります。銘柄ごとに1日1回まで、過去日の報告はできません。22:00以降の報告はその日分には数えられません（22時をまたぐ時間帯の銘柄では翌日分として記録されます）。</div></div>
 
 <div class="card" id="listcard"><b>筋肉を上場させる</b>
-<div class="note">名前と目標を決めて、自分の継続目標を銘柄として追加できます。筋トレ以外でもOK、1人で複数上場できます。開始値は1筋=10タノです。</div>
+<div class="note">名前と目標を決めて、自分の継続目標を銘柄として追加できます。筋トレ以外でもOK、1人で複数上場できます。開始値は1筋=10タノです。14日間報告がないと自動で上場廃止になりますが、その後は同じ名前で再上場できます。</div>
 <label style="display:block;margin-top:10px">銘柄名（20文字まで）</label>
 <input id="symname" maxlength="20" placeholder="">
 <label style="display:block;margin-top:10px">目標（週に何回やるか）</label>
@@ -78,7 +78,7 @@ td{padding:10px 4px;border-top:1px solid #6b4a1f}
 <input name="entry.1868926729" id="bfname"><input name="entry.1626875731" id="bfnet"><input name="entry.1570598213" id="bfdesc"></form>
 <iframe name="frame" hidden></iframe>
 <script>
-const APP_VERSION="2026-12-16-1500";
+const APP_VERSION="2026-12-16-1600";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const MEMBERS=["大塚","Maxon","榊原","野島","才川","吉岡","中村い","中村あ","佐藤","加治屋","川中","廣田","植村","池田","長嶺","鬼丸"];
@@ -232,38 +232,111 @@ function priceLimitState(sym,when){
   return null;
 }
 // タノジム: 継続目標の銘柄（1人で複数上場可）。desc BANK|GYM|LIST|週目標|銘柄名|報告時間帯（例 6-8、省略可） / BANK|GYM|REPORT|YYYY-MM-DD|銘柄名 / BANK|GYM|BUY|持ち主|金額|価格|筋数|銘柄名 / BANK|GYM|SELL|...
-// 銘柄名なしの旧形式は「持ち主の筋肉」として扱う。銘柄の識別子は「持ち主|銘柄名」。
+// 銘柄名なしの旧形式は「持ち主の筋肉」として扱う。銘柄の識別子は「持ち主|銘柄名|世代」。
+// 14日間報告がない銘柄は自動で上場廃止（台帳に記録は書かず、時刻と既存記録だけで判定）。
+// 自動廃止後は同名で再上場でき、新しい世代として価格・保有を分ける。運営廃止は同名再上場不可。
 function gymDateStr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function gymKey(owner,symName){return owner+"|"+(symName||owner+"の筋肉");}
+function gymGenKey(owner,symName,gen){return gymKey(owner,symName)+"\u0001"+gen;}
+function gymLastReportDate(inf){
+  const dates=inf?Object.keys(inf.reports||{}).sort():[];
+  return dates.length?dates[dates.length-1]:null;
+}
+function gymAutoDelistTime(inf){
+  // 最後の有効な報告日（報告が一度もなければ上場日）の14日後22:00。
+  // 例：12/16に報告して以降なしなら、12/17〜12/30の14日間報告なしで12/30 22:00に自動廃止。
+  if(!inf)return null;
+  const base=gymLastReportDate(inf)||inf.listDate;
+  const t=new Date(base+"T22:00:00");
+  t.setDate(t.getDate()+14);
+  return t;
+}
+function gymRefreshAutoDelist(inf,when){
+  if(!inf||inf.delistKind==="operator")return false;
+  const t=gymAutoDelistTime(inf);
+  inf.autoDelistTime=t;
+  if(when&&t&&when>=t){inf.delisted=true;inf.delistKind="auto";inf.delistTime=t;return true;}
+  return false;
+}
+function gymIsDelisted(inf,now){
+  if(!inf)return false;
+  now=now||new Date();
+  if(inf.delisted&&inf.delistTime&&now>=inf.delistTime)return true;
+  const t=inf.delistKind==="operator"?null:gymAutoDelistTime(inf);
+  return !!(t&&now>=t);
+}
+function gymDaysUntilAutoDelist(inf,now){
+  if(!inf||gymIsDelisted(inf,now))return null;
+  now=now||new Date();
+  const t=gymAutoDelistTime(inf);
+  const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const d1=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+  return Math.round((d1-d0)/86400000);
+}
+function gymFindListing(info,owner,symName,when){
+  // 売買・報告の記録時刻に有効だった世代を返す（再上場後は新しい世代、廃止後・再上場前は古い世代）
+  let best=null;
+  for(const key in (info||{})){
+    const inf=info[key];
+    if(inf.owner===owner&&inf.name===(symName||owner+"の筋肉")&&inf.listTime<=when
+      &&(!best||inf.listTime>best.listTime||(inf.listTime.getTime()===best.listTime.getTime()&&inf.gen>best.gen)))best=inf;
+  }
+  return best;
+}
+function gymLatestListing(info,owner,symName){
+  let best=null;
+  for(const key in (info||{})){
+    const inf=info[key];
+    if(inf.owner===owner&&inf.name===(symName||owner+"の筋肉")
+      &&(!best||inf.listTime>best.listTime||(inf.listTime.getTime()===best.listTime.getTime()&&inf.gen>best.gen)))best=inf;
+  }
+  return best;
+}
 function gymListings(rows,asOf){
   asOf=asOf||new Date();
-  const info={};
+  const info={},latest={},counts={};
   const sorted=rows.filter(r=>r.t&&r.t<=asOf&&(r.desc||"").startsWith("BANK|GYM|")).slice().sort((a,b)=>a.t-b.t);
   for(const r of sorted){
     const p=r.desc.split("|");
     if(p[2]==="LIST"){
-      const symName=p[4]||r.name+"の筋肉",key=gymKey(r.name,symName);
-      if(!info[key]){
-        // 報告できる時間帯（任意）: "開始時-終了時"（例 6-8 = 6:00〜7:59に報告可。22-2 のような深夜またぎも可）。なし・不正な値は時間帯なし
-        let winStart=null,winEnd=null;
-        const wm=/^(\d{1,2})-(\d{1,2})$/.exec(p[5]||"");
-        if(wm){const a=+wm[1],b=+wm[2];if(a>=0&&a<=23&&b>=1&&b<=24&&a!==b){winStart=a;winEnd=b;}}
-        info[key]={owner:r.name,name:symName,goal:+p[3]||0,listDate:gymDateStr(r.t),listTime:r.t,reports:{},reportTimes:{},winStart,winEnd,delisted:false,delistTime:null};
+      const symName=p[4]||r.name+"の筋肉",baseKey=gymKey(r.name,symName),prev=latest[baseKey];
+      if(prev){
+        gymRefreshAutoDelist(prev,r.t);
+        // 上場中・同名再上場不可（運営廃止）の銘柄は二重上場として無視。自動廃止後だけ同名再上場できる
+        if(!prev.delisted||prev.delistKind!=="auto")continue;
       }
+      // 報告できる時間帯（任意）: "開始時-終了時"（例 6-8 = 6:00〜7:59に報告可。22-2 のような深夜またぎも可）。なし・不正な値は時間帯なし
+      let winStart=null,winEnd=null;
+      const wm=/^(\d{1,2})-(\d{1,2})$/.exec(p[5]||"");
+      if(wm){const a=+wm[1],b=+wm[2];if(a>=0&&a<=23&&b>=1&&b<=24&&a!==b){winStart=a;winEnd=b;}}
+      const gen=(counts[baseKey]=(counts[baseKey]||0)+1),key=gymGenKey(r.name,symName,gen);
+      const inf={key,baseKey,gen,owner:r.name,name:symName,goal:+p[3]||0,listDate:gymDateStr(r.t),listTime:r.t,reports:{},reportTimes:{},winStart,winEnd,delisted:false,delistTime:null,delistKind:null,autoDelistTime:null,operatorDelistTime:null};
+      info[key]=inf;latest[baseKey]=inf;
+      gymRefreshAutoDelist(inf,r.t);
     }else if(p[2]==="REPORT"&&p[3]){
       // 整合性チェック: 上場済み・持ち主本人の銘柄のみ。報告日は記録時刻から決まる有効日と一致するものだけ有効
-      // （過去日・未来日の付け足し、時間帯外の報告、22:00以降の報告の遡り反映を無効化）
-      const inf=info[gymKey(r.name,p[4])];
-      if(inf&&!(inf.delisted&&r.t>=inf.delistTime)){
-        const eff=gymReportEffDate(inf,r.t);
-        if(eff&&p[3]===eff&&!inf.reports[eff]){inf.reports[eff]=true;inf.reportTimes[eff]=r.t;}
+      // （過去日・未来日の付け足し、時間帯外の報告、22:00以降の報告の遡り反映、自動廃止後の報告を無効化）
+      const inf=latest[gymKey(r.name,p[4])];
+      if(inf){
+        gymRefreshAutoDelist(inf,r.t);
+        if(!inf.delisted){
+          const eff=gymReportEffDate(inf,r.t);
+          if(eff&&p[3]===eff&&!inf.reports[eff]){inf.reports[eff]=true;inf.reportTimes[eff]=r.t;gymRefreshAutoDelist(inf,r.t);}
+        }
       }
     }else if(p[2]==="DELIST"){
       // 上場廃止: BANK|GYM|DELIST|持ち主|銘柄名（運営PINを通った画面から記録される前提）
-      const inf=info[gymKey(p[3],p[4])];
-      if(inf&&!inf.delisted){inf.delisted=true;inf.delistTime=r.t;}
+      // 再上場後は新しい世代に効く。自動廃止済みの銘柄への運営廃止は、同名再上場不可への切り替えになる
+      const inf=latest[gymKey(p[3],p[4])];
+      if(inf&&inf.delistKind!=="operator"){
+        gymRefreshAutoDelist(inf,r.t);
+        const wasAuto=inf.delisted&&inf.delistKind==="auto";
+        inf.delisted=true;inf.delistKind="operator";inf.operatorDelistTime=r.t;
+        if(!wasAuto)inf.delistTime=r.t;
+      }
     }
   }
+  for(const key in info)gymRefreshAutoDelist(info[key],asOf);
   return info;
 }
 function gymWindowLabel(inf){
@@ -297,7 +370,7 @@ function gymHaltReason(inf,now){
   // すでに出ている場合は、翌日の値上がりが確定しているため翌日22:00まで停止する。
   if(!inf)return null;
   now=now||new Date();
-  if(inf.delisted&&inf.delistTime&&now>=inf.delistTime)return "上場廃止のため売買できません";
+  if(gymIsDelisted(inf,now))return inf.delistKind==="operator"?"上場廃止のため売買できません":"14日間報告がなかったため上場廃止となり売買できません";
   const mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
   if(mins>=22*60){
     const nx=gymDateStr(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1));
@@ -320,12 +393,13 @@ function gymPrice(key,info,asOf){
   const inf=info&&info[key];
   if(!inf)return 10;
   // 上場廃止後は下限1タノに落とす（不正銘柄の益を残さない）。廃止前の時点では従来価格
-  if(inf.delisted&&inf.delistTime&&asOf>=inf.delistTime)return 1;
+  if(gymIsDelisted(inf,asOf))return 1;
   let price=10;
   const start=new Date(inf.listDate+"T00:00:00");
   for(let d=new Date(start);;d=new Date(d.getTime()+86400000)){
     const boundary=new Date(d.getFullYear(),d.getMonth(),d.getDate(),22,0,0);
     if(boundary>asOf)break;
+    if(boundary<=inf.listTime)continue; // 22:00以降に上場した銘柄は開始値10タノから始まる
     const goal=Math.min(7,Math.max(1,inf.goal||3));
     const up=Math.pow(1.05/Math.pow(0.96,7-goal),1/goal);
     price*=inf.reports[gymDateStr(d)]?up:0.96;
@@ -345,10 +419,11 @@ function bankState(name,rows,asOf){
       // タノジムの整合性チェック: 正しい形の売買記録だけを現金・保有に反映する。
       // LIST/REPORT/DELIST等のnetは現金に影響させない（net改ざんを無効化）。
       if(p[2]==="BUY"||p[2]==="SELL"){
-        const owner=p[3],symName=p[7]||(owner?owner+"の筋肉":""),key=owner?gymKey(owner,symName):null;
-        const inf=key?gymInfo[key]:null;
+        const owner=p[3],symName=p[7]||(owner?owner+"の筋肉":"");
+        const inf=owner?gymFindListing(gymInfo,owner,symName,r.t):null;
+        const key=inf?inf.key:null;
         const amt=+p[4],qty=+p[6];
-        let ok=!!inf&&r.t>=inf.listTime&&!(inf.delisted&&r.t>=inf.delistTime)
+        let ok=!!inf&&r.t>=inf.listTime&&!gymIsDelisted(inf,r.t)
           &&Number.isInteger(qty)&&qty>0&&qty%100===0&&Number.isInteger(amt)&&amt>0
           &&(p[2]==="BUY"?r.net===-amt:r.net===amt)
           &&!gymHaltReason(inf,r.t);
@@ -364,7 +439,7 @@ function bankState(name,rows,asOf){
         }
         if(ok){
           cashFlow+=r.net;
-          if(!gymHold[key])gymHold[key]={units:0,cost:0,owner,name:symName};
+          if(!gymHold[key])gymHold[key]={units:0,cost:0,owner,name:symName,gen:inf.gen,listDate:inf.listDate};
           const h=gymHold[key];
           if(p[2]==="BUY"){
             h.units+=qty;h.cost+=amt;
@@ -466,6 +541,16 @@ function gymSellable(bk,key,now){
   }
   return {sellable,nextUnlock};
 }
+function gymAutoDelistNote(inf,now){
+  const days=gymDaysUntilAutoDelist(inf,now);
+  if(days===null||days>7)return "";
+  return days<=0?"今日22:00までに報告がないと上場廃止":"あと"+days+"日報告がないと上場廃止";
+}
+function gymGenCounts(info){
+  const counts={};
+  for(const k in info)counts[info[k].baseKey]=(counts[info[k].baseKey]||0)+1;
+  return counts;
+}
 function lastReportInfo(inf,now){
   const dates=Object.keys(inf.reports).sort();
   if(!dates.length)return "まだ報告なし";
@@ -485,9 +570,11 @@ function showAll(){
   $("balance").textContent=n+"さん：手元（使える残高）"+fmt(st.cash)+"タノ ／ 総資産 "+fmt(st.total)+"タノ（タノジム "+fmt(bk.gym)+"タノ含む）";
   $("symname").placeholder=n+"の筋肉";
   const info=bk.gymInfo;
-  gymKeys=Object.keys(info).sort((a,b)=>info[a].listDate<info[b].listDate?-1:info[a].listDate>info[b].listDate?1:a<b?-1:1);
-  // 自分の銘柄の報告ボタン
-  const myKeys=gymKeys.filter(k=>info[k].owner===n);
+  gymKeys=Object.keys(info).sort((a,b)=>info[a].listTime-info[b].listTime||info[a].gen-info[b].gen);
+  const genCounts=gymGenCounts(info);
+  const latestKeys=gymKeys.filter(k=>gymLatestListing(info,info[k].owner,info[k].name)===info[k]);
+  // 自分の銘柄の報告ボタン（同名再上場した銘柄は最新世代だけ出す）
+  const myKeys=latestKeys.filter(k=>info[k].owner===n);
   if(!myKeys.length){
     $("reportlist").innerHTML="<div class='note'>まだ自分の銘柄が上場していません。下の欄から名前と目標を決めて上場すると、報告ができるようになります。</div>";
   }else{
@@ -497,14 +584,15 @@ function showAll(){
       const win=gymWindowLabel(inf);
       const eff=gymReportEffDate(inf,now);
       const done=eff?!!inf.reports[eff]:!!inf.reports[today];
-      const canRep=!!eff&&!done&&!(inf.delisted&&now>=inf.delistTime);
-      const status=(inf.delisted&&now>=inf.delistTime)?"上場廃止のため報告できません"
+      const canRep=!!eff&&!done&&!gymIsDelisted(inf,now);
+      const warn=gymAutoDelistNote(inf,now);
+      const status=gymIsDelisted(inf,now)?(inf.delistKind==="auto"?"14日間報告がなかったため上場廃止です。下の欄から同じ名前で再上場できます":"上場廃止のため報告できません")
         :done?(eff&&eff!==today?"明日分として報告済みです。明日の22:00に価格が跳ね上がります":"今日は報告済みです。22:00に価格が跳ね上がります")
         :(!eff?(now.getHours()>=22?"22:00を過ぎたので今日の報告は締め切りました":"報告できるのは"+win+"です")
         :(eff!==today?"いま報告すると明日分として記録され、明日の22:00に価格が跳ね上がります"
         :"今日はまだ報告していません。報告なしだと-4%になります"));
       return "<div class='musrow'><div><div style='font-weight:900'>💪 "+esc(inf.name)+"</div>"
-        +"<div style='font-size:12px;color:#b8a88f'>目標 週"+inf.goal+"回（直近7日 "+recentReportCount(inf,now)+"回）"+(win?"／報告 "+win:"")+"／ "+status+"</div></div>"
+        +"<div style='font-size:12px;color:#b8a88f'>目標 週"+inf.goal+"回（直近7日 "+recentReportCount(inf,now)+"回）"+(win?"／報告 "+win:"")+"／ "+status+(warn?"／⚠️ "+warn:"")+"</div></div>"
         +"<button class='small' "+(canRep?"":"disabled")+" onclick=\"gymReport("+gymKeys.indexOf(k)+")\">"+(done?"💪 報告済み":"💪 やった")+"</button></div>";
     }).join("");
   }
@@ -519,8 +607,10 @@ function showAll(){
       const col=chg>0?"#ff5a5a":chg<0?"#5aa2ff":"inherit";
       const have=(bk.gymHold[key]||{units:0}).units;
       const halt=gymHaltReason(inf,now);
-      return "<div class='musrow'><div><div style='font-weight:900'>💪 "+esc(inf.name)+"</div>"
-        +"<div style='font-size:12px;color:#b8a88f'>持ち主 "+esc(inf.owner)+"／目標 週"+inf.goal+"回（直近7日 "+recentReportCount(inf,now)+"回）"+(gymWindowLabel(inf)?"／報告 "+gymWindowLabel(inf):"")+"／ "+((inf.delisted&&now>=inf.delistTime)?"上場廃止":lastReportInfo(inf,now))+(have>0?" ／ 保有 "+have.toLocaleString()+"筋":"")+"</div>"
+      const warn=gymAutoDelistNote(inf,now);
+      const genLabel=genCounts[inf.baseKey]>1?"（"+inf.gen+"代目）":"";
+      return "<div class='musrow'><div><div style='font-weight:900'>💪 "+esc(inf.name)+genLabel+"</div>"
+        +"<div style='font-size:12px;color:#b8a88f'>持ち主 "+esc(inf.owner)+"／目標 週"+inf.goal+"回（直近7日 "+recentReportCount(inf,now)+"回）"+(gymWindowLabel(inf)?"／報告 "+gymWindowLabel(inf):"")+"／ "+(gymIsDelisted(inf,now)?"上場廃止":lastReportInfo(inf,now))+(warn?"／⚠️ "+warn:"")+(have>0?" ／ 保有 "+have.toLocaleString()+"筋":"")+"</div>"
         +(halt?"<div style='font-size:12px;color:#f0a35e;font-weight:900'>⛔ "+halt+"</div>":"")+"</div>"
         +"<div style='text-align:right'><div style='font-weight:900;font-size:17px'>"+price.toFixed(2)+"<span style='font-size:11px'> タノ/筋</span></div>"
         +"<div style='font-size:12px;color:"+col+";font-weight:900'>前日比 "+(chg>=0?"+":"")+chg.toFixed(2)+"%</div></div>"
@@ -541,7 +631,8 @@ function showAll(){
     const s=gymSellable(bk,key,now);
     const halt=gymHaltReason(info[key],now);
     const lockNote=(halt?"⛔ "+halt+"／":"")+(s.sellable>=h.units?"売却可能":("売却可能 "+s.sellable.toLocaleString()+"筋"+(s.nextUnlock?"／次は"+(s.nextUnlock.getMonth()+1)+"/"+s.nextUnlock.getDate()+"から":"")));
-    return "<tr><td style='text-align:left;font-weight:bold'>💪 "+esc(h.name)+"<div style='color:#b8a88f;font-size:11px;font-weight:normal'>持ち主 "+esc(h.owner)+"／"+lockNote+"</div></td>"
+    const genLabel=(info[key]&&genCounts[info[key].baseKey]>1)?"（"+h.gen+"代目）":"";
+    return "<tr><td style='text-align:left;font-weight:bold'>💪 "+esc(h.name)+genLabel+"<div style='color:#b8a88f;font-size:11px;font-weight:normal'>持ち主 "+esc(h.owner)+"／"+lockNote+"</div></td>"
       +"<td style='text-align:right'>"+h.units.toLocaleString()+"筋<br>"+fmt(val)+"タノ</td>"
       +"<td style='text-align:right'>"+avg.toFixed(2)+"<br>"+price.toFixed(2)+"</td>"
       +"<td style='text-align:right;color:"+col+";font-weight:bold'>"+(pl>=0?"+":"")+fmt(pl)+"タノ</td></tr>";
@@ -553,8 +644,8 @@ function showAll(){
   const dsel=$("delistsym");
   if(dsel){
     const cur=dsel.value;
-    dsel.innerHTML=gymKeys.filter(k=>!(info[k].delisted&&now>=info[k].delistTime))
-      .map(k=>"<option value='"+gymKeys.indexOf(k)+"'>"+esc(info[k].name)+"（持ち主 "+esc(info[k].owner)+"）</option>").join("");
+    dsel.innerHTML=latestKeys.filter(k=>info[k].delistKind!=="operator")
+      .map(k=>"<option value='"+gymKeys.indexOf(k)+"'>"+esc(info[k].name)+"（持ち主 "+esc(info[k].owner)+(gymIsDelisted(info[k],now)?"・自動廃止中":"")+"）</option>").join("");
     if([...dsel.options].some(o=>o.value===cur))dsel.value=cur;
   }
 }
@@ -605,7 +696,7 @@ async function gymReport(idx){
   const n=await checkPin();if(!n)return;
   const now=new Date(),st=stateOf(n),inf=st.bk.gymInfo[key];
   if(!inf||inf.owner!==n){$("msg").textContent="自分の銘柄だけ報告できます";return;}
-  if(inf.delisted&&now>=inf.delistTime){$("msg").textContent="「"+inf.name+"」は上場廃止のため報告できません";return;}
+  if(gymIsDelisted(inf,now)){$("msg").textContent="「"+inf.name+"」は上場廃止のため報告できません"+(inf.delistKind==="auto"?"。同じ名前で再上場できます":"");return;}
   const eff=gymReportEffDate(inf,now);
   if(!eff){$("msg").textContent=now.getHours()>=22?"22:00を過ぎたので今日の報告は締め切りました":"「"+inf.name+"」を報告できるのは"+gymWindowLabel(inf)+"です";return;}
   if(inf.reports[eff]){$("msg").textContent="「"+inf.name+"」は"+(eff===gymDateStr(now)?"今日":"明日分")+"もう報告済みです";return;}
@@ -622,7 +713,9 @@ $("list").onclick=async()=>{
   let symName=$("symname").value.replace(/[|,"<>\r\n]/g,"").trim().slice(0,20);
   if(!symName)symName=n+"の筋肉";
   const st=stateOf(n);
-  if(st.bk.gymInfo[gymKey(n,symName)]){$("msg").textContent="「"+symName+"」はすでに上場しています。別の名前を付けてください";return;}
+  const prev=gymLatestListing(st.bk.gymInfo,n,symName);
+  if(prev&&prev.delistKind==="operator"){$("msg").textContent="「"+symName+"」は運営により上場廃止されたため、同じ名前では再上場できません。別の名前を付けてください";return;}
+  if(prev&&!gymIsDelisted(prev,new Date())){$("msg").textContent="「"+symName+"」はすでに上場しています。別の名前を付けてください";return;}
   const goal=+$("goal").value;
   let winDesc="";
   if($("wincheck").checked){
@@ -651,8 +744,9 @@ $("delist").onclick=async()=>{
   if(hash!==GYM_ADMIN_HASH){$("msg").textContent="運営PINが違います";return;}
   const st=stateOf(sel.value),inf=st.bk.gymInfo[key];
   if(!inf){$("msg").textContent="その銘柄は上場していません";return;}
-  if(inf.delisted){$("msg").textContent="「"+inf.name+"」はすでに上場廃止です";return;}
-  if(!confirm("「"+inf.name+"」（持ち主 "+inf.owner+"）を上場廃止にしますか？価格は下限1タノに落ちます。"))return;
+  if(inf.delistKind==="operator"){$("msg").textContent="「"+inf.name+"」はすでに上場廃止です";return;}
+  const autoNow=gymIsDelisted(inf,new Date());
+  if(!confirm(autoNow?"「"+inf.name+"」（持ち主 "+inf.owner+"）は自動上場廃止中です。運営による上場廃止に切り替えると、同じ名前で再上場できなくなります。よろしいですか？":"「"+inf.name+"」（持ち主 "+inf.owner+"）を上場廃止にしますか？価格は下限1タノに落ち、同じ名前で再上場できなくなります。"))return;
   busy=true;$("msg").textContent="送信中…（このまま待ってね）";
   await recordWait(sel.value,0,"BANK|GYM|DELIST|"+inf.owner+"|"+inf.name);
   busy=false;$("delistpin").value="";
