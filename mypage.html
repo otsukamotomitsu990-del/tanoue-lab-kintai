@@ -39,7 +39,7 @@ button{width:100%;margin-top:10px;background:#1b2334;color:#e8c96a;border:0;bord
 <div class="note" id="peakhour"></div></div>
 <div class="card"><a href="./bank.html" style="display:block;text-align:center;background:#1b2334;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none">🏦 タノ銀行（預金・送金・融資・投資）→</a></div>
 <div class="card"><b>🏠 タノモンセンター</b>
-<div class="note" style="margin-top:6px">1日5,000タノで相棒をお預かり。預けた日は来なくても死なず、お腹も空きません（連勤も維持）。</div>
+<div class="note" style="margin-top:6px">1日5,000タノで相棒をお預かり。預けた日は来なくても死なず、お腹も空きません（連勤も維持）。連勤の日付は朝6時で変わります（深夜0〜6時は前日分）。</div>
 <input type="date" id="dcdate" style="margin-top:10px"><input type="password" id="dcpin" inputmode="numeric" maxlength="4" placeholder="PIN（4桁）" style="margin-top:8px">
 <button id="dcbtn" style="width:100%;margin-top:10px;background:#b8912f;color:#fff;border:0;border-radius:12px;padding:13px;font-weight:900;font-family:inherit">この日に預ける（5,000タノ）</button>
 <div class="note" id="dcmsg"></div></div>
@@ -51,7 +51,7 @@ button{width:100%;margin-top:10px;background:#1b2334;color:#e8c96a;border:0;bord
 <input name="entry.134923565" id="petfieldname"><input name="entry.930406519" id="petfieldpet">
 </form><iframe name="petframe" hidden></iframe>
 <script>
-const APP_VERSION="2026-12-16-1800";
+const APP_VERSION="2026-12-16-1900";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 checkVersion();setInterval(checkVersion,60000);
 
@@ -450,6 +450,8 @@ function bankWithdrawInterest(state,principal,when){
 // === タノ銀行ここまで ===
 const parseTime=s=>{const m=s.match(/(\d+)\/(\d+)\/(\d+)\s+(\d+):(\d+)(?::(\d+))?/);return m?new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)):null};
 const dayKey=d=>d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate();
+// 連勤・累計・死亡判定の日の境目は朝6時（朝6:00〜翌朝5:59を1日、深夜0〜6時の入室は前日分）。給与計算は従来通り暦日
+const logicalDay=d=>{const s=new Date(d.getTime()-6*3600000);return new Date(s.getFullYear(),s.getMonth(),s.getDate());};
 const evoEmoji=st=>st>=30?"🦖":st>=21?"🐋":st>=14?"🐉":st>=10?"🦄":st>=8?"🐻":st>=7?"🐯":st>=6?"🦁":st>=5?"🐺":st>=4?"🦊":st>=3?"🐥":st>=2?"🐣":"🥚";
 async function main(){
   const res=await fetch(CSV_URL+"&t="+Date.now());
@@ -463,7 +465,7 @@ async function main(){
   }
   if(open)sessions.push([open,now]);
   let hours=0,pay=0;const byDay={},hourH=new Array(24).fill(0),attend=new Set();const sessionPays=[];
-  for(const e of events)if(e.type==="入室")attend.add(dayKey(e.t));
+  for(const e of events)if(e.type==="入室")attend.add(dayKey(logicalDay(e.t)));
   for(const [s,e0] of sessions){
     const payBefore=pay;
     const e=new Date(Math.min(e0,s.getTime()+16*3600000));
@@ -492,8 +494,8 @@ async function main(){
   }catch(e){}
   // 進化用の累計の起点（最初の入室・預かり日。土日の自動出勤を足す前に取る）
   const firstAttendDay=(()=>{const ds=[...attend].map(d=>new Date(d)).filter(d=>!isNaN(d));return ds.length?new Date(Math.min(...ds)):null;})();
-  for(let i=0;i<60;i++){const wd=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);if(wd.getDay()===0||wd.getDay()===6)attend.add(dayKey(wd));}
-  let streak=0;const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  for(let i=0;i<60;i++){const wd=logicalDay(now);wd.setDate(wd.getDate()-i);if(wd.getDay()===0||wd.getDay()===6)attend.add(dayKey(wd));}
+  let streak=0;const d0=logicalDay(now);
   let back=0;
   while(!attend.has(dayKey(d0))&&back<2){d0.setDate(d0.getDate()-1);back++;}
   if(attend.has(dayKey(d0)))while(attend.has(dayKey(d0))){streak++;d0.setDate(d0.getDate()-1);}
@@ -503,7 +505,7 @@ async function main(){
   {
     const first=firstAttendDay;
     if(first){
-      const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+      const today=logicalDay(now);
       let absent=0;
       for(let d=new Date(first);d<=today;d.setDate(d.getDate()+1)){
         const attended=attend.has(dayKey(d))||d.getDay()===0||d.getDay()===6;

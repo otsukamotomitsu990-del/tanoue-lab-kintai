@@ -235,7 +235,7 @@
 
   <section>
     <h2>連勤記録</h2>
-    <p class="cap">連続で研究室に来た日数。相棒は累計で来た日数で進化します（横スクロール）</p>
+    <p class="cap">連続で研究室に来た日数。相棒は累計で来た日数で進化します。日付は朝6時で変わります（深夜0〜6時は前日分）（横スクロール）</p>
     <div class="streak-scroll" id="streaks"></div>
   </section>
 
@@ -255,7 +255,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-16-1800";
+const APP_VERSION="2026-12-16-1900";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
@@ -862,11 +862,12 @@ function render() {
     el.className = ""; el.innerHTML = svg;
   })();
 
-  // 連勤計算
+  // 連勤計算（日の境目は朝6時。朝6:00〜翌朝5:59を1日とし、深夜0〜6時の入室は前日分）
   const dayKey = d => d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate();
+  const logicalDay = d => { const s = new Date(d.getTime() - 6*3600000); return new Date(s.getFullYear(), s.getMonth(), s.getDate()); };
   const attendDays = {};
   for (const e of events) {
-    if (e.type === "入室") (attendDays[e.name] = attendDays[e.name] || new Set()).add(dayKey(e.t));
+    if (e.type === "入室") (attendDays[e.name] = attendDays[e.name] || new Set()).add(dayKey(logicalDay(e.t)));
   }
   for (const n in daycareDays) daycareDays[n].forEach(d => (attendDays[n] = attendDays[n] || new Set()).add(d));
   // 進化用の累計出勤日数の起点（最初の入室・預かり日。土日の自動出勤を足す前に取る）
@@ -877,7 +878,7 @@ function render() {
   }
   // 土日は休んでも連勤が途切れない
   for (const n in attendDays) {
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const d = logicalDay(now);
     for (let i = 0; i < 60; i++) {
       if (d.getDay() === 0 || d.getDay() === 6) attendDays[n].add(dayKey(d));
       d.setDate(d.getDate() - 1);
@@ -886,7 +887,7 @@ function render() {
   const streakOf = name => {
     const days = attendDays[name] || new Set();
     let streak = 0;
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const d = logicalDay(now);
     let back = 0;
     while (!days.has(dayKey(d)) && back < 2) { d.setDate(d.getDate() - 1); back++; }
     if (!days.has(dayKey(d))) return 0;
@@ -900,7 +901,7 @@ function render() {
     const days = attendDays[name] || new Set();
     const first = firstAttend[name];
     if (!first) return { cum: 0, since: null };
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const today = logicalDay(now);
     let cum = 0, absent = 0, since = null;
     for (let d = new Date(first); d <= today; d.setDate(d.getDate() + 1)) {
       const attended = days.has(dayKey(d)) || d.getDay() === 0 || d.getDay() === 6;
@@ -920,7 +921,7 @@ function render() {
   const daysSince = name => {
     const days = attendDays[name];
     if (!days || !days.size) return 99;
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const d = logicalDay(now);
     for (let i = 0; i < 30; i++) { if (days.has(dayKey(d))) return i; d.setDate(d.getDate() - 1); }
     return 99;
   };
