@@ -199,6 +199,14 @@
   </section>
 
   <section>
+    <div style="background:linear-gradient(90deg,rgba(20,16,12,.92) 0%,rgba(20,16,12,.75) 38%,rgba(20,16,12,.15) 70%,rgba(20,16,12,0) 100%);border-radius:12px;padding:18px 14px;margin:-6px -6px 14px">
+    <h2 style="color:#f0a35e">💪 タノジム</h2>
+    <p class="cap" style="color:#e6d9c4;margin:0">筋肉に換筋。筋トレ報告で価値が跳ね上がります</p>
+    </div>
+    <a href="./gym.html" style="display:block;text-align:center;background:#241a10;color:#f0a35e;border:1px solid #6b4a1f;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-bottom:10px">💪 タノジム（筋トレ報告・換筋）→</a>
+  </section>
+
+  <section>
     <div id="casinoCityHead" title="タップで街の完成図" style="cursor:pointer;background:linear-gradient(90deg,rgba(10,16,28,.88) 0%,rgba(10,16,28,.65) 38%,rgba(10,16,28,.15) 70%,rgba(10,16,28,0) 100%),url('./casino-city.jpg') center/cover;border-radius:12px;padding:18px 14px;margin:-6px -6px 14px">
     <h2 style="color:#e8c96a">🎰 タノカジノシティ</h2>
     <p class="cap" style="color:#e6ddc4;margin:0">タノを賭けて遊べます</p>
@@ -239,7 +247,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-16-0900";
+const APP_VERSION="2026-12-16-1000";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
@@ -403,10 +411,38 @@ function donorBadges(name){
   if(!got.length)return '';
   return '<div style="margin-top:10px;display:flex;gap:5px;justify-content:center;flex-wrap:wrap">'+got.map(t=>'<span style="border:2px solid '+t[2]+';color:'+t[2]+';border-radius:6px;padding:2px 7px;font-weight:900;font-size:11px;background:'+t[3]+'">'+t[1]+'</span>').join("")+'</div>';
 }
+// タノジム: 筋肉銘柄。desc BANK|GYM|LIST|週目標 / BANK|GYM|REPORT|YYYY-MM-DD / BANK|GYM|BUY|持ち主|金額|価格|筋数 / BANK|GYM|SELL|...
+function gymDateStr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function gymListings(rows,asOf){
+  asOf=asOf||new Date();
+  const info={};
+  const sorted=rows.filter(r=>r.t&&r.t<=asOf&&(r.desc||"").startsWith("BANK|GYM|")).slice().sort((a,b)=>a.t-b.t);
+  for(const r of sorted){
+    const p=r.desc.split("|");
+    if(p[2]==="LIST"&&!info[r.name])info[r.name]={goal:+p[3]||0,listDate:gymDateStr(r.t),reports:{}};
+    else if(p[2]==="REPORT"&&info[r.name]&&p[3])info[r.name].reports[p[3]]=true;
+  }
+  return info;
+}
+function gymPrice(owner,info,asOf){
+  asOf=asOf||new Date();
+  const inf=info&&info[owner];
+  if(!inf)return 10;
+  let price=10;
+  const start=new Date(inf.listDate+"T00:00:00");
+  for(let d=new Date(start);;d=new Date(d.getTime()+86400000)){
+    const boundary=new Date(d.getFullYear(),d.getMonth(),d.getDate(),22,0,0);
+    if(boundary>asOf)break;
+    price*=inf.reports[gymDateStr(d)]?1.18:0.96;
+    if(price<1)price=1;
+  }
+  return price;
+}
 function bankState(name,rows,asOf){
   asOf=asOf||new Date();
   const depLots=[],loanLots=[],hold={SP:{units:0,cost:0},GOLD:{units:0,cost:0},BTC:{units:0,cost:0},NIKKEI:{units:0,cost:0},SPACE:{units:0,cost:0},HIBANK:{units:0,cost:0}};
   let cashFlow=0;
+  const gymHold={},gymInfo=gymListings(rows,asOf);
   const sorted=rows.filter(r=>r.name===name&&r.t&&r.t<=asOf&&(r.desc||"").startsWith("BANK|")).slice().sort((a,b)=>a.t-b.t);
   for(const r of sorted){
     cashFlow+=r.net||0;
@@ -417,12 +453,14 @@ function bankState(name,rows,asOf){
     else if(kind==="REPAY"){let amt=+p[2]||0;while(amt>0.0001&&loanLots.length){const lot=loanLots[0];const age=(r.t-lot.t)/86400000;const val=lot.principal*(1+BANK_LOAN_RATE*Math.max(0,age));if(amt>=val){amt-=val;loanLots.shift();}else{lot.principal-=amt/(1+BANK_LOAN_RATE*Math.max(0,age));amt=0;}}}
     else if(kind==="BUY"&&hold[p[2]]){hold[p[2]].units+=+p[5]||0;hold[p[2]].cost+=+p[3]||0;}
     else if(kind==="SELL"&&hold[p[2]]){const u=+p[5]||0;const h=hold[p[2]];if(h.units>0)h.cost*=Math.max(0,(h.units-u)/h.units);h.units=Math.max(0,h.units-u);if(h.units<0.000001){h.units=0;h.cost=0;}}
+    else if(kind==="GYM"&&(p[2]==="BUY"||p[2]==="SELL")){const owner=p[3];if(owner){if(!gymHold[owner])gymHold[owner]={units:0,cost:0};const h=gymHold[owner],u=+p[6]||0;if(p[2]==="BUY"){h.units+=u;h.cost+=+p[4]||0;}else{if(h.units>0)h.cost*=Math.max(0,(h.units-u)/h.units);h.units=Math.max(0,h.units-u);if(h.units<0.5){h.units=0;h.cost=0;}}}}
   }
   const depPrincipal=depLots.reduce((a,l)=>a+l.principal,0);
   const dep=depLots.reduce((a,l)=>a+l.principal*(1+BANK_DEP_RATE*Math.max(0,(asOf-l.t)/86400000)),0);
   const debt=loanLots.reduce((a,l)=>a+l.principal*(1+BANK_LOAN_RATE*Math.max(0,(asOf-l.t)/86400000)),0);
   let inv=0;for(const s in hold)inv+=hold[s].units*bankPrice(s,asOf);
-  return {cashFlow,dep,depPrincipal,depInterest:dep-depPrincipal,debt,inv,hold,depLots,loanLots};
+  let gym=0;for(const o in gymHold)gym+=gymHold[o].units*gymPrice(o,gymInfo,asOf);
+  return {cashFlow,dep,depPrincipal,depInterest:dep-depPrincipal,debt,inv,hold,depLots,loanLots,gym,gymHold,gymInfo};
 }
 function bankWithdrawInterest(state,principal,when){
   let amt=principal,interest=0;
@@ -574,7 +612,7 @@ function render() {
     const todayKey = now.getFullYear() + "/" + (now.getMonth()+1) + "/" + now.getDate();
     if (working && (byDay[todayKey] || 0) > 8) overtime = true;
     const night = working && (now.getHours() >= 6 && now.getHours() < 10);
-    const bk=bankState(name,bankRows,now); const cash=pay+(casinoNet[name]||0)+bk.cashFlow; return { name, hours, pay, casino: casinoNet[name] || 0, bank:bk, cash, total: cash+bk.dep+bk.inv-bk.debt, count: ss.length, working, overtime, night, missed, payByDay, payByHour };
+    const bk=bankState(name,bankRows,now); const cash=pay+(casinoNet[name]||0)+bk.cashFlow; return { name, hours, pay, casino: casinoNet[name] || 0, bank:bk, cash, total: cash+bk.dep+bk.inv+bk.gym-bk.debt, count: ss.length, working, overtime, night, missed, payByDay, payByHour };
   }).sort((a,b) => b.total - a.total);
 
   document.getElementById("rows").innerHTML = rows.length ? rows.map((r, i) =>
@@ -582,7 +620,7 @@ function render() {
     '<td class="name">' + (i===0 ? '<span class="crown">♛</span>' : '') + esc(r.name) + donorStamp(r.name,5000) +
       ((r.missed ? '<span class="badge missed">退勤漏れ？</span>' : '') + (r.overtime && !r.missed ? '<span class="badge over">残業中</span>' : '') + (r.night && !r.missed ? '<span class="badge night">🌅 早朝1.25倍</span>' : '') + (!r.overtime && !r.night && !r.missed && r.working ? '<span class="badge work">勤務中</span>' : '')) + '</td>' +
     '<td class="num">' + r.hours.toFixed(1) + 'h</td><td class="num">' + r.count + '回</td>' +
-    '<td class="pay">' + odoHTML(r.name, r.total) + '<small>タノ</small>' + (r.casino ? '<div style="font-size:11px;font-weight:700;color:' + (r.casino > 0 ? '#1e7d46' : '#c0392b') + '">カジノ ' + (r.casino > 0 ? '+' : '') + r.casino.toLocaleString() + '</div>' : '') + ((r.bank.dep>0||r.bank.inv>0||r.bank.debt>0) ? '<div style="font-size:11px;font-weight:700;color:#5c574a">🏦 預金' + Math.floor(r.bank.dep).toLocaleString() + ' 投資' + Math.floor(r.bank.inv).toLocaleString() + ' 借金' + Math.floor(r.bank.debt).toLocaleString() + '</div>' : '') + '</td></tr>'
+    '<td class="pay">' + odoHTML(r.name, r.total) + '<small>タノ</small>' + (r.casino ? '<div style="font-size:11px;font-weight:700;color:' + (r.casino > 0 ? '#1e7d46' : '#c0392b') + '">カジノ ' + (r.casino > 0 ? '+' : '') + r.casino.toLocaleString() + '</div>' : '') + ((r.bank.dep>0||r.bank.inv>0||r.bank.debt>0||r.bank.gym>0) ? '<div style="font-size:11px;font-weight:700;color:#5c574a">🏦 預金' + Math.floor(r.bank.dep).toLocaleString() + ' 投資' + Math.floor(r.bank.inv).toLocaleString() + (r.bank.gym>0?' 💪筋肉' + Math.floor(r.bank.gym).toLocaleString():'') + ' 借金' + Math.floor(r.bank.debt).toLocaleString() + '</div>' : '') + '</td></tr>'
   ).join("") + '<tr style="border-top:2px solid var(--gold)"><td colspan="4" style="font-weight:900;padding-top:14px">💵 研究室全体の合計タノ</td><td class="pay" style="padding-top:14px">' + odoHTML('__total', rows.reduce((a,r)=>a+r.total,0)) + '<small>タノ</small></td></tr>' : '<tr><td colspan="5" class="empty">まだ記録がありません</td></tr>';
 
   animateOdo();
@@ -600,7 +638,7 @@ function render() {
         cumCasino += (casinoByHour[r.name]||{})[h] || 0;
         if (h === nowH) return r.total;
         const bk = bankState(r.name, bankRows, new Date((h+1)*3600000-1));
-        return cumPay + cumCasino + bk.cashFlow + bk.dep + bk.inv - bk.debt;
+        return cumPay + cumCasino + bk.cashFlow + bk.dep + bk.inv + bk.gym - bk.debt;
       });
     });
     const allVals = series.flat();
