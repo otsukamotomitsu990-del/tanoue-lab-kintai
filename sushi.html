@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>タノ寿司 リアル画像版</title>
+<style>body{margin:0;background:#1a120b;font-family:sans-serif;color:#fff;padding:16px;max-width:520px;margin:auto;text-align:center;overflow-x:hidden}
+h1{font-size:24px;margin:6px 0}.note{font-size:12px;color:#cbb79a;line-height:1.7}
+#belt{position:relative;height:130px;background:linear-gradient(#3a2a1a,#2a1d12);border-radius:16px;overflow:hidden;margin:16px 0;border:2px solid #6b4f2a}
+.plate{position:absolute;top:14px;width:102px;height:102px;border-radius:50%;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.4);border:3px solid #f5efe2}
+.plate .sushi{font-size:38px;line-height:1}
+.plate span{font-size:11px;font-weight:900}
+.plate.gold{border-color:#e8c96a;box-shadow:0 0 18px 4px #e8c96a}
+.plate.gari{border-color:#f7e3c8}
+#choices{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+button{background:#e8c96a;color:#3a2c08;border:0;border-radius:12px;padding:12px 18px;font-weight:900;font-size:15px}
+.choice{background:#fff;color:#222;font-size:26px;padding:10px 14px}
+.choice small{display:block;font-size:11px}
+#msg{min-height:52px;font-weight:900;font-size:17px;line-height:1.5}
+#streak{font-size:15px;color:#ffe98a;font-weight:900;min-height:22px}
+.coin{position:fixed;top:-40px;font-size:26px;pointer-events:none;animation:fall linear forwards;z-index:50}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+#receipt{display:none;background:#fff;color:#222;border-radius:6px;padding:16px 20px;margin:14px auto;max-width:280px;text-align:left;font-family:monospace;font-size:14px;line-height:1.9;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#receipt .ttl{text-align:center;font-weight:900;font-size:16px}
+#receipt hr{border:0;border-top:1px dashed #999}
+#receipt .total{font-size:18px;font-weight:900;text-align:right}</style></head>
+<body>
+<h1>🍣 タノ寿司</h1>
+<div class="note">モックアップです。タノは動きません。次に流れてくるネタを予想してください。たまにガリが流れてきます</div>
+<div id="belt"></div>
+<div id="streak"></div>
+<div id="msg">100タノ賭けて、次に来るネタを選んでください</div>
+<div id="choices"></div>
+<button id="cash" style="display:none">ここでやめて受け取る</button>
+<div id="receipt"></div>
+<script>
+var NETA=[['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-maguro.jpg','まぐろ',0.285,3],['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-salmon.jpg','サーモン',0.238,3.6],['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-ebi.jpg','えび',0.19,4.5],['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-tamago.jpg','たまご',0.114,7.5],['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-tako.jpg','たこ',0.076,11],['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-otoro.jpg','大トロ',0.047,18],['https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/sushi-gari.jpg','ガリ',0.05,0]];
+var streak=0,prize=0,playing=false,eaten=[];
+var belt=document.getElementById('belt');
+function plateEl(neta,x,gold){
+  var d=document.createElement('div');d.className='plate'+(gold?' gold':'')+(neta[1]==='ガリ'?' gari':'');
+  d.innerHTML='<img src="'+neta[0]+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';d.style.left=x+'px';belt.appendChild(d);return d;
+}
+var deco=[];
+for(var i=0;i<6;i++)deco.push(plateEl(NETA[i],i*95-20,false));
+setInterval(function(){deco.forEach(function(d){var x=parseFloat(d.style.left)+1.2;if(x>540)x=-95;d.style.left=x+'px';});},30);
+function renderChoices(){
+  document.getElementById('choices').innerHTML=NETA.slice(0,6).map(function(n,i){
+    return '<button class="choice" data-i="'+i+'"><img src="'+n[0]+'" style="width:64px;height:64px;object-fit:cover;border-radius:50%"><small>'+n[1]+' '+n[3]+'倍</small></button>';}).join('');
+  document.querySelectorAll('.choice').forEach(function(b){b.onclick=function(){guess(+b.dataset.i);};});
+}
+function coins(n){
+  for(var i=0;i<n;i++){
+    var c=document.createElement('div');c.className='coin';c.textContent='🪙';
+    c.style.left=Math.random()*100+'vw';c.style.animationDuration=(0.9+Math.random()*0.9)+'s';
+    c.style.animationDelay=(Math.random()*0.3)+'s';document.body.appendChild(c);
+    setTimeout(function(el){return function(){el.remove();};}(c),2200);
+  }
+}
+function guess(i){
+  if(playing)return;playing=true;
+  document.getElementById('receipt').style.display='none';
+  var r=Math.random(),answer=0,acc=0;
+  for(var k=0;k<NETA.length;k++){acc+=NETA[k][2];if(r<acc){answer=k;break;}}
+  var p=plateEl(NETA[answer],-95,streak>=2||answer===5);
+  var x=-95;
+  var iv=setInterval(function(){
+    x+=7;p.style.left=x+'px';
+    if(x>=200){clearInterval(iv);setTimeout(function(){judge(i,answer,p);},350);}
+  },30);
+}
+function judge(i,answer,p){
+  playing=false;
+  var msg=document.getElementById('msg'),st=document.getElementById('streak'),cash=document.getElementById('cash');
+  if(answer===6){
+    msg.textContent='🫚 ガリが流れてきた！お口直しでこの回はノーカウント。もう一度選んでください';
+    setTimeout(function(){p.remove();},900);return;
+  }
+  eaten.push(NETA[answer][1]);
+  if(i===answer){
+    streak++;
+    prize=Math.floor((streak===1?100:prize)*NETA[answer][3]);
+    coins(Math.min(10+streak*12,60));
+    st.textContent='🔥 '+streak+'連続的中！ 現在の賞金 '+prize.toLocaleString()+'タノ';
+    msg.textContent='🎉 的中！'+NETA[answer][1]+'（'+NETA[answer][3]+'倍）でした';
+    cash.style.display='inline-block';
+    cash.textContent='ここでやめて '+prize.toLocaleString()+'タノ受け取る';
+  }else{
+    var lost=streak>0?prize:100;
+    st.textContent='';
+    msg.textContent='はずれ…来たのは'+NETA[answer][1]+'でした';
+    var rc=document.getElementById('receipt');
+    rc.innerHTML='<div class="ttl">🍣 タノ寿司 お会計</div><hr>'
+      +eaten.map(function(e){return e+'<span style="float:right">100タノ</span><br>';}).join('')
+      +'<hr><div class="total">合計 '+lost.toLocaleString()+'タノ</div>またのご来店をお待ちしております';
+    rc.style.display='block';
+    streak=0;prize=0;eaten=[];cash.style.display='none';
+  }
+  setTimeout(function(){p.remove();},900);
+}
+document.getElementById('cash').onclick=function(){
+  coins(40);
+  document.getElementById('msg').textContent='🎉 '+prize.toLocaleString()+'タノ受け取り！ごちそうさまでした';
+  streak=0;prize=0;eaten=[];document.getElementById('streak').textContent='';this.style.display='none';
+};
+renderChoices();
+</script>
+</body></html>
