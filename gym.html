@@ -78,7 +78,7 @@ td{padding:10px 4px;border-top:1px solid #6b4a1f}
 <input name="entry.1868926729" id="bfname"><input name="entry.1626875731" id="bfnet"><input name="entry.1570598213" id="bfdesc"></form>
 <iframe name="frame" hidden></iframe>
 <script>
-const APP_VERSION="2026-12-16-1600";
+const APP_VERSION="2026-12-16-1700";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const MEMBERS=["大塚","Maxon","榊原","野島","才川","吉岡","中村い","中村あ","佐藤","加治屋","川中","廣田","植村","池田","長嶺","鬼丸"];
@@ -235,6 +235,9 @@ function priceLimitState(sym,when){
 // 銘柄名なしの旧形式は「持ち主の筋肉」として扱う。銘柄の識別子は「持ち主|銘柄名|世代」。
 // 14日間報告がない銘柄は自動で上場廃止（台帳に記録は書かず、時刻と既存記録だけで判定）。
 // 自動廃止後は同名で再上場でき、新しい世代として価格・保有を分ける。運営廃止は同名再上場不可。
+// 売買停止ルール（結果確定後は22:00まで停止）の導入時刻。これより前の正規の売買記録は
+// 停止チェックで遡って無効化しない（大塚の筋肉 2026-12-16 10:11・10:12の買いが消えたため）。
+const GYM_HALT_RULE_FROM=new Date(2026,11,16,10,33,0);
 function gymDateStr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function gymKey(owner,symName){return owner+"|"+(symName||owner+"の筋肉");}
 function gymGenKey(owner,symName,gen){return gymKey(owner,symName)+"\u0001"+gen;}
@@ -426,7 +429,7 @@ function bankState(name,rows,asOf){
         let ok=!!inf&&r.t>=inf.listTime&&!gymIsDelisted(inf,r.t)
           &&Number.isInteger(qty)&&qty>0&&qty%100===0&&Number.isInteger(amt)&&amt>0
           &&(p[2]==="BUY"?r.net===-amt:r.net===amt)
-          &&!gymHaltReason(inf,r.t);
+          &&(r.t<GYM_HALT_RULE_FROM||!gymHaltReason(inf,r.t));
         if(ok){
           const price=gymPrice(key,gymInfo,r.t);
           const expect=p[2]==="BUY"?Math.ceil(qty*price):Math.floor(qty*price);
