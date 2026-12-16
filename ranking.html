@@ -37,7 +37,8 @@
     padding:22px 22px 14px;margin-bottom:20px;box-shadow:0 4px 18px rgba(90,75,40,.06)}
   section h2{font-size:19px;margin:0;letter-spacing:.06em}
   section .cap{font-size:12px;color:var(--muted);margin:4px 0 16px}
-  table{width:100%;border-collapse:collapse}
+  table{width:100%;border-collapse:collapse;table-layout:fixed}
+  th:nth-child(1){width:34px} th:nth-child(3){width:54px} th:nth-child(4){width:42px} th:nth-child(5){width:108px}
   th{white-space:nowrap;font-size:11px;letter-spacing:.18em;color:var(--muted);text-align:left;
      padding:8px 6px;border-bottom:2px solid var(--ink);font-weight:700}
   td{white-space:nowrap;padding:13px 4px;border-bottom:1px solid #eee5d2;font-size:15px}
@@ -50,7 +51,7 @@
   .odo .col{display:block;transition:transform .8s ease}
   .odo .col span{display:block;height:1em}
   .crown{color:var(--gold);font-size:24px;margin-right:5px;vertical-align:-3px}
-  .badge{display:inline-block;font-size:9px;font-weight:900;letter-spacing:.04em;
+  .badge{display:inline-block;white-space:nowrap;font-size:9px;font-weight:900;letter-spacing:.04em;
     padding:2px 6px;border-radius:99px;margin-left:5px;vertical-align:2px}
   .badge.work{color:var(--green);background:#e2f2e9}
   .badge.over{color:#fff;background:var(--red)}
@@ -61,6 +62,13 @@
   .num{font-variant-numeric:tabular-nums;color:#5c574a}
   .pay{font-weight:900;text-align:right;font-variant-numeric:tabular-nums;font-size:16px}
   .pay small{font-size:11px;color:var(--gold);font-weight:700;margin-left:2px}
+  .detail-btn{display:inline-block;margin-top:3px;padding:2px 4px;background:none;border:none;color:#8a6d1f;font-size:11px;font-weight:900;font-family:inherit;cursor:pointer}
+  .detail-row td{white-space:normal;padding:0 4px 14px}
+  .detail-box{background:#faf5e8;border:1px solid #e5ddcb;border-radius:12px;padding:8px 14px}
+  .detail-line{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:13px;font-weight:700;color:#5c574a}
+  .detail-line + .detail-line{border-top:1px solid #eee5d2}
+  .detail-line b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  @media (max-width:480px){ main{padding:0 12px 48px} section{padding:18px 14px 12px} td{padding:13px 3px} }
   .bar-row{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:13px}
   .bar-name{width:5.2em;text-align:right;font-weight:700;white-space:nowrap}
   .bar-track{flex:1;background:#efe9da;border-radius:99px;height:14px;overflow:hidden}
@@ -247,7 +255,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-16-1130";
+const APP_VERSION="2026-12-16-1200";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
@@ -556,6 +564,8 @@ function proxyOut(name) {
   alert(name + "さんの退勤を記録しました。反映まで数分かかることがあります。");
 }
 const prevPay = {};
+const openDetails = new Set();
+function toggleDetail(name){ if(openDetails.has(name)) openDetails.delete(name); else openDetails.add(name); render(); }
 function odoHTML(key, val) {
   const cur = Math.floor(val).toLocaleString();
   const old = prevPay[key] || cur;
@@ -629,7 +639,7 @@ function render() {
     '<td class="name">' + (i===0 ? '<span class="crown">♛</span>' : '') + esc(r.name) + donorStamp(r.name,5000) +
       ((r.missed ? '<span class="badge missed">退勤漏れ？</span>' : '') + (r.overtime && !r.missed ? '<span class="badge over">残業中</span>' : '') + (r.night && !r.missed ? '<span class="badge night">🌅 早朝1.25倍</span>' : '') + (!r.overtime && !r.night && !r.missed && r.working ? '<span class="badge work">勤務中</span>' : '')) + '</td>' +
     '<td class="num">' + r.hours.toFixed(1) + 'h</td><td class="num">' + r.count + '回</td>' +
-    '<td class="pay">' + odoHTML(r.name, r.total) + '<small>タノ</small>' + (r.casino ? '<div style="font-size:11px;font-weight:700;color:' + (r.casino > 0 ? '#1e7d46' : '#c0392b') + '">カジノ ' + (r.casino > 0 ? '+' : '') + r.casino.toLocaleString() + '</div>' : '') + ((r.bank.dep>0||r.bank.inv>0||r.bank.debt>0||r.bank.gym>0) ? '<div style="font-size:11px;font-weight:700;color:#5c574a">🏦 預金' + Math.floor(r.bank.dep).toLocaleString() + ' 投資' + Math.floor(r.bank.inv).toLocaleString() + (r.bank.gym>0?' 💪筋肉' + Math.floor(r.bank.gym).toLocaleString():'') + ' 借金' + Math.floor(r.bank.debt).toLocaleString() + '</div>' : '') + '</td></tr>'
+    '<td class="pay">' + odoHTML(r.name, r.total) + '<small>タノ</small>' + (r.casino ? '<div style="font-size:11px;font-weight:700;color:' + (r.casino > 0 ? '#1e7d46' : '#c0392b') + '">カジノ ' + (r.casino > 0 ? '+' : '') + r.casino.toLocaleString() + '</div>' : '') + ((r.bank.dep>0||r.bank.inv>0||r.bank.debt>0||r.bank.gym>0) ? '<div><button type="button" class="detail-btn" onclick="toggleDetail(decodeURIComponent(\'' + encodeURIComponent(r.name) + '\'))">詳細 ' + (openDetails.has(r.name) ? '▲' : '▼') + '</button></div>' : '') + '</td></tr>' + ((openDetails.has(r.name) && (r.bank.dep>0||r.bank.inv>0||r.bank.debt>0||r.bank.gym>0)) ? '<tr class="detail-row"><td colspan="5"><div class="detail-box">' + '<div class="detail-line"><span>🏦 預金</span><b>' + Math.floor(r.bank.dep).toLocaleString() + ' タノ</b></div>' + '<div class="detail-line"><span>📈 投資</span><b>' + Math.floor(r.bank.inv).toLocaleString() + ' タノ</b></div>' + '<div class="detail-line"><span>💪 筋肉</span><b>' + Math.floor(r.bank.gym).toLocaleString() + ' タノ</b></div>' + '<div class="detail-line"><span>借金</span><b>' + Math.floor(r.bank.debt).toLocaleString() + ' タノ</b></div>' + '</div></td></tr>' : '')
   ).join("") + '<tr style="border-top:2px solid var(--gold)"><td colspan="4" style="font-weight:900;padding-top:14px">💵 研究室全体の合計タノ</td><td class="pay" style="padding-top:14px">' + odoHTML('__total', rows.reduce((a,r)=>a+r.total,0)) + '<small>タノ</small></td></tr>' : '<tr><td colspan="5" class="empty">まだ記録がありません</td></tr>';
 
   animateOdo();
