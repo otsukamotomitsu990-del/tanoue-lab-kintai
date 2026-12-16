@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>タノペイ送金 モックアップ</title>
+<style>body{margin:0;background:#f6f3ec;font-family:sans-serif;color:#1b2334;padding:16px;max-width:480px;margin:auto}
+h1{font-size:20px}.note{font-size:12px;color:#777;line-height:1.7}
+.card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+label{font-size:12px;font-weight:700;color:#888}
+select,input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:16px;margin:6px 0 14px;box-sizing:border-box}
+button{width:100%;background:#1b2334;color:#fff;border:0;border-radius:12px;padding:15px;font-weight:900;font-size:16px}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
+#sheet{background:#fff;border-radius:20px 20px 0 0;padding:24px;width:100%;max-width:480px;box-sizing:border-box;text-align:center;animation:up .25s ease}
+@keyframes up{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}
+#sheet .to{font-size:15px;color:#666}
+#sheet .amt{font-size:44px;font-weight:900;margin:8px 0}
+#sheet .pin{letter-spacing:8px}
+#send{background:#e8c96a;color:#3a2c08;margin-top:14px}
+#cancel{background:#eee;color:#333;margin-top:8px}
+#done{position:fixed;inset:0;background:rgba(27,35,52,.92);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:60;color:#fff;text-align:center}
+#done .check{width:96px;height:96px;border-radius:50%;background:#2fbf8f;font-size:52px;display:flex;align-items:center;justify-content:center;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+#done .word{font-size:26px;font-weight:900;margin-top:16px}
+#done .sub{color:#cdd6e4;margin-top:6px}</style></head>
+<body>
+<h1>💸 タノペイ送金 モックアップ</h1>
+<div class="note">テスト環境です。タノは動きません。送金ボタンを押すと確認ポップアップが出て、もう一度押すと「タッタ♪」の音と完了画面が出ます。音は仮の合成音です</div>
+<div class="card">
+<label>送る相手</label>
+<select id="to"><option>廣田</option><option>加治屋</option><option>川中</option><option>池田</option><option>中村い</option></select>
+<label>金額（タノ）</label>
+<input id="amt" type="number" value="1000">
+<label>PIN（4桁）</label>
+<input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+<button id="open">送金する</button>
+</div>
+<div id="overlay"><div id="sheet">
+<div class="to" id="sheet-to"></div>
+<div class="amt" id="sheet-amt"></div>
+<div class="to">この内容で送金しますか？</div>
+<button id="send">送金する</button>
+<button id="cancel">やめる</button>
+</div></div>
+<div id="done"><div class="check">✓</div><div class="word">タノペイ♪</div><div class="sub" id="done-sub"></div></div>
+<script>
+var $=function(id){return document.getElementById(id);};
+function tatta(){
+  try{
+    var ctx=new (window.AudioContext||window.webkitAudioContext)();
+    [[880,0],[1320,0.13]].forEach(function(n){
+      var o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sine';o.frequency.value=n[0];
+      var t=ctx.currentTime+n[1];
+      g.gain.setValueAtTime(0.001,t);
+      g.gain.exponentialRampToValueAtTime(0.5,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.22);
+      o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.25);
+    });
+  }catch(e){}
+  if(navigator.vibrate)navigator.vibrate([40,30,80]);
+}
+$('open').onclick=function(){
+  var amt=parseInt($('amt').value,10)||0;
+  if(amt<=0){alert('金額を入れてください');return;}
+  if($('pin').value.length!==4){alert('PINは4桁です');return;}
+  $('sheet-to').textContent=$('to').value+'さんへ';
+  $('sheet-amt').textContent=amt.toLocaleString()+' タノ';
+  $('overlay').style.display='flex';
+};
+$('cancel').onclick=function(){$('overlay').style.display='none';};
+$('overlay').onclick=function(e){if(e.target===this)this.style.display='none';};
+$('send').onclick=function(){
+  $('overlay').style.display='none';
+  tatta();
+  $('done-sub').textContent=$('to').value+'さんへ '+(parseInt($('amt').value,10)||0).toLocaleString()+'タノ送金しました';
+  $('done').style.display='flex';
+  setTimeout(function(){$('done').style.display='none';},2200);
+};
+</script>
+</body></html>
