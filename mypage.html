@@ -51,7 +51,7 @@ button{width:100%;margin-top:10px;background:#1b2334;color:#e8c96a;border:0;bord
 <input name="entry.134923565" id="petfieldname"><input name="entry.930406519" id="petfieldpet">
 </form><iframe name="petframe" hidden></iframe>
 <script>
-const APP_VERSION="2026-12-16-1030";
+const APP_VERSION="2026-12-16-1100";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 checkVersion();setInterval(checkVersion,60000);
 
@@ -201,22 +201,29 @@ function priceLimitState(sym,when){
   if(raw<=prev*(1-lim))return "low";
   return null;
 }
-// タノジム: 筋肉銘柄。desc BANK|GYM|LIST|週目標 / BANK|GYM|REPORT|YYYY-MM-DD / BANK|GYM|BUY|持ち主|金額|価格|筋数 / BANK|GYM|SELL|...
+// タノジム: 継続目標の銘柄（1人で複数上場可）。desc BANK|GYM|LIST|週目標|銘柄名 / BANK|GYM|REPORT|YYYY-MM-DD|銘柄名 / BANK|GYM|BUY|持ち主|金額|価格|筋数|銘柄名 / BANK|GYM|SELL|...
+// 銘柄名なしの旧形式は「持ち主の筋肉」として扱う。銘柄の識別子は「持ち主|銘柄名」。
 function gymDateStr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function gymKey(owner,symName){return owner+"|"+(symName||owner+"の筋肉");}
 function gymListings(rows,asOf){
   asOf=asOf||new Date();
   const info={};
   const sorted=rows.filter(r=>r.t&&r.t<=asOf&&(r.desc||"").startsWith("BANK|GYM|")).slice().sort((a,b)=>a.t-b.t);
   for(const r of sorted){
     const p=r.desc.split("|");
-    if(p[2]==="LIST"&&!info[r.name])info[r.name]={goal:+p[3]||0,listDate:gymDateStr(r.t),reports:{}};
-    else if(p[2]==="REPORT"&&info[r.name]&&p[3])info[r.name].reports[p[3]]=true;
+    if(p[2]==="LIST"){
+      const symName=p[4]||r.name+"の筋肉",key=gymKey(r.name,symName);
+      if(!info[key])info[key]={owner:r.name,name:symName,goal:+p[3]||0,listDate:gymDateStr(r.t),reports:{}};
+    }else if(p[2]==="REPORT"&&p[3]){
+      const inf=info[gymKey(r.name,p[4])];
+      if(inf)inf.reports[p[3]]=true;
+    }
   }
   return info;
 }
-function gymPrice(owner,info,asOf){
+function gymPrice(key,info,asOf){
   asOf=asOf||new Date();
-  const inf=info&&info[owner];
+  const inf=info&&info[key];
   if(!inf)return 10;
   let price=10;
   const start=new Date(inf.listDate+"T00:00:00");
@@ -245,7 +252,7 @@ function bankState(name,rows,asOf){
     else if(kind==="REPAY"){let amt=+p[2]||0;while(amt>0.0001&&loanLots.length){const lot=loanLots[0];const age=(r.t-lot.t)/86400000;const val=lot.principal*(1+BANK_LOAN_RATE*Math.max(0,age));if(amt>=val){amt-=val;loanLots.shift();}else{lot.principal-=amt/(1+BANK_LOAN_RATE*Math.max(0,age));amt=0;}}}
     else if(kind==="BUY"&&hold[p[2]]){hold[p[2]].units+=+p[5]||0;hold[p[2]].cost+=+p[3]||0;}
     else if(kind==="SELL"&&hold[p[2]]){const u=+p[5]||0;const h=hold[p[2]];if(h.units>0)h.cost*=Math.max(0,(h.units-u)/h.units);h.units=Math.max(0,h.units-u);if(h.units<0.000001){h.units=0;h.cost=0;}}
-    else if(kind==="GYM"&&(p[2]==="BUY"||p[2]==="SELL")){const owner=p[3];if(owner){if(!gymHold[owner])gymHold[owner]={units:0,cost:0};const h=gymHold[owner],u=+p[6]||0;if(p[2]==="BUY"){h.units+=u;h.cost+=+p[4]||0;}else{if(h.units>0)h.cost*=Math.max(0,(h.units-u)/h.units);h.units=Math.max(0,h.units-u);if(h.units<0.5){h.units=0;h.cost=0;}}}}
+    else if(kind==="GYM"&&(p[2]==="BUY"||p[2]==="SELL")){const owner=p[3];if(owner){const symName=p[7]||owner+"の筋肉",key=gymKey(owner,symName);if(!gymHold[key])gymHold[key]={units:0,cost:0,owner,name:symName};const h=gymHold[key],u=+p[6]||0;if(p[2]==="BUY"){h.units+=u;h.cost+=+p[4]||0;}else{if(h.units>0)h.cost*=Math.max(0,(h.units-u)/h.units);h.units=Math.max(0,h.units-u);if(h.units<0.5){h.units=0;h.cost=0;}}}}
   }
   const depPrincipal=depLots.reduce((a,l)=>a+l.principal,0);
   const dep=depLots.reduce((a,l)=>a+l.principal*(1+BANK_DEP_RATE*Math.max(0,(asOf-l.t)/86400000)),0);
@@ -319,7 +326,7 @@ async function main(){
   for(const sp of sessionPays)if(sp.end>=cutoff)histRows.push({t:sp.end,label:"💼 勤務 "+fmtT(sp.start)+"〜"+sp.end.getHours()+":"+String(sp.end.getMinutes()).padStart(2,"0")+(sp.ongoing?"（勤務中）":""),amount:sp.amount});
   for(const le of ledger){
     if(!le.t||le.t<cutoff)continue;
-    if(le.desc.startsWith("BANK|")){const bp=le.desc.split("|");const bl={DEP:"🏦 預金",WDR:"🏦 引き出し（利息込み）",SEND:"🏦 送金 → "+(bp[2]||""),RECV:"🏦 送金 ← "+(bp[2]||""),LOAN:"🏦 融資（借入）",REPAY:"🏦 返済",BUY:"📈 投資 買付 "+((BANK_SYMS[bp[2]]||{}).label||bp[2]||""),SELL:"📈 投資 売却 "+((BANK_SYMS[bp[2]]||{}).label||bp[2]||"")};histRows.push({t:le.t,label:bl[bp[1]]||"🏦 タノ銀行",amount:le.net});}
+    if(le.desc.startsWith("BANK|")){const bp=le.desc.split("|");const bl={DEP:"🏦 預金",WDR:"🏦 引き出し（利息込み）",SEND:"🏦 送金 → "+(bp[2]||""),RECV:"🏦 送金 ← "+(bp[2]||""),LOAN:"🏦 融資（借入）",REPAY:"🏦 返済",BUY:"📈 投資 買付 "+((BANK_SYMS[bp[2]]||{}).label||bp[2]||""),SELL:"📈 投資 売却 "+((BANK_SYMS[bp[2]]||{}).label||bp[2]||""),GYM:(bp[2]==="BUY"?"💪 タノジム 換筋 ":"💪 タノジム 売却 ")+(bp[7]||((bp[3]||"")+"の筋肉"))};histRows.push({t:le.t,label:bl[bp[1]]||"🏦 タノ銀行",amount:le.net});}
     else if(le.desc.startsWith("DAYCARE|"))histRows.push({t:le.t,label:"🏠 タノモンセンター預かり",amount:le.net});
     else if(le.desc.startsWith("KEIBA"))histRows.push({t:le.t,label:"🐎 競馬 投票",amount:le.net});
     else if(le.desc.startsWith("たのころ"))histRows.push({t:le.t,label:"🎲 "+le.desc,amount:le.net});
