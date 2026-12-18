@@ -15,7 +15,7 @@ button{font-size:20px;font-weight:800;padding:14px 36px;border:0;border-radius:9
 <script type="module">
 import * as THREE from 'three';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xdfe3e6);
-const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,100);camera.position.set(4.5,1.65,5.2);let yaw=.7,pitch=0;
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,100);camera.position.set(4.5,1.65,5.4);let yaw=.7,pitch=0;
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
@@ -48,27 +48,34 @@ function box(x,y,z,w,h,d,m,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeo
  o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o}
 function cyl(x,y,z,r,h,m,parent=scene){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,24),m);
  o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o}
-// 部屋 14×10m 天井3.2m
-box(0,-.05,0,14,.1,10,M.floor);box(0,3.25,0,14,.12,10,M.ceil);
-box(0,1.6,-5,14,3.2,.25,M.wall);box(0,1.6,5,14,3.2,.25,M.wall);
-box(-7,1.6,0,.25,3.2,10,M.wall);box(7,1.6,0,.25,3.2,10,M.wall);
+// 部屋 L字型 12.6×12.6m（6.3×6.3の欠け）天井3.2m
+// 座標: x -6.3..6.3 / z -6.3..6.3、欠けは左上（x<-0? z<-0? の左奥）ではなく右上配置に合わせ左上を欠く
+box(0,-.05,3.15,12.6,.1,6.3,M.floor);box(3.15,-.05,-3.15,6.3,.1,6.3,M.floor);
+box(0,3.25,3.15,12.6,.12,6.3,M.ceil);box(3.15,3.25,-3.15,6.3,.12,6.3,M.ceil);
+box(3.15,1.6,-6.3,6.3,3.2,.25,M.wall);          // 奥壁（右半分）
+box(0,1.6,6.3,12.6,3.2,.25,M.wall);            // 手前壁
+box(-6.3,1.6,3.15,.25,3.2,6.3,M.wall);         // 左壁（手前半分）
+box(6.3,1.6,0,.25,3.2,12.6,M.wall);            // 右壁
+box(-3.15,1.6,0,6.3,3.2,.25,M.wall);           // 欠けの横壁
+box(0,1.6,-3.15,.25,3.2,6.3,M.wall);           // 欠けの縦壁
 // 蛍光灯
-for(const x of[-4.2,0,4.2])for(const z of[-2.2,1.8]){
+for(const [x,z] of [[-4.2,3.2],[0,3.2],[4.2,3.2],[3.2,-1.8],[3.2,-4.6],[-4.2,.6]]){
  box(x,3.14,z,2.5,.07,.35,M.metal);
  box(x,3.09,z,2.35,.04,.22,new THREE.MeshBasicMaterial({color:0xffffff}))}
 // 窓＋ブラインド（奥壁）
-for(const x of[-4.4,-1.5,1.5,4.4]){box(x,2.15,-4.86,2.7,1.7,.06,M.blind);box(x,1.22,-4.82,2.8,.08,.18,M.white)}
+for(const x of[1.6,4.7]){box(x,2.15,-6.16,2.7,1.7,.06,M.blind);box(x,1.22,-6.12,2.8,.08,.18,M.white)}
+for(const x of[-4.7,-1.6]){box(x,2.15,-.14,2.7,1.7,.06,M.blind);box(x,1.22,-.1,2.8,.08,.18,M.white)}
 // 入口ドア＋欄間（手前壁）
-box(-4.6,1.05,4.86,1.5,2.1,.08,M.white);box(-4.6,2.42,4.86,1.5,.55,.06,M.dark);
-cyl(-4.05,1.05,4.78,.035,.05,M.metal).rotation.x=Math.PI/2;
-box(-3.55,.28,4.7,.16,.5,.16,M.red); // 消火器
+box(-4.6,1.05,6.16,1.5,2.1,.08,M.white);box(-4.6,2.42,6.16,1.5,.55,.06,M.dark);
+cyl(-4.05,1.05,6.08,.035,.05,M.metal).rotation.x=Math.PI/2;
+box(-3.55,.28,6.0,.16,.5,.16,M.red); // 消火器
 // ファイル棚（左壁）カラフルな背表紙
 const cols=[0x2e5fa3,0xe6b93d,0xf2f2ee,0x3a3f45,0xc0392b,0x4f9a8a,0xe8e2d2,0x7a9cc4];
-for(let s=0;s<3;s++){const z=-3.4+s*3.1;
- box(-6.65,1.25,z,.55,2.5,2.9,M.metal);
+for(let s=0;s<3;s++){const z=1.2+s*2.2;
+ box(-5.95,1.25,z,.55,2.5,2.1,M.metal);
  for(let sh=0;sh<4;sh++)for(let i=0;i<16;i++){
   const m=new THREE.MeshStandardMaterial({color:cols[(i+sh*3+s)%cols.length],roughness:.9});
-  box(-6.34,.42+sh*.58,z-1.32+i*.17,.1,.46,.13,m)}}
+  box(-5.64,.42+sh*.58,z-.95+i*.12,.1,.46,.1,m)}}
 // 机列（窓側）モニター付き
 function desk(x,z,ry=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
  box(0,.73,0,1.7,.06,.85,M.desk,g);box(-.62,.36,.18,.5,.68,.6,M.desk,g);box(.78,.36,0,.06,.72,.8,M.metal,g);
@@ -79,27 +86,28 @@ function desk(x,z,ry=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotati
  box(0,.47,0,.52,.09,.5,M.teal,ch);box(0,.88,-.27,.5,.62,.09,M.teal,ch);
  cyl(0,.24,0,.04,.46,M.dark,ch);
  for(let i=0;i<5;i++){const a=i/5*Math.PI*2;box(Math.sin(a)*.26,.05,Math.cos(a)*.26,.3,.05,.07,M.dark,ch).rotation.y=a}}
-for(let i=0;i<4;i++)desk(-4.6+i*2.5,-3.9);
-for(let i=0;i<3;i++)desk(-3.4+i*2.5,-1.6,Math.PI);
+for(let i=0;i<2;i++)desk(1.8+i*2.6,-5.3);
+for(let i=0;i<3;i++)desk(-4.8+i*2.5,.9);
+for(let i=0;i<2;i++)desk(2.2+i*2.6,-2.9,Math.PI);
 // 緑の作業台＋模型
-box(3.6,.78,1.6,3.4,.09,1.7,M.green);
-for(const [x,z] of [[2.1,.95],[5.1,.95],[2.1,2.25],[5.1,2.25]])cyl(x,.38,z,.05,.76,M.metal);
-box(2.9,.86,1.5,1.3,.03,.9,M.white);box(4.4,.9,1.8,.9,.12,.6,M.white);box(4.35,1.02,1.75,.6,.12,.4,M.wood);
-cyl(5.3,.9,1.1,.09,1.5,M.white).rotation.z=Math.PI/2;
+box(3.6,.78,3.4,3.4,.09,1.7,M.green);
+for(const [x,z] of [[2.1,2.75],[5.1,2.75],[2.1,4.05],[5.1,4.05]])cyl(x,.38,z,.05,.76,M.metal);
+box(2.9,.86,3.3,1.3,.03,.9,M.white);box(4.4,.9,3.6,.9,.12,.6,M.white);box(4.35,1.02,3.55,.6,.12,.4,M.wood);
+cyl(5.3,.9,2.9,.09,1.5,M.white).rotation.z=Math.PI/2;
 // ホワイトボード
-const wb=new THREE.Group();wb.position.set(-1.2,0,3.6);wb.rotation.y=.25;scene.add(wb);
+const wb=new THREE.Group();wb.position.set(-1.2,0,5.2);wb.rotation.y=.25;scene.add(wb);
 box(0,1.45,0,2.2,1.35,.06,M.white,wb);box(0,1.45,.045,2.05,1.2,.01,new THREE.MeshStandardMaterial({color:0xf6f8f6,roughness:.35}),wb);
 box(-.95,.5,0,.07,1.0,.5,M.metal,wb);box(.95,.5,0,.07,1.0,.5,M.metal,wb);
 // プリンター台＋材料
-box(6.2,.45,3.9,1.2,.9,.8,M.wood);box(6.2,1.08,3.9,.95,.35,.65,M.dark);
-box(5.2,.28,4.3,.85,.55,.65,new THREE.MeshStandardMaterial({color:0x7fb3d5,roughness:.9}));
-box(6.55,1.0,2.9,.06,2.0,1.1,M.wood);box(6.45,.95,2.9,.05,1.9,1.0,new THREE.MeshStandardMaterial({color:0xd9c9a8,roughness:.9}));
+box(5.6,.45,5.6,1.2,.9,.8,M.wood);box(5.6,1.08,5.6,.95,.35,.65,M.dark);
+box(4.4,.28,5.8,.85,.55,.65,new THREE.MeshStandardMaterial({color:0x7fb3d5,roughness:.9}));
+box(6.05,1.0,4.6,.06,2.0,1.1,M.wood);box(5.95,.95,4.6,.05,1.9,1.0,new THREE.MeshStandardMaterial({color:0xd9c9a8,roughness:.9}));
 // バスケットボール
 const ball=new THREE.Mesh(new THREE.SphereGeometry(.24,24,18),new THREE.MeshStandardMaterial({color:0xd97b3f,roughness:.85}));
-ball.position.set(5.9,.24,.2);ball.castShadow=true;scene.add(ball);
+ball.position.set(5.7,.24,1.2);ball.castShadow=true;scene.add(ball);
 // 段ボール・紙袋（窓下）
-box(2.2,.3,-4.5,.9,.6,.6,new THREE.MeshStandardMaterial({color:0xc9a06a,roughness:.95}));
-box(-.6,.35,-4.55,.55,.7,.4,new THREE.MeshStandardMaterial({color:0xb98d5f,roughness:.95}));
+box(2.2,.3,-5.8,.9,.6,.6,new THREE.MeshStandardMaterial({color:0xc9a06a,roughness:.95}));
+box(-4.9,.35,.45,.55,.7,.4,new THREE.MeshStandardMaterial({color:0xb98d5f,roughness:.95}));
 // 銃
 const gun=new THREE.Group();
 box(0,0,0,.09,.15,.55,new THREE.MeshStandardMaterial({color:0x2b2f36,roughness:.35,metalness:.5}),gun);
@@ -110,7 +118,7 @@ const targets=[],ray=new THREE.Raycaster();
 function spawn(){const gold=Math.random()<.18,s=gold?.3:.42;
  const m=new THREE.Mesh(new THREE.SphereGeometry(s,28,20),
   new THREE.MeshStandardMaterial({color:gold?0xffc93c:0xe74c3c,emissive:gold?0x8a5a00:0x5a0f08,roughness:.3}));
- m.castShadow=true;m.position.set((Math.random()-.5)*11,1+Math.random()*1.8,-4+Math.random()*7.5);
+ m.castShadow=true;const inTop=Math.random()<.4;m.position.set(inTop?1+Math.random()*4.6:(Math.random()-.5)*11,1+Math.random()*1.8,inTop?-5.4+Math.random()*4.6:.8+Math.random()*4.6);
  m.userData={gold,vx:(Math.random()-.5)*2.6,t:Math.random()*9};scene.add(m);targets.push(m)}
 for(let i=0;i<6;i++)spawn();
 let score=0,time=60,playing=false;const keys={};
@@ -131,12 +139,13 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
   const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
   if(keys.KeyW)camera.position.addScaledVector(f,sp);if(keys.KeyS)camera.position.addScaledVector(f,-sp);
   if(keys.KeyD)camera.position.addScaledVector(r,sp);if(keys.KeyA)camera.position.addScaledVector(r,-sp);
-  camera.position.x=Math.max(-6.5,Math.min(6.5,camera.position.x));
-  camera.position.z=Math.max(-4.5,Math.min(4.5,camera.position.z));
+  camera.position.x=Math.max(-5.9,Math.min(5.9,camera.position.x));
+  camera.position.z=Math.max(-5.9,Math.min(5.9,camera.position.z));
+  if(camera.position.z<.4&&camera.position.x<.4)camera.position.x=.4; // L字の欠けに入れない
   if(time<=0){playing=false;document.exitPointerLock();msg.style.display='flex';
    msg.querySelector('h1').textContent='終了！ スコア '+score}}
  for(const t of targets){t.userData.t+=dt;t.position.x+=t.userData.vx*dt;
-  t.position.y+=Math.sin(t.userData.t*3)*dt*.8;if(Math.abs(t.position.x)>6.2)t.userData.vx*=-1}
+  t.position.y+=Math.sin(t.userData.t*3)*dt*.8;if(Math.abs(t.position.x)>5.9||(t.position.z<0&&t.position.x<.6))t.userData.vx*=-1}
  gun.position.z+=(-.6-gun.position.z)*dt*14;
  info.textContent='スコア '+score+'　残り '+Math.max(0,Math.ceil(time))+'秒';
  renderer.render(scene,camera)}
