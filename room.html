@@ -9,6 +9,7 @@
 <style>
 body{margin:0;font-family:"Zen Kaku Gothic New",sans-serif;background:#8a5a44;color:#1b2334}
 header{padding:14px 18px 6px;color:#fff}
+#back{display:inline-block;color:#fff;text-decoration:none;font-size:13px;font-weight:700;background:rgba(27,35,52,.45);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 14px;margin-bottom:8px}
 h1{margin:0;font-size:22px}
 header p{margin:4px 0 0;font-size:13px;opacity:.9}
 #wrap{display:flex;gap:14px;padding:10px 14px 18px;flex-wrap:wrap;align-items:flex-start}
@@ -97,7 +98,7 @@ header{padding:10px 14px 2px}h1{font-size:18px}header p{font-size:11px}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
-<header><h1>タノルーム</h1><p>家具を買って、自分の部屋を作る。みんなの部屋も見に行けます。</p>
+<header><a id="back" href="./ranking.html">← ランキングに戻る</a><h1>タノルーム</h1><p>家具を買って、自分の部屋を作る。みんなの部屋も見に行けます。</p>
 <div id="who"><label>部屋の主 <select id="namesel"></select></label>
 <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN（自分の部屋を編集）">
 <button id="unlock">自分の部屋を編集する</button><span id="whomsg"></span></div></header>
