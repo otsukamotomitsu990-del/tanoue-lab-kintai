@@ -35,7 +35,17 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #shop h2{margin:0 0 10px;font-size:16px}
 #balance{font-size:18px;font-weight:700;margin:0 0 12px}
 #balance span{color:#8a6d1f}
-.item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #e2dccc;font-size:14px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #e2dccc;font-size:14px}
+.item .btns{display:flex;gap:6px;flex-shrink:0}
+.item .viewbtn{background:#fff;border:1px solid #d8d2c2;color:#1b2334}
+#pv-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:220;padding:16px;box-sizing:border-box}
+#pv-box{background:#f6f3ec;border-radius:20px;padding:16px;width:100%;max-width:480px;box-sizing:border-box;text-align:center}
+#pv-view{height:min(52vh,420px);background:#a06a4e;border-radius:14px;overflow:hidden;position:relative}
+#pv-view canvas{width:100%;height:100%}
+#pv-name{font-size:18px;font-weight:900;margin:12px 0 2px}
+#pv-price{color:#8a6d1f;font-weight:700}
+#pv-hint{font-size:12px;color:#6b675c;margin-top:4px}
+#pv-close{width:100%;background:#1b2334;color:#fff;border-radius:12px;padding:13px;font-size:15px;margin-top:12px}
 .price{font-weight:700;color:#8a6d1f}
 button{border:0;border-radius:999px;padding:6px 14px;background:#e8c96a;color:#1b2334;font-weight:700;cursor:pointer}
 button:disabled{background:#d8d2c2;color:#8a8474;cursor:not-allowed}
@@ -102,6 +112,10 @@ header{padding:10px 14px 2px}h1{font-size:18px}header p{font-size:11px}
 <div style="font-size:14px;color:#666">この内容で確定しますか？</div>
 <button id="cf-go">確定する</button><button id="cf-cancel">やめる</button></div></div>
 <div id="cf-done"><div class="mark">✓</div><div class="big">購入しました</div><div id="cf-done-sub"></div></div>
+<div id="pv-overlay"><div id="pv-box"><div id="pv-view"></div>
+<div id="pv-name"></div><div id="pv-price"></div>
+<div id="pv-hint">ドラッグで回転できます</div>
+<button id="pv-close">閉じる</button></div></div>
 <form id="ledgerform" method="post" target="ledgerframe" action="https://docs.google.com/forms/d/e/1FAIpQLSeKYSnwnjFUfA92M_gQnMpvno0vPwOIG3LM_WJM5xjbVo-Wkw/formResponse" hidden>
 <input name="entry.1868926729" id="lfname"><input name="entry.1626875731" id="lfnet"><input name="entry.1570598213" id="lfdesc"></form>
 <iframe name="ledgerframe" id="ledgerframe" hidden></iframe>
@@ -568,7 +582,7 @@ return {MEMBERS,load,ready,cashOf,verifyPin,record,
 })();
 </script>
 <script>
-const APP_VERSION="2026-12-19-0500";
+const APP_VERSION="2026-12-19-0510";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 </script>
@@ -811,10 +825,82 @@ function renderShop(){
     const head=item.cat!==lastCat?`<div class="cat">${item.cat}</div>`:'';
     lastCat=item.cat;
     return head+`<div class="item"><span>${item.name}<br><span class="price">${item.price.toLocaleString()} タノ</span></span>`+
-      `<button data-buy="${item.id}" ${has||!editable()||balance<item.price?'disabled':''}>${label}</button></div>`;
+      `<span class="btns"><button class="viewbtn" data-view="${item.id}">見る</button>`+
+      `<button data-buy="${item.id}" ${has||!editable()||balance<item.price?'disabled':''}>${label}</button></span></div>`;
   }).join('');
   document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy));
+  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>previewItem(b.dataset.view));
 }
+// 家具プレビュー: 別シーンに家具を大きく映す（ドラッグ回転）
+let pvRenderer=null,pvScene=null,pvCamera=null,pvGroup=null,pvGround=null,pvYaw=0.7,pvPitch=0.45,pvDist=4,pvAnim=null;
+function pvPlaceCamera(){
+  pvCamera.position.set(Math.sin(pvYaw)*Math.cos(pvPitch)*pvDist,Math.sin(pvPitch)*pvDist,Math.cos(pvYaw)*Math.cos(pvPitch)*pvDist);
+  pvCamera.lookAt(0,0,0);
+}
+function previewItem(id){
+  const item=ITEMS.find(i=>i.id===id);
+  document.getElementById('pv-name').textContent=item.name;
+  document.getElementById('pv-price').textContent=item.price.toLocaleString()+' タノ'+(owned.has(id)?'（購入済み）':'');
+  document.getElementById('pv-overlay').style.display='flex';
+  const box=document.getElementById('pv-view');
+  if(!pvRenderer){
+    pvRenderer=new THREE.WebGLRenderer({antialias:true});
+    pvRenderer.shadowMap.enabled=true; pvRenderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    box.appendChild(pvRenderer.domElement);
+    pvScene=new THREE.Scene(); pvScene.background=new THREE.Color(0xa06a4e);
+    pvScene.add(new THREE.HemisphereLight(0xfff6e8,0x8a6a52,1.15));
+    const s=new THREE.DirectionalLight(0xffffff,2.2); s.position.set(3,6,3); s.castShadow=true;
+    s.shadow.mapSize.set(1024,1024); pvScene.add(s);
+    const f=new THREE.DirectionalLight(0xdfeaff,0.5); f.position.set(-4,3,-2); pvScene.add(f);
+    pvGround=new THREE.Mesh(new THREE.CircleGeometry(2.2,40),
+      new THREE.MeshStandardMaterial({color:0xc9a17e}));
+    pvGround.rotation.x=-Math.PI/2; pvGround.receiveShadow=true; pvScene.add(pvGround);
+    pvCamera=new THREE.PerspectiveCamera(40,1,0.1,100);
+    let drag=null;
+    const el=pvRenderer.domElement;
+    el.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);});
+    el.addEventListener('pointermove',e=>{
+      if(!drag)return;
+      pvYaw-=(e.clientX-drag.x)*0.01;
+      pvPitch=Math.min(1.35,Math.max(0.05,pvPitch+(e.clientY-drag.y)*0.01));
+      drag={x:e.clientX,y:e.clientY};
+    });
+    el.addEventListener('pointerup',()=>drag=null);
+    el.addEventListener('pointercancel',()=>drag=null);
+  }
+  if(pvGroup){pvScene.remove(pvGroup);pvGroup=null;}
+  pvGroup=new THREE.Group();
+  groups[id].forEach((g,k)=>{
+    const c=g.clone(true);
+    const off=(item.off&&item.off[k])||[0,0];
+    c.position.set(off[0],g.position.y,off[1]);
+    c.rotation.y=g.userData.baseRy;
+    c.visible=true;
+    pvGroup.add(c);
+  });
+  const bb=new THREE.Box3().setFromObject(pvGroup);
+  const center=bb.getCenter(new THREE.Vector3()), size=bb.getSize(new THREE.Vector3());
+  const inner=new THREE.Group(); inner.add(pvGroup);
+  pvGroup.position.set(-center.x,-bb.min.y,-center.z);
+  const maxDim=Math.max(size.x,size.y,size.z,0.1);
+  inner.scale.setScalar(2.0/maxDim);
+  inner.position.y=-size.y*(2.0/maxDim)/2;
+  if(pvGround)pvGround.position.y=inner.position.y-0.01;
+  pvGroup=inner; pvScene.add(pvGroup);
+  pvYaw=0.7; pvPitch=0.45; pvDist=4.2;
+  const w=box.clientWidth,h=box.clientHeight;
+  pvRenderer.setSize(w,h); pvRenderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  pvCamera.aspect=w/h; pvCamera.updateProjectionMatrix();
+  cancelAnimationFrame(pvAnim);
+  const loop=()=>{pvPlaceCamera();pvRenderer.render(pvScene,pvCamera);pvAnim=requestAnimationFrame(loop);};
+  loop();
+}
+function closePreview(){
+  document.getElementById('pv-overlay').style.display='none';
+  cancelAnimationFrame(pvAnim); pvAnim=null;
+}
+document.getElementById('pv-close').onclick=closePreview;
+document.getElementById('pv-overlay').addEventListener('click',e=>{if(e.target.id==='pv-overlay')closePreview();});
 function synthSound(){
   try{const ctx=new (window.AudioContext||window.webkitAudioContext)();
   [[880,0],[1320,0.13]].forEach(n=>{const o=ctx.createOscillator(),g=ctx.createGain();
