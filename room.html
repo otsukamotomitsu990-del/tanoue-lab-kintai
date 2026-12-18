@@ -42,12 +42,28 @@ button:disabled{background:#d8d2c2;color:#8a8474;cursor:not-allowed}
 .swatch.on{border-color:#1b2334}
 #msg{min-height:20px;font-size:13px;color:#b03a2e;margin:10px 0 0}
 .note{font-size:12px;color:#6b675c;line-height:1.6}
+@media (max-width:640px){
+header{padding:10px 14px 2px}h1{font-size:18px}header p{font-size:11px}
+#wrap{padding:8px 10px 14px;gap:10px}
+#view{flex-basis:100%;min-height:58vh}
+#clockbox{left:8px;top:8px;padding:7px 11px 8px;border-radius:11px}
+#roomname{font-size:10px;margin-bottom:1px}
+#clock{font-size:28px}#clock .sec{font-size:15px}
+#stats{margin-top:5px;padding-top:5px;font-size:10px;display:flex;gap:12px}
+#stats .row{gap:6px;line-height:1.4}
+#stats .num{font-size:12px}
+#hint{left:8px;top:auto;bottom:8px;padding:5px 9px;font-size:10px;line-height:1.4;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:hintfade 1s ease 7s forwards}
+#hint br,#hint .hint2{display:none}
+#selbar{left:8px;bottom:8px;font-size:12px;padding:6px 8px 6px 12px}
+#shop{flex-basis:100%}
+}
+@keyframes hintfade{to{opacity:0;visibility:hidden}}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
 <header><h1>タノルーム（試作）</h1><p>家具を買って、自分の部屋を作る。家具をタップしてドラッグで移動できます。</p></header>
 <div id="wrap">
-<div id="view"><div id="clockbox"><div id="roomname">大塚の部屋</div><div id="clock">--:--<span class="sec">:--</span></div><div id="stats"><div class="row"><span class="label">所有タノ</span><span class="num" id="statbal">50,000</span></div><div class="row"><span class="label">部屋の総額</span><span class="num" id="stattotal">13,000</span></div></div></div><div id="hint">家具をタップで選択 → ドラッグで移動<br>何もない場所をドラッグで視点回転、ホイールで拡大</div><div id="selbar"><span id="selname"></span><button id="rotate">↻ 90°回転</button><button id="deselect">完了</button></div></div>
+<div id="view"><div id="clockbox"><div id="roomname">大塚の部屋</div><div id="clock">--:--<span class="sec">:--</span></div><div id="stats"><div class="row"><span class="label">所有タノ</span><span class="num" id="statbal">50,000</span></div><div class="row"><span class="label">部屋の総額</span><span class="num" id="stattotal">13,000</span></div></div></div><div id="hint">家具をタップで選択 → ドラッグで移動<br><span class="hint2">何もない場所をドラッグで視点回転、ホイールで拡大</span></div><div id="selbar"><span id="selname"></span><button id="rotate">↻ 90°回転</button><button id="deselect">完了</button></div></div>
 <aside id="shop"><h2>家具ショップ</h2>
 <p id="balance">所持タノ <span id="bal">50,000</span></p>
 <div id="items"></div>
@@ -117,7 +133,7 @@ function placeCamera(){
   camera.updateProjectionMatrix();
 }
 function resize(){
-  const w=view.clientWidth, h=Math.max(520,view.clientHeight);
+  const w=view.clientWidth, h=view.clientHeight;
   renderer.setSize(w,h); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   aspect=w/h; placeCamera();
 }
