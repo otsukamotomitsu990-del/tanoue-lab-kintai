@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>タノルーム（試作）</title>
+<title>タノルーム</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
@@ -64,22 +64,514 @@ header{padding:10px 14px 2px}h1{font-size:18px}header p{font-size:11px}
 #shop{flex-basis:100%}
 }
 @keyframes hintfade{to{opacity:0;visibility:hidden}}
+#who{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:14px}
+#who select,#who input{padding:8px 10px;border-radius:10px;border:1px solid #d8d2c2;font-family:inherit;font-weight:700}
+#who input{width:170px}
+#whomsg{font-size:13px;font-weight:700}
+#roomlist .rl{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #e2dccc;font-size:14px}
+#roomlist .rl button{background:#fff;border:1px solid #d8d2c2;padding:4px 12px;font-size:13px}
+#roomlist .rl.me{font-weight:900}
+#cf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:200}
+#cf-box{background:#fff;color:#1b2334;border-radius:20px 20px 0 0;padding:24px;width:100%;max-width:480px;box-sizing:border-box;text-align:center}
+#cf-title{font-size:15px;color:#666}#cf-amt{font-size:38px;font-weight:900;margin:8px 0}
+#cf-go{width:100%;background:#e8c96a;color:#3a2c08;border-radius:12px;padding:15px;font-size:16px;margin-top:14px}
+#cf-cancel{width:100%;background:#eee;color:#333;border-radius:12px;padding:13px;font-size:15px;margin-top:8px}
+#cf-done{position:fixed;inset:0;background:rgba(27,35,52,.92);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:210;color:#fff;text-align:center}
+#cf-done .mark{width:96px;height:96px;border-radius:50%;background:#2fbf8f;font-size:52px;display:flex;align-items:center;justify-content:center}
+#cf-done .big{font-size:26px;font-weight:900;margin-top:16px}#cf-done-sub{color:#cdd6e4;margin-top:6px}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
-<header><h1>タノルーム（試作）</h1><p>家具を買って、自分の部屋を作る。家具をタップしてドラッグで移動できます。</p></header>
+<header><h1>タノルーム</h1><p>家具を買って、自分の部屋を作る。みんなの部屋も見に行けます。</p>
+<div id="who"><label>部屋の主 <select id="namesel"></select></label>
+<input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN（自分の部屋を編集）">
+<button id="unlock">自分の部屋を編集する</button><span id="whomsg"></span></div></header>
 <div id="wrap">
-<div id="view"><div id="clockbox"><div id="roomname">大塚の部屋</div><div id="clock">--:--<span class="sec">:--</span></div><div id="stats"><div class="row"><span class="label">所有タノ</span><span class="num" id="statbal">200,000</span></div><div class="row"><span class="label">部屋の総額</span><span class="num" id="stattotal">3,500</span></div></div></div><div id="hint">家具をタップで選択 → ドラッグで移動<br><span class="hint2">何もない場所をドラッグで視点回転、ホイールで拡大</span></div><div id="selbar"><span id="selname"></span><button id="rotate">↻ 90°回転</button><button id="deselect">完了</button><span id="selcolors"></span></div></div>
+<div id="view"><div id="clockbox"><div id="roomname">読み込み中…</div><div id="clock">--:--<span class="sec">:--</span></div><div id="stats"><div class="row"><span class="label">所有タノ</span><span class="num" id="statbal">-</span></div><div class="row"><span class="label">部屋の総額</span><span class="num" id="stattotal">3,500</span></div></div></div><div id="hint">家具をタップで選択 → ドラッグで移動<br><span class="hint2">何もない場所をドラッグで視点回転、ホイールで拡大</span></div><div id="selbar"><span id="selname"></span><button id="rotate">↻ 90°回転</button><button id="deselect">完了</button><span id="selcolors"></span></div></div>
 <aside id="shop"><h2>家具ショップ</h2>
-<p id="balance">所持タノ <span id="bal">200,000</span></p>
+<p id="balance">手元タノ <span id="bal">-</span></p>
 <div id="items"></div>
 <p id="msg"></p>
 <div class="panel"><h3>模様替え</h3><div class="row" id="layouts"></div></div>
 <div class="panel"><h3>壁紙</h3><div class="row" id="walls"></div></div>
 <div class="panel"><h3>床</h3><div class="row" id="floors"></div></div>
-<div class="panel"><button id="reset">リセット</button></div>
-<p class="note">試作のため、購入はこの画面の中だけです。素材: Kenney Furniture Kit（CC0）</p></aside>
+<div class="panel"><h3>みんなの部屋</h3><div id="roomlist"></div></div>
+<p class="note">買った家具・配置・色は台帳に記録され、次に開いても残ります。購入代金は手元タノから引かれます（総資産には部屋の総額は含みません）。素材: Kenney Furniture Kit（CC0）</p></aside>
 </div>
+<div id="cf-overlay"><div id="cf-box"><div id="cf-title"></div><div id="cf-amt"></div>
+<div style="font-size:14px;color:#666">この内容で確定しますか？</div>
+<button id="cf-go">確定する</button><button id="cf-cancel">やめる</button></div></div>
+<div id="cf-done"><div class="mark">✓</div><div class="big">購入しました</div><div id="cf-done-sub"></div></div>
+<form id="ledgerform" method="post" target="ledgerframe" action="https://docs.google.com/forms/d/e/1FAIpQLSeKYSnwnjFUfA92M_gQnMpvno0vPwOIG3LM_WJM5xjbVo-Wkw/formResponse" hidden>
+<input name="entry.1868926729" id="lfname"><input name="entry.1626875731" id="lfnet"><input name="entry.1570598213" id="lfdesc"></form>
+<iframe name="ledgerframe" id="ledgerframe" hidden></iframe>
+
+<script>
+// === タノルーム本実装: 台帳・残高データ（bank.htmlの共有計算を流用） ===
+window.TanoData=(function(){
+const MEMBERS=["大塚","Maxon","榊原","野島","才川","吉岡","中村い","中村あ","佐藤","加治屋","川中","廣田","植村","池田","長嶺","鬼丸"];
+const CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
+const PIN_CSV="https://docs.google.com/spreadsheets/d/1U8Si0gilKME1zqbo7T-ig6AW0xTtstZx6dzpLPhwBbk/gviz/tq?tqx=out:csv&gid=208984811", BET_CSV="https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591";
+let pins={},casinoNet={},earned={},bankRows=[],roomRows=[];
+function keibaPayout(desc){
+  const parts=(desc||"").split("|");
+  if(parts[0]!=="KEIBA"&&parts[0]!=="KEIBA2")return 0;
+  const start=new Date(parts[1]);
+  if(Date.now()<start.getTime())return 0;
+  let seed=Math.floor(start.getTime()/60000)+999999;
+  const rand=function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  const probs=(parts[0]==="KEIBA"?parts[5]:parts[6]).split(" ").map(Number);
+  const idx=probs.map((_,i)=>i),order=[];
+  while(idx.length){
+    const total=idx.reduce((a,i)=>a+Math.pow(probs[i],0.9),0);
+    let r=rand()*total,pick=idx[idx.length-1];
+    for(const i of idx){r-=Math.pow(probs[i],0.9);if(r<=0){pick=i;break;}}
+    order.push(pick);idx.splice(idx.indexOf(pick),1);
+  }
+  if(parts[0]==="KEIBA")return order[0]===+parts[2]?Math.floor(+parts[4]*+parts[3]):0;
+  const type=parts[2],pk=parts[3].split(" ").map(Number),top3=order.slice(0,3);
+  let win=false;
+  if(type==="tan")win=order[0]===pk[0];
+  else if(type==="fuku")win=top3.includes(pk[0]);
+  else if(type==="wide")win=pk.every(x=>top3.includes(x));
+  else if(type==="umaren")win=top3.slice(0,2).sort().join()===[...pk].sort().join();
+  else if(type==="umatan")win=order[0]===pk[0]&&order[1]===pk[1];
+  else if(type==="sanrentan")win=top3.join()===pk.join();
+  else if(type==="sanrenpuku")win=[...top3].sort().join()===[...pk].sort().join();
+  else if(type==="wakuren")win=top3.slice(0,2).map(x=>Math.floor(x/2)).sort().join()===[...pk].sort().join();
+  return win?Math.floor(+parts[5]*+parts[4]):0;
+}
+// === タノ銀行（共有計算） ===
+// 台帳desc: BANK|DEP|額 / BANK|WDR|元本|利息 / BANK|SEND|相手|額 / BANK|RECV|相手|額
+//           BANK|LOAN|額 / BANK|REPAY|額 / BANK|BUY|銘柄|額|価格|口数 / BANK|SELL|銘柄|額|価格|口数
+//           BANK|ORDER|注文ID|BUY/SELL|銘柄|数量|指値|期限ISO（net=0、集計対象外） / BANK|CANCEL|注文ID（net=0）
+//           指値約定は BANK|BUY/SELL|...|ORDER:注文ID / BANK|DIV|HIBANK|額|対象年月（配当、net=+額で手元に入る）
+// 手元(使える残高)=稼いだ分+カジノ収支+銀行現金収支 / 総資産=手元+預金(利息込)+投資評価額-借金(利息込)
+const BANK_DEP_RATE=0.005, BANK_LOAN_RATE=0.01, BANK_LOAN_LIMIT=10000;
+const BANK_SYMS={SP:{label:"タノS&P500",drift:0.0003,vol:0.011},GOLD:{label:"タノゴールド",drift:0.0002,vol:0.008},BTC:{label:"タノビットコイン",drift:0.0005,vol:0.04},NIKKEI:{label:"タノ日経平均",drift:0.00025,vol:0.013},SPACE:{label:"タノ宇宙開発",drift:0.002,vol:0.36},HIBANK:{label:"廣田避難所バンク",drift:0.0005,vol:0.06}};
+window._btcReal=+localStorage.getItem('tano-btc-real')||0;
+fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd').then(r=>r.json()).then(d=>{
+  const v=d&&d.bitcoin&&d.bitcoin.usd;if(v){window._btcReal=v;localStorage.setItem('tano-btc-real',v);
+  if(typeof showAll==='function')showAll();}
+}).catch(()=>{});
+const PRICE_SWITCH=new Date(2026,11,16,7);
+const _priceCache={};
+function _seededZ(key){
+  let seed=0;for(let j=0;j<key.length;j++)seed=(seed*31+key.charCodeAt(j))>>>0;
+  const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  return (rnd()+rnd()+rnd()-1.5)/1.5;
+}
+function _hourlyPrice(sym,when){
+  const epoch=(sym==='SPACE'||sym==='HIBANK')?new Date(2026,11,15,20):new Date(2026,11,14);
+  const hours=Math.max(0,Math.floor((when-epoch)/3600000));
+  const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[sym==='HIBANK'?35:100],minute:null});
+  while(cache.hourly.length<=hours){
+    const i=cache.hourly.length;
+    const vol=(sym==='BTC'&&i>24)?0.12:BANK_SYMS[sym].vol;
+    cache.hourly.push(cache.hourly[i-1]*(1+BANK_SYMS[sym].drift/24+_seededZ(sym+":"+i)*vol/Math.sqrt(24)));
+  }
+  return cache.hourly[hours];
+}
+const PRICE_LIMITS={SPACE:0.15,HIBANK:0.03};
+const _prevCloseCache={};
+const GAP_SWITCH=new Date(2026,11,16,9);
+function isTradingTime(when){const h=when.getHours();return h>=9&&h<22;}
+const ALGO_SWITCH_MIN=1560; // 2026-12-17 09:00（PRICE_SWITCH=12/16 07:00から1560分後）。これ以前の価格は従来通り
+const _symHash={};
+function _jumpU(sym,i){
+  if(_symHash[sym]===undefined){let h=0;for(let j=0;j<sym.length;j++)h=(h*31+sym.charCodeAt(j))>>>0;_symHash[sym]=h;}
+  let seed=(Math.imul(i,2654435761)^_symHash[sym])>>>0;
+  seed^=seed>>>15;seed=Math.imul(seed,2246822519);seed^=seed>>>13;
+  return (seed>>>0)/4294967296;
+}
+function _volMult(sym,dayOffset){
+  // 荒さの日替わり：対数倍率が前日の65%を引き継ぐ（荒れた日は数日続く）。倍率は0.6〜1.8に制限
+  if(dayOffset<1)return 1;
+  const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[sym==='HIBANK'?35:100],minute:null});
+  if(cache.volDay===dayOffset)return cache.volMultCache;
+  if(!cache.volLog)cache.volLog=[0];
+  while(cache.volLog.length<=dayOffset){
+    const d=cache.volLog.length;
+    let v=0.65*cache.volLog[d-1]+0.64*_seededZ(sym+":vol:"+d)-0.04;
+    cache.volLog.push(Math.min(Math.log(1.8),Math.max(Math.log(0.6),v)));
+  }
+  cache.volDay=dayOffset;cache.volMultCache=Math.exp(cache.volLog[dayOffset]);
+  return cache.volMultCache;
+}
+function _minuteReturn(sym,i,vol){
+  const z=_seededZ(sym+":m"+i);
+  if(sym==='BTC'||i<=ALGO_SWITCH_MIN)return BANK_SYMS[sym].drift/1440+z*vol/Math.sqrt(1440);
+  // 2026-12-17 09:00以降：大ジャンプ・荒さの日替わり・時間帯の差（U字）を入れる
+  const hour=(7+Math.floor(i/60))%24;
+  const dayOffset=Math.floor((420+i)/1440); // 12/16を0とする日付オフセット
+  let u=(hour>=9&&hour<10)||(hour>=20&&hour<22)?1.4:(hour>=12&&hour<15)?0.7:(hour>=9&&hour<22)?1.0:0.7;
+  u/=0.907; // 1日の平均的な荒さが従来と大きく変わらないよう正規化
+  let ret=BANK_SYMS[sym].drift/1440+z*vol/Math.sqrt(1440)*0.85*u*_volMult(sym,dayOffset);
+  if(_jumpU(sym,i)<1/(5*1440)){
+    const jz=_seededZ(sym+":js"+i);
+    ret+=(jz>=0?1:-1)*(vol/3)*(0.7+0.9*Math.abs(jz)); // 数日に1回程度の大きなジャンプ（銘柄の荒さに比例）
+  }
+  return ret;
+}
+function _rawPrice(sym,when){
+  // BTC以外は9:00〜22:00だけ価格が動く。時間外は前日22:00の価格で止まり、翌9:00に夜の変動分がギャップとして出る
+  if(sym!=='BTC'&&when>=GAP_SWITCH&&!isTradingTime(when)){
+    const close=new Date(when.getFullYear(),when.getMonth(),when.getDate(),22);
+    if(when.getHours()<9)close.setDate(close.getDate()-1);
+    when=close;
+  }
+  if(when<=PRICE_SWITCH)return _hourlyPrice(sym,when);
+  const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[sym==='HIBANK'?35:100],minute:null});
+  if(!cache.minute)cache.minute=[_hourlyPrice(sym,PRICE_SWITCH)];
+  const minutes=Math.floor((when-PRICE_SWITCH)/60000);
+  const vol=sym==='BTC'?0.12:BANK_SYMS[sym].vol;
+  while(cache.minute.length<=minutes){
+    const i=cache.minute.length;
+    cache.minute.push(cache.minute[i-1]*(1+_minuteReturn(sym,i,vol)));
+  }
+  return cache.minute[minutes];
+}
+function bankPrice(sym,when){
+  if(sym==='BTC'&&window._btcReal&&Math.abs(Date.now()-when.getTime())<7200000)return window._btcReal/482.27;
+  const raw=_rawPrice(sym,when);
+  const lim=PRICE_LIMITS[sym];
+  if(!lim||when<new Date(2026,11,16))return raw;
+  const dayStart=new Date(when.getFullYear(),when.getMonth(),when.getDate());
+  const key=sym+":"+dayStart.getTime();
+  if(_prevCloseCache[key]===undefined)_prevCloseCache[key]=dayStart<=new Date(2026,11,16)?_rawPrice(sym,dayStart):bankPrice(sym,new Date(dayStart.getTime()-2*3600000));
+  const prev=_prevCloseCache[key];
+  return Math.min(prev*(1+lim),Math.max(prev*(1-lim),raw));
+}
+function priceLimitState(sym,when){
+  const lim=PRICE_LIMITS[sym];
+  if(!lim||when<new Date(2026,11,16))return null;
+  const dayStart=new Date(when.getFullYear(),when.getMonth(),when.getDate());
+  const key=sym+":"+dayStart.getTime();
+  if(_prevCloseCache[key]===undefined)_prevCloseCache[key]=dayStart<=new Date(2026,11,16)?_rawPrice(sym,dayStart):bankPrice(sym,new Date(dayStart.getTime()-2*3600000));
+  const prev=_prevCloseCache[key],raw=_rawPrice(sym,when);
+  if(raw>=prev*(1+lim))return "high";
+  if(raw<=prev*(1-lim))return "low";
+  return null;
+}
+// タノジム: 継続目標の銘柄（1人で複数上場可）。desc BANK|GYM|LIST|週目標|銘柄名|報告時間帯（例 6-8、省略可） / BANK|GYM|REPORT|YYYY-MM-DD|銘柄名 / BANK|GYM|BUY|持ち主|金額|価格|筋数|銘柄名 / BANK|GYM|SELL|...
+// 銘柄名なしの旧形式は「持ち主の筋肉」として扱う。銘柄の識別子は「持ち主|銘柄名|世代」。
+// 14日間報告がない銘柄は自動で上場廃止（台帳に記録は書かず、時刻と既存記録だけで判定）。
+// 自動廃止後は同名で再上場でき、新しい世代として価格・保有を分ける。運営廃止は同名再上場不可。
+// 売買停止ルール（結果確定後は22:00まで停止）の導入時刻。これより前の正規の売買記録は
+// 停止チェックで遡って無効化しない（大塚の筋肉 2026-12-16 10:11・10:12の買いが消えたため）。
+const GYM_HALT_RULE_FROM=new Date(2026,11,16,10,33,0);
+function gymDateStr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function gymKey(owner,symName){return owner+"|"+(symName||owner+"の筋肉");}
+function gymGenKey(owner,symName,gen){return gymKey(owner,symName)+"\u0001"+gen;}
+function gymLastReportDate(inf){
+  const dates=inf?Object.keys(inf.reports||{}).sort():[];
+  return dates.length?dates[dates.length-1]:null;
+}
+function gymAutoDelistTime(inf){
+  // 最後の有効な報告日（報告が一度もなければ上場日）の14日後22:00。
+  // 例：12/16に報告して以降なしなら、12/17〜12/30の14日間報告なしで12/30 22:00に自動廃止。
+  if(!inf)return null;
+  const base=gymLastReportDate(inf)||inf.listDate;
+  const t=new Date(base+"T22:00:00");
+  t.setDate(t.getDate()+14);
+  return t;
+}
+function gymRefreshAutoDelist(inf,when){
+  if(!inf||inf.delistKind==="operator")return false;
+  const t=gymAutoDelistTime(inf);
+  inf.autoDelistTime=t;
+  if(when&&t&&when>=t){inf.delisted=true;inf.delistKind="auto";inf.delistTime=t;return true;}
+  return false;
+}
+function gymIsDelisted(inf,now){
+  if(!inf)return false;
+  now=now||new Date();
+  if(inf.delisted&&inf.delistTime&&now>=inf.delistTime)return true;
+  const t=inf.delistKind==="operator"?null:gymAutoDelistTime(inf);
+  return !!(t&&now>=t);
+}
+function gymDaysUntilAutoDelist(inf,now){
+  if(!inf||gymIsDelisted(inf,now))return null;
+  now=now||new Date();
+  const t=gymAutoDelistTime(inf);
+  const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const d1=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+  return Math.round((d1-d0)/86400000);
+}
+function gymFindListing(info,owner,symName,when){
+  // 売買・報告の記録時刻に有効だった世代を返す（再上場後は新しい世代、廃止後・再上場前は古い世代）
+  let best=null;
+  for(const key in (info||{})){
+    const inf=info[key];
+    if(inf.owner===owner&&inf.name===(symName||owner+"の筋肉")&&inf.listTime<=when
+      &&(!best||inf.listTime>best.listTime||(inf.listTime.getTime()===best.listTime.getTime()&&inf.gen>best.gen)))best=inf;
+  }
+  return best;
+}
+function gymLatestListing(info,owner,symName){
+  let best=null;
+  for(const key in (info||{})){
+    const inf=info[key];
+    if(inf.owner===owner&&inf.name===(symName||owner+"の筋肉")
+      &&(!best||inf.listTime>best.listTime||(inf.listTime.getTime()===best.listTime.getTime()&&inf.gen>best.gen)))best=inf;
+  }
+  return best;
+}
+function gymListings(rows,asOf){
+  asOf=asOf||new Date();
+  const info={},latest={},counts={};
+  const sorted=rows.filter(r=>r.t&&r.t<=asOf&&(r.desc||"").startsWith("BANK|GYM|")).slice().sort((a,b)=>a.t-b.t);
+  for(const r of sorted){
+    const p=r.desc.split("|");
+    if(p[2]==="LIST"){
+      const symName=p[4]||r.name+"の筋肉",baseKey=gymKey(r.name,symName),prev=latest[baseKey];
+      if(prev){
+        gymRefreshAutoDelist(prev,r.t);
+        // 上場中・同名再上場不可（運営廃止）の銘柄は二重上場として無視。自動廃止後だけ同名再上場できる
+        if(!prev.delisted||prev.delistKind!=="auto")continue;
+      }
+      // 報告できる時間帯（任意）: "開始時-終了時"（例 6-8 = 6:00〜7:59に報告可。22-2 のような深夜またぎも可）。なし・不正な値は時間帯なし
+      let winStart=null,winEnd=null;
+      const wm=/^(\d{1,2})-(\d{1,2})$/.exec(p[5]||"");
+      if(wm){const a=+wm[1],b=+wm[2];if(a>=0&&a<=23&&b>=1&&b<=24&&a!==b){winStart=a;winEnd=b;}}
+      const gen=(counts[baseKey]=(counts[baseKey]||0)+1),key=gymGenKey(r.name,symName,gen);
+      const inf={key,baseKey,gen,owner:r.name,name:symName,goal:+p[3]||0,listDate:gymDateStr(r.t),listTime:r.t,reports:{},reportTimes:{},winStart,winEnd,delisted:false,delistTime:null,delistKind:null,autoDelistTime:null,operatorDelistTime:null};
+      info[key]=inf;latest[baseKey]=inf;
+      gymRefreshAutoDelist(inf,r.t);
+    }else if(p[2]==="REPORT"&&p[3]){
+      // 整合性チェック: 上場済み・持ち主本人の銘柄のみ。報告日は記録時刻から決まる有効日と一致するものだけ有効
+      // （過去日・未来日の付け足し、時間帯外の報告、22:00以降の報告の遡り反映、自動廃止後の報告を無効化）
+      const inf=latest[gymKey(r.name,p[4])];
+      if(inf){
+        gymRefreshAutoDelist(inf,r.t);
+        if(!inf.delisted){
+          const eff=gymReportEffDate(inf,r.t);
+          if(eff&&p[3]===eff&&!inf.reports[eff]){inf.reports[eff]=true;inf.reportTimes[eff]=r.t;gymRefreshAutoDelist(inf,r.t);}
+        }
+      }
+    }else if(p[2]==="DELIST"){
+      // 上場廃止: BANK|GYM|DELIST|持ち主|銘柄名（運営PINを通った画面から記録される前提）
+      // 再上場後は新しい世代に効く。自動廃止済みの銘柄への運営廃止は、同名再上場不可への切り替えになる
+      const inf=latest[gymKey(p[3],p[4])];
+      if(inf&&inf.delistKind!=="operator"){
+        gymRefreshAutoDelist(inf,r.t);
+        const wasAuto=inf.delisted&&inf.delistKind==="auto";
+        inf.delisted=true;inf.delistKind="operator";inf.operatorDelistTime=r.t;
+        if(!wasAuto)inf.delistTime=r.t;
+      }
+    }
+  }
+  for(const key in info)gymRefreshAutoDelist(info[key],asOf);
+  return info;
+}
+function gymWindowLabel(inf){
+  return (inf&&inf.winStart!==null&&inf.winStart!==undefined)?inf.winStart+"時〜"+inf.winEnd+"時":null;
+}
+function gymCanReport(inf,now){
+  // 時間帯なしはいつでも報告可。時間帯ありは開始時ちょうど〜終了時の直前まで（深夜またぎ対応）
+  if(!inf||inf.winStart===null||inf.winStart===undefined)return true;
+  const h=(now||new Date()).getHours();
+  return inf.winStart<inf.winEnd?(h>=inf.winStart&&h<inf.winEnd):(h>=inf.winStart||h<inf.winEnd);
+}
+function gymCrosses22(inf){
+  // 22:00以降も報告できる時間帯か（例 20-23、22-2、23-2）
+  return !!(inf&&inf.winStart!==null&&inf.winStart!==undefined&&(inf.winStart>=inf.winEnd||inf.winEnd>22));
+}
+function gymReportEffDate(inf,t){
+  // 報告が何日分として数えられるか。22:00より前の報告はその日分。
+  // 22:00以降の報告は、その日の価格がすでに確定しているためその日分には数えない。
+  // ただし22時をまたぐ時間帯の銘柄では翌日分として数える（価格は翌日22:00に跳ね、翌日は売買停止）。
+  // 時間帯なし・22時までに終わる時間帯では、22:00以降の報告は無効（null）。
+  if(!inf||!t||!gymCanReport(inf,t))return null;
+  const mins=t.getHours()*60+t.getMinutes()+t.getSeconds()/60;
+  if(mins<22*60)return gymDateStr(t);
+  if(!gymCrosses22(inf))return null;
+  return gymDateStr(new Date(t.getFullYear(),t.getMonth(),t.getDate()+1));
+}
+function gymHaltReason(inf,now){
+  // その日の結果が確定した銘柄は、その日の22:00（価格反映）まで売買停止。
+  // 報告済みなら値上がり確定、22:00までに報告できる機会がもう無ければ報告なし（-4%）確定。
+  // 22:00以降は価格に反映済みなので停止しない。ただし22時をまたぐ時間帯で翌日分の報告が
+  // すでに出ている場合は、翌日の値上がりが確定しているため翌日22:00まで停止する。
+  if(!inf)return null;
+  now=now||new Date();
+  if(gymIsDelisted(inf,now))return inf.delistKind==="operator"?"上場廃止のため売買できません":"14日間報告がなかったため上場廃止となり売買できません";
+  const mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+  if(mins>=22*60){
+    const nx=gymDateStr(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1));
+    const rt=inf.reportTimes&&inf.reportTimes[nx];
+    if(inf.reports[nx]&&rt&&rt<=now)return "明日分の報告が出ているため明日の22:00まで売買停止";
+    return null;
+  }
+  const rt=inf.reportTimes&&inf.reportTimes[gymDateStr(now)];
+  if(inf.reports[gymDateStr(now)]&&(!rt||rt<=now))return "本日報告済みのため22:00まで売買停止";
+  // 今日22:00までにまだ報告できる時間があるか（時間帯なしは常にある）
+  let intervals;
+  if(inf.winStart===null||inf.winStart===undefined)intervals=[[0,1440]];
+  else if(inf.winStart<inf.winEnd)intervals=[[inf.winStart*60,inf.winEnd*60]];
+  else intervals=[[0,inf.winEnd*60],[inf.winStart*60,1440]]; // 深夜またぎ
+  const canStillReport=intervals.some(([a,b])=>Math.max(a,mins)<Math.min(b,22*60));
+  return canStillReport?null:"本日は報告なしが確定したため22:00まで売買停止";
+}
+function gymPrice(key,info,asOf){
+  asOf=asOf||new Date();
+  const inf=info&&info[key];
+  if(!inf)return 10;
+  // 上場廃止後は下限1タノに落とす（不正銘柄の益を残さない）。廃止前の時点では従来価格
+  if(gymIsDelisted(inf,asOf))return 1;
+  let price=10;
+  const start=new Date(inf.listDate+"T00:00:00");
+  for(let d=new Date(start);;d=new Date(d.getTime()+86400000)){
+    const boundary=new Date(d.getFullYear(),d.getMonth(),d.getDate(),22,0,0);
+    if(boundary>asOf)break;
+    if(boundary<=inf.listTime)continue; // 22:00以降に上場した銘柄は開始値10タノから始まる
+    const goal=Math.min(7,Math.max(1,inf.goal||3));
+    const up=Math.pow(1.05/Math.pow(0.96,7-goal),1/goal);
+    price*=inf.reports[gymDateStr(d)]?up:0.96;
+    if(price<1)price=1;
+  }
+  return price;
+}
+function bankState(name,rows,asOf){
+  asOf=asOf||new Date();
+  const depLots=[],loanLots=[],hold={SP:{units:0,cost:0},GOLD:{units:0,cost:0},BTC:{units:0,cost:0},NIKKEI:{units:0,cost:0},SPACE:{units:0,cost:0},HIBANK:{units:0,cost:0}};
+  let cashFlow=0;
+  const gymHold={},gymLotsState={},gymInfo=gymListings(rows,asOf);
+  const sorted=rows.filter(r=>r.name===name&&r.t&&r.t<=asOf&&(r.desc||"").startsWith("BANK|")).slice().sort((a,b)=>a.t-b.t);
+  for(const r of sorted){
+    const p=r.desc.split("|"),kind=p[1];
+    if(kind==="GYM"){
+      // タノジムの整合性チェック: 正しい形の売買記録だけを現金・保有に反映する。
+      // LIST/REPORT/DELIST等のnetは現金に影響させない（net改ざんを無効化）。
+      if(p[2]==="BUY"||p[2]==="SELL"){
+        const owner=p[3],symName=p[7]||(owner?owner+"の筋肉":"");
+        const inf=owner?gymFindListing(gymInfo,owner,symName,r.t):null;
+        const key=inf?inf.key:null;
+        const amt=+p[4],qty=+p[6];
+        let ok=!!inf&&r.t>=inf.listTime&&!gymIsDelisted(inf,r.t)
+          &&Number.isInteger(qty)&&qty>0&&qty%100===0&&Number.isInteger(amt)&&amt>0
+          &&(p[2]==="BUY"?r.net===-amt:r.net===amt)
+          &&(r.t<GYM_HALT_RULE_FROM||!gymHaltReason(inf,r.t));
+        if(ok){
+          const price=gymPrice(key,gymInfo,r.t);
+          const expect=p[2]==="BUY"?Math.ceil(qty*price):Math.floor(qty*price);
+          if(Math.abs(amt-expect)>1)ok=false;
+        }
+        if(ok&&p[2]==="SELL"){
+          const lots=gymLotsState[key]||[];
+          const sellable=lots.reduce((a,l)=>a+(l.t.getTime()+7*86400000<=r.t.getTime()?l.units:0),0);
+          if(qty>sellable)ok=false; // 保有数量と最低保有7日（FIFOロット）の範囲内のみ
+        }
+        if(ok){
+          cashFlow+=r.net;
+          if(!gymHold[key])gymHold[key]={units:0,cost:0,owner,name:symName,gen:inf.gen,listDate:inf.listDate};
+          const h=gymHold[key];
+          if(p[2]==="BUY"){
+            h.units+=qty;h.cost+=amt;
+            (gymLotsState[key]=gymLotsState[key]||[]).push({t:r.t,units:qty});
+          }else{
+            if(h.units>0)h.cost*=Math.max(0,(h.units-qty)/h.units);
+            h.units-=qty;if(h.units<0.5){h.units=0;h.cost=0;}
+            let u=qty;const lots=gymLotsState[key]||[];
+            while(u>0&&lots.length){const take=Math.min(u,lots[0].units);lots[0].units-=take;u-=take;if(lots[0].units<=0)lots.shift();}
+          }
+        }
+      }
+      continue;
+    }
+    cashFlow+=r.net||0;
+    if(kind==="DEP")depLots.push({t:r.t,principal:+p[2]||0});
+    else if(kind==="WDR"){let amt=+p[2]||0;while(amt>0&&depLots.length){const take=Math.min(amt,depLots[0].principal);depLots[0].principal-=take;amt-=take;if(depLots[0].principal<=0.0001)depLots.shift();}}
+    else if(kind==="LOAN")loanLots.push({t:r.t,principal:+p[2]||0});
+    else if(kind==="REPAY"){let amt=+p[2]||0;while(amt>0.0001&&loanLots.length){const lot=loanLots[0];const age=(r.t-lot.t)/86400000;const val=lot.principal*(1+BANK_LOAN_RATE*Math.max(0,age));if(amt>=val){amt-=val;loanLots.shift();}else{lot.principal-=amt/(1+BANK_LOAN_RATE*Math.max(0,age));amt=0;}}}
+    else if(kind==="BUY"&&hold[p[2]]){hold[p[2]].units+=+p[5]||0;hold[p[2]].cost+=+p[3]||0;}
+    else if(kind==="SELL"&&hold[p[2]]){const u=+p[5]||0;const h=hold[p[2]];if(h.units>0)h.cost*=Math.max(0,(h.units-u)/h.units);h.units=Math.max(0,h.units-u);if(h.units<0.000001){h.units=0;h.cost=0;}}
+  }
+  const depPrincipal=depLots.reduce((a,l)=>a+l.principal,0);
+  const dep=depLots.reduce((a,l)=>a+l.principal*(1+BANK_DEP_RATE*Math.max(0,(asOf-l.t)/86400000)),0);
+  const debt=loanLots.reduce((a,l)=>a+l.principal*(1+BANK_LOAN_RATE*Math.max(0,(asOf-l.t)/86400000)),0);
+  let inv=0;for(const s in hold)inv+=hold[s].units*bankPrice(s,asOf);
+  let gym=0;for(const o in gymHold)gym+=gymHold[o].units*gymPrice(o,gymInfo,asOf);
+  return {cashFlow,dep,depPrincipal,depInterest:dep-depPrincipal,debt,inv,hold,depLots,loanLots,gym,gymHold,gymInfo,gymLots:gymLotsState};
+}
+function bankWithdrawInterest(state,principal,when){
+  let amt=principal,interest=0;
+  for(const lot of state.depLots){if(amt<=0)break;const take=Math.min(amt,lot.principal);interest+=take*BANK_DEP_RATE*Math.max(0,(when-lot.t)/86400000);amt-=take;}
+  return Math.floor(interest);
+}
+
+const parseTime=s=>{const m=String(s||"").match(/(\d+)\/(\d+)\/(\d+)\s+(\d+):(\d+)(?::(\d+))?/);return m?new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)):null};
+const clean=line=>line.split(",").map(x=>x.replace(/^"|"$/g,"").trim());
+async function load(){
+  try{const r=await fetch(PIN_CSV+"&t="+Date.now());(await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1])pins[c[1]]=c[2];});}catch(e){}
+  try{const r=await fetch(BET_CSV+"&t="+Date.now());casinoNet={};bankRows=[];roomRows=[];
+    (await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1]){const desc=c[3]||"";
+      if(desc.startsWith("BANK|"))bankRows.push({t:parseTime(c[0]),name:c[1],net:+c[2]||0,desc});
+      else if(desc.startsWith("ROOM|"))roomRows.push({t:parseTime(c[0]),name:c[1],net:+c[2]||0,desc});
+      else casinoNet[c[1]]=(casinoNet[c[1]]||0)+(+c[2]||0)+keibaPayout(desc);}});}catch(e){}
+  try{
+    const res=await fetch(CSV_URL+"&t="+Date.now());
+    const attEvents=(await res.text()).trim().split(/\r?\n/).slice(1).map(l=>l.split(","))
+      .map(c=>({t:parseTime(c[0]),name:(c[1]||"").trim().replace(/（代理：.*）$/,""),type:(c[2]||"").trim()}))
+      .filter(e=>e.t&&e.name).sort((a,b)=>a.t-b.t);
+    const now=new Date(),open={},sessions={};
+    for(const e of attEvents){
+      if(e.type==="入室"){if(e.name in open&&e.t-open[e.name]>16*3600000){(sessions[e.name]=sessions[e.name]||[]).push([open[e.name],new Date(open[e.name].getTime()+16*3600000)]);delete open[e.name];}if(!(e.name in open))open[e.name]=e.t;}
+      else if(e.name in open){(sessions[e.name]=sessions[e.name]||[]).push([open[e.name],e.t]);delete open[e.name];}
+    }
+    for(const n in open)(sessions[n]=sessions[n]||[]).push([open[n],now]);
+    earned={};
+    for(const n in sessions){
+      let pay=0;const byDay={};
+      for(const [s,e0] of sessions[n]){
+        const e=new Date(Math.min(e0,s.getTime()+16*3600000));let cur=new Date(s);
+        while(cur<e){
+          const bounds=[6,10,24].map(h=>new Date(cur.getFullYear(),cur.getMonth(),cur.getDate(),h));
+          let segEnd=e;for(const b of bounds)if(b>cur&&b<segEnd)segEnd=b;
+          const day=cur.getFullYear()+"/"+(cur.getMonth()+1)+"/"+cur.getDate(),segH=(segEnd-cur)/3600000,before=byDay[day]||0;
+          const otH=Math.max(before+segH-8,0)-Math.max(before-8,0);
+          const morning=cur.getHours()>=6&&cur.getHours()<10;
+          pay+=(segH-otH)*1200*(morning?1.25:1)+otH*1200*1.5;
+          byDay[day]=before+segH;cur=segEnd;
+        }
+      }
+      earned[n]=Math.floor(pay);
+    }
+
+  }catch(e){}
+}
+function cashOf(n){const bk=bankState(n,bankRows);return Math.floor((earned[n]||0)+(casinoNet[n]||0)+bk.cashFlow);}
+async function verifyPin(n,pin){
+  if(!/^\d{4}$/.test(pin||""))return false;
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("tano-casino:"+n+":"+pin));
+  const h=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  return pins[n]===h;
+}
+// 記録は送信完了待ちで直列化（送信落ち防止。競馬・送金と同じ方式）
+let queue=Promise.resolve();
+function record(name,net,desc){
+  const run=()=>new Promise(resolve=>{
+    if(desc.startsWith("BANK|"))bankRows.push({t:new Date(),name,net,desc});
+    else roomRows.push({t:new Date(),name,net,desc});
+    const f=document.getElementById('ledgerform'),fr=document.getElementById('ledgerframe');
+    document.getElementById('lfname').value=name;
+    document.getElementById('lfnet').value=net;
+    document.getElementById('lfdesc').value=desc;
+    let done=false;const finish=()=>{if(!done){done=true;fr.onload=null;resolve();}};
+    fr.onload=finish;f.submit();setTimeout(finish,4000);
+  });
+  queue=queue.then(run,run);return queue;
+}
+const ready=load();
+return {MEMBERS,load,ready,cashOf,verifyPin,record,
+  get bankRows(){return bankRows;},get roomRows(){return roomRows;}};
+})();
+</script>
+<script>
+const APP_VERSION="2026-12-19-0500";
+async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
+setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
+</script>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -191,8 +683,11 @@ const ITEMS=[
 const WALL_COLORS=[['白',0xffffff],['ベージュ',0xe8dcc4],['グレー',0xb8bcc2],['木目風の茶',0xa97c50]];
 const FLOOR_COLORS=[['明るい木',0xffffff],['濃い木',0x9a6b45],['グレー',0x9aa0a6]];
 
-let balance=200000, layout=0;
-const owned=new Set(ITEMS.filter(i=>i.basic).map(i=>i.id));
+let balance=0, layout=0, wallIdx=0, floorIdx=0;
+let currentName=null, myName=null;           // currentName=見ている部屋 / myName=PIN確認済みの本人
+const editable=()=>!!myName&&myName===currentName;
+let owned=new Set(ITEMS.filter(i=>i.basic).map(i=>i.id));
+let itemState={};   // id -> {x,z,rot,color} 配置・色（台帳に記録）
 const groups={};   // id -> [Group]
 const wallMats=[], floorMats=[];
 
@@ -265,13 +760,42 @@ for(const item of ITEMS){
   }
 }
 function placeItem(item){
-  const [x,z]=item.pos[layout];
+  const st=itemState[item.id];
+  const [x,z]=st?[st.x,st.z]:item.pos[layout];
   groups[item.id].forEach((g,k)=>{
     const off=(item.off&&item.off[k])||[0,0];
-    g.position.x=x+off[0]; g.position.z=z+off[1];
-    g.rotation.y=g.userData.baseRy+(item.rot[layout]||0);
+    // 保存済み配置では中心位置にオフセットを回転させて足す
+    const r=st?st.rot:(item.rot[layout]||0);
+    const cos=Math.cos(r),sin=Math.sin(r);
+    g.position.x=x+off[0]*cos+off[1]*sin; g.position.z=z-off[0]*sin+off[1]*cos;
+    g.rotation.y=g.userData.baseRy+r;
     g.visible=owned.has(item.id);
   });
+  applyColor(item.id,st?st.color:0);
+}
+function captureState(id){
+  const item=ITEMS.find(i=>i.id===id),gs=groups[id];
+  if(!gs.length)return;
+  const off=(item.off&&item.off[0])||[0,0];
+  const r=gs[0].rotation.y-gs[0].userData.baseRy;
+  const cos=Math.cos(r),sin=Math.sin(r);
+  const prev=itemState[id]||{};
+  itemState[id]={x:gs[0].position.x-(off[0]*cos+off[1]*sin),
+                 z:gs[0].position.z-(-off[0]*sin+off[1]*cos),
+                 rot:r,color:prev.color||0};
+}
+// 台帳へ部屋の状態を記録（金額0。ドラッグ終了・回転・色替え・壁紙変更のたびに1回だけ）
+let saveTimer=null;
+function saveState(){
+  if(!editable())return;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    const parts=ITEMS.filter(i=>owned.has(i.id)).map(i=>{
+      const st=itemState[i.id]||{x:i.pos[layout][0],z:i.pos[layout][1],rot:i.rot[layout]||0,color:0};
+      return [i.id,Math.round(st.x*20),Math.round(st.z*20),Math.round(st.rot*1000),st.color||0].join(':');
+    }).join(';');
+    window.TanoData.record(myName,0,'ROOM|STATE|1|'+layout+'|'+wallIdx+'|'+floorIdx+'|'+parts);
+  },400);
 }
 function applyLayout(){
   for(const item of ITEMS) placeItem(item);
@@ -283,50 +807,88 @@ function renderShop(){
   let lastCat='';
   document.getElementById('items').innerHTML=ITEMS.map(item=>{
     const has=owned.has(item.id);
-    const label=has?'購入済み':(balance<item.price?'残高不足':'買う');
+    const label=has?'購入済み':(!editable()?'PINで編集':(balance<item.price?'残高不足':'買う'));
     const head=item.cat!==lastCat?`<div class="cat">${item.cat}</div>`:'';
     lastCat=item.cat;
     return head+`<div class="item"><span>${item.name}<br><span class="price">${item.price.toLocaleString()} タノ</span></span>`+
-      `<button data-buy="${item.id}" ${has||balance<item.price?'disabled':''}>${label}</button></div>`;
+      `<button data-buy="${item.id}" ${has||!editable()||balance<item.price?'disabled':''}>${label}</button></div>`;
   }).join('');
   document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy));
 }
-function buy(id){
+function synthSound(){
+  try{const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  [[880,0],[1320,0.13]].forEach(n=>{const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type='sine';o.frequency.value=n[0];const t=ctx.currentTime+n[1];
+  g.gain.setValueAtTime(0.001,t);g.gain.exponentialRampToValueAtTime(0.5,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.001,t+0.22);o.connect(g);g.connect(ctx.destination);
+  o.start(t);o.stop(t+0.25);});}catch(e){}
+}
+let cfResolve=null;
+function confirmPopup(title,amt){
+  document.getElementById('cf-title').textContent=title;
+  document.getElementById('cf-amt').textContent=amt;
+  document.getElementById('cf-overlay').style.display='flex';
+  return new Promise(r=>{cfResolve=r;});
+}
+document.getElementById('cf-go').onclick=()=>{document.getElementById('cf-overlay').style.display='none';if(cfResolve)cfResolve(true);};
+document.getElementById('cf-cancel').onclick=()=>{document.getElementById('cf-overlay').style.display='none';if(cfResolve)cfResolve(false);};
+let buying=false;
+async function buy(id){
+  if(buying)return;
   const item=ITEMS.find(i=>i.id===id);
   const msg=document.getElementById('msg');
   if(owned.has(id)) return;
+  if(!editable()){msg.textContent='自分の部屋をPINで開いてから買えます';return;}
   if(balance<item.price){msg.textContent='タノが足りません';return;}
-  balance-=item.price; owned.add(id); msg.textContent='';
-  placeItem(item); renderShop(); select(id);   // 新規購入分だけ初期位置に置き、既存家具の配置は保つ
+  buying=true;
+  const ok=await confirmPopup(item.name+'を購入',item.price.toLocaleString()+' タノ');
+  if(!ok){buying=false;return;}
+  msg.textContent='購入を送信中…（このまま待ってね）';
+  await window.TanoData.record(myName,-item.price,'BANK|ROOM|BUY|'+id+'|'+item.price);
+  balance=window.TanoData.cashOf(myName);
+  owned.add(id); msg.textContent='';
+  try{localStorage.setItem('tano-room-owned-'+myName,JSON.stringify([...owned]));}catch(e){}
+  delete itemState[id];
+  placeItem(item); captureState(id); renderShop(); renderRoomList(); select(id);
+  saveState();
+  synthSound();
+  const done=document.getElementById('cf-done');
+  document.getElementById('cf-done-sub').textContent=item.name+'　'+item.price.toLocaleString()+'タノ';
+  done.style.display='flex'; setTimeout(()=>{done.style.display='none';},1600);
+  buying=false;
 }
-document.getElementById('reset').onclick=()=>{
-  balance=200000; owned.clear();
-  ITEMS.filter(i=>i.basic).forEach(i=>owned.add(i.id));
-  document.getElementById('msg').textContent='';
-  select(null); applyLayout(); renderShop();
-};
 
 // 模様替えボタン
 const layoutBox=document.getElementById('layouts');
 layoutBox.innerHTML=LAYOUTS.map((n,i)=>`<button data-layout="${i}" class="${i===0?'on':''}">${n}</button>`).join('');
 layoutBox.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  if(!editable()){document.getElementById('msg').textContent='模様替えは自分の部屋をPINで開いてからできます';return;}
   layout=+b.dataset.layout;
   layoutBox.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
-  applyLayout(); updateHighlight();
+  itemState={}; applyLayout();
+  ITEMS.filter(i=>owned.has(i.id)).forEach(i=>captureState(i.id));
+  updateHighlight(); saveState();
 });
+function syncLayoutButtons(){
+  layoutBox.querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.layout===layout));
+}
 // 壁紙・床の色替え
-function swatches(elId,colors,mats){
+function swatches(elId,colors,mats,onPick){
   const box=document.getElementById(elId);
   box.innerHTML=colors.map(([n,c],i)=>
     `<button class="swatch ${i===0?'on':''}" title="${n}" style="background:#${c.toString(16).padStart(6,'0')}" data-i="${i}"></button>`).join('');
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-    const c=new THREE.Color(colors[+b.dataset.i][1]);
-    mats.forEach(m=>{if(m.color)m.color.copy(c);});
-    box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+    if(!editable()){document.getElementById('msg').textContent='壁紙・床の変更は自分の部屋をPINで開いてからできます';return;}
+    onPick(+b.dataset.i); saveState();
   });
+  return idx=>{
+    const c=new THREE.Color(colors[idx][1]);
+    mats.forEach(m=>{if(m.color)m.color.copy(c);});
+    box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.i===idx));
+  };
 }
-swatches('walls',WALL_COLORS,wallMats);
-swatches('floors',FLOOR_COLORS,floorMats);
+const applyWall=swatches('walls',WALL_COLORS,wallMats,i=>{wallIdx=i;applyWall(i);});
+const applyFloor=swatches('floors',FLOOR_COLORS,floorMats,i=>{floorIdx=i;applyFloor(i);});
 
 applyLayout(); renderShop();
 
@@ -382,7 +944,7 @@ let mode=null,px=0,py=0,downX=0,downY=0,dragOff=null,startPos=null;
 renderer.domElement.addEventListener('pointerdown',e=>{
   renderer.domElement.setPointerCapture(e.pointerId);
   px=downX=e.clientX; py=downY=e.clientY;
-  const id=pickItem(e);
+  const id=editable()?pickItem(e):null;
   if(id){
     select(id);
     const pt=floorPoint(e), bb=itemBox(id), c=bb.getCenter(new THREE.Vector3());
@@ -414,6 +976,10 @@ renderer.domElement.addEventListener('pointermove',e=>{
 function endPointer(e){
   // 何もない場所をクリック（ほぼ動かさず離す）で選択解除
   if(mode==='camera'&&Math.hypot(e.clientX-downX,e.clientY-downY)<6) select(null);
+  if(mode==='move'&&selected&&startPos){
+    const moved=groups[selected].some((g,k)=>Math.abs(g.position.x-startPos[k].x)>0.001||Math.abs(g.position.z-startPos[k].z)>0.001);
+    if(moved){captureState(selected);saveState();}
+  }
   mode=null;
 }
 renderer.domElement.addEventListener('pointerup',endPointer);
@@ -424,11 +990,10 @@ const PALETTE=[['赤',0xc0392b],['橙',0xe67e22],['黄',0xf1c40f],['緑',0x27ae6
 const selcolors=document.getElementById('selcolors');
 selcolors.innerHTML='<button class="resetcol" data-color="reset">元の色</button>'+
   PALETTE.map(([n,c])=>`<button data-color="${c}" title="${n}" style="background:#${c.toString(16).padStart(6,'0')}"></button>`).join('');
-selcolors.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-  if(!selected)return;
-  const target=b.dataset.color==='reset'?null:new THREE.Color(+b.dataset.color);
+function applyColor(id,color){
+  const target=color?new THREE.Color(color):null;
   const thsl={}; if(target)target.getHSL(thsl);
-  groups[selected].forEach(g=>g.traverse(m=>{
+  (groups[id]||[]).forEach(g=>g.traverse(m=>{
     if(!m.isMesh||!m.userData.origColor)return;
     if(!target){m.material.color.copy(m.userData.origColor);return;}
     const ohsl={}; m.userData.origColor.getHSL(ohsl);
@@ -438,6 +1003,14 @@ selcolors.querySelectorAll('button').forEach(b=>b.onclick=()=>{
       m.material.color.setHSL(thsl.h,Math.max(ohsl.s,0.35),ohsl.l);
     }
   }));
+}
+selcolors.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  if(!selected||!editable())return;
+  const color=b.dataset.color==='reset'?0:+b.dataset.color;
+  captureState(selected);
+  itemState[selected].color=color;
+  applyColor(selected,color);
+  saveState();
 });
 document.getElementById('rotate').onclick=()=>{
   if(!selected)return;
@@ -452,6 +1025,7 @@ document.getElementById('rotate').onclick=()=>{
   const shiftX=bb2.min.x<-2?-2-bb2.min.x:(bb2.max.x>2?2-bb2.max.x:0);
   const shiftZ=bb2.min.z<-2?-2-bb2.min.z:(bb2.max.z>2?2-bb2.max.z:0);
   groups[selected].forEach(g=>{g.position.x+=shiftX;g.position.z+=shiftZ;});
+  captureState(selected); saveState();
   updateHighlight();
 };
 document.getElementById('deselect').onclick=()=>select(null);
@@ -459,6 +1033,73 @@ renderer.domElement.addEventListener('wheel',e=>{
   e.preventDefault(); zoom=Math.min(6,Math.max(1.8,zoom+e.deltaY*0.003)); placeCamera();
 },{passive:false});
 
+// ---- 部屋の読み込み・名前選択・PIN・みんなの部屋 ----
+function roomTotalOf(name){
+  const ids=new Set(ITEMS.filter(i=>i.basic).map(i=>i.id));
+  for(const r of window.TanoData.bankRows){
+    if(r.name!==name)continue;
+    const p=(r.desc||'').split('|');
+    if(p[1]==='ROOM'&&p[2]==='BUY'&&ITEMS.some(i=>i.id===p[3]))ids.add(p[3]);
+  }
+  return ITEMS.filter(i=>ids.has(i.id)).reduce((a,i)=>a+i.price,0);
+}
+function loadRoom(name){
+  currentName=name;
+  document.getElementById('roomname').textContent=name+'の部屋';
+  document.getElementById('namesel').value=name;
+  owned=new Set(ITEMS.filter(i=>i.basic).map(i=>i.id));
+  for(const r of window.TanoData.bankRows){
+    if(r.name!==name)continue;
+    const p=(r.desc||'').split('|');
+    if(p[1]==='ROOM'&&p[2]==='BUY'&&ITEMS.some(i=>i.id===p[3]))owned.add(p[3]);
+  }
+  try{(JSON.parse(localStorage.getItem('tano-room-owned-'+name)||'[]')).forEach(id=>{if(ITEMS.some(i=>i.id===id))owned.add(id);});}catch(e){}
+  layout=0; wallIdx=0; floorIdx=0; itemState={};
+  const states=window.TanoData.roomRows.filter(r=>r.name===name&&(r.desc||'').startsWith('ROOM|STATE|'))
+    .sort((a,b)=>(a.t||0)-(b.t||0));
+  if(states.length){
+    const p=states[states.length-1].desc.split('|');
+    layout=Math.min(2,Math.max(0,+p[3]||0));
+    wallIdx=Math.min(WALL_COLORS.length-1,Math.max(0,+p[4]||0));
+    floorIdx=Math.min(FLOOR_COLORS.length-1,Math.max(0,+p[5]||0));
+    (p[6]||'').split(';').forEach(seg=>{
+      const q=seg.split(':');
+      if(q.length===5&&ITEMS.some(i=>i.id===q[0]))
+        itemState[q[0]]={x:+q[1]/20,z:+q[2]/20,rot:+q[3]/1000,color:+q[4]||0};
+    });
+  }
+  balance=window.TanoData.cashOf(name);
+  select(null);
+  applyWall(wallIdx); applyFloor(floorIdx); syncLayoutButtons();
+  applyLayout(); renderShop(); renderRoomList();
+  document.getElementById('whomsg').textContent=editable()?'編集できます（購入・配置変更OK）':'閲覧のみ（編集はPINが必要）';
+}
+function renderRoomList(){
+  const rows=window.TanoData.MEMBERS.map(n=>({n,total:roomTotalOf(n)}))
+    .sort((a,b)=>b.total-a.total);
+  document.getElementById('roomlist').innerHTML=rows.map(r=>
+    `<div class="rl${r.n===currentName?' me':''}"><span>${r.n}の部屋<br><span class="price">${r.total.toLocaleString()} タノ</span></span>`+
+    `<button data-room="${r.n}">${r.n===currentName?'表示中':'見に行く'}</button></div>`).join('');
+  document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>loadRoom(b.dataset.room));
+}
+(async()=>{
+  const sel=document.getElementById('namesel');
+  window.TanoData.MEMBERS.forEach(n=>{const o=document.createElement('option');o.value=o.textContent=n;sel.appendChild(o);});
+  sel.onchange=()=>loadRoom(sel.value);
+  document.getElementById('unlock').onclick=async()=>{
+    const n=sel.value,pin=document.getElementById('pin').value.trim();
+    const msg=document.getElementById('whomsg');
+    if(!/^\d{4}$/.test(pin)){msg.textContent='PINは4桁の数字で入力してね';return;}
+    if(!(await window.TanoData.verifyPin(n,pin))){msg.textContent='PINが違います';return;}
+    myName=n; localStorage.setItem('tanoue-lab-attendance-name',n);
+    document.getElementById('pin').value='';
+    loadRoom(n);
+  };
+  await window.TanoData.ready;
+  const q=new URLSearchParams(location.search).get('name');
+  const saved=localStorage.getItem('tanoue-lab-attendance-name');
+  loadRoom(window.TanoData.MEMBERS.includes(q)?q:(window.TanoData.MEMBERS.includes(saved)?saved:'大塚'));
+})();
 resize();
 renderer.setAnimationLoop(()=>renderer.render(scene,camera));
 </script>

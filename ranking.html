@@ -115,6 +115,8 @@
     font-size:11px;font-weight:900;line-height:1.25;box-shadow:0 10px 26px rgba(20,22,28,.35);border:2px solid #e8c96a}
   .back-float-icon{font-size:22px;line-height:1;margin-bottom:3px}
   .back-float:active{transform:scale(.96)}
+.facility-head{position:relative;cursor:pointer}
+.facility-arrow{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:rgba(27,35,52,.75);color:#e8c96a;border-radius:999px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:900}
 </style>
 </head>
 <body>
@@ -168,6 +170,66 @@
     </table>
   </section>
 
+  <section class="facility">
+    <div class="facility-head" data-facility="facility-room" role="button" tabindex="0" title="タップで開く" style="cursor:pointer;background:linear-gradient(90deg,rgba(16,20,36,.92) 0%,rgba(16,20,36,.72) 38%,rgba(16,20,36,.15) 70%,rgba(16,20,36,0) 100%),url('./room-town.jpg') center/cover;border-radius:12px;padding:18px 14px;margin:-6px -6px 14px">
+    <h2 style="color:#e8c96a">🏠 タノルーム <span style="background:#e63946;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;vertical-align:3px">NEW</span></h2>
+    <p class="cap" style="color:#e6ddc4;margin:0">家具を買って自分の部屋を作ろう。みんなの部屋も見に行けます</p>
+    <div class="facility-arrow" id="facility-room-arrow">▲</div>
+    </div>
+    <div class="facility-body" id="facility-room" style="display:block">
+    <p class="cap" id="room-top" style="margin:0 0 10px">部屋の総額トップを集計中…</p>
+    <a href="./room.html" style="display:block;text-align:center;background:linear-gradient(135deg,#8a5a44,#5d3a2a);color:#ffe9b8;border:1px solid #c89b6a;border-radius:12px;padding:16px;font-weight:900;font-size:17px;text-decoration:none">🏠 タノルームへ（家具ショップ・みんなの部屋）→</a>
+    <p class="cap" style="margin-top:10px">最初は椅子1脚だけの寂しい部屋から。家具は800タノから、全46点を揃えると686,300タノ。購入代金は手元タノから引かれます。</p>
+    </div>
+  </section>
+
+  <section class="facility">
+    <div class="facility-head" data-facility="facility-finance" role="button" tabindex="0" title="タップで開く" style="background:linear-gradient(90deg,rgba(246,243,236,.92) 0%,rgba(246,243,236,.75) 38%,rgba(246,243,236,.15) 70%,rgba(246,243,236,0) 100%),url('./finance-center.jpg') center/cover;border-radius:12px;padding:18px 14px;margin:-6px -6px 14px">
+    <h2>🏦 タノ金融センター</h2>
+    <p class="cap" style="margin:0">預金・投資・税金はこちら</p>
+    <div class="facility-arrow" id="facility-finance-arrow">▼</div>
+    </div>
+    <div class="facility-body" id="facility-finance" style="display:none">
+    <a href="./bank.html" style="display:block;text-align:center;background:#1b2334;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-bottom:10px">🏦 タノ銀行（預金・送金・融資）→</a>
+    <a href="./securities.html" style="display:block;text-align:center;background:#16215e;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-bottom:10px">📈 タノ証券（投資・チャート）→</a>
+    <a href="./tax.html" style="display:block;text-align:center;background:#3a2c08;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-bottom:10px">🏛 卒制基金（税金・シミュレーター）→</a>
+    </div>
+  </section>
+
+  <section class="facility">
+    <div class="facility-head" data-facility="facility-gym" role="button" tabindex="0" title="タップで開く" style="background:linear-gradient(90deg,rgba(20,16,12,.92) 0%,rgba(20,16,12,.75) 38%,rgba(20,16,12,.15) 70%,rgba(20,16,12,0) 100%),url('./gym.jpg') center/cover;border-radius:12px;padding:18px 14px;margin:-6px -6px 14px">
+    <h2 style="color:#f0a35e">💪 タノジム</h2>
+    <p class="cap" style="color:#e6d9c4;margin:0">継続目標に換筋。筋トレも早起きも、報告で価値が跳ね上がります</p>
+    <div class="facility-arrow" id="facility-gym-arrow">▼</div>
+    </div>
+    <div class="facility-body" id="facility-gym" style="display:none">
+    <a href="./gym.html" style="display:block;text-align:center;background:#241a10;color:#f0a35e;border:1px solid #6b4a1f;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-bottom:10px">💪 タノジム（筋トレ報告・換筋）→</a>
+    </div>
+  </section>
+
+  <section class="facility">
+    <div class="facility-head" data-facility="facility-casino" role="button" tabindex="0" title="タップで開く" id="casinoCityHead" style="cursor:pointer;background:linear-gradient(90deg,rgba(10,16,28,.88) 0%,rgba(10,16,28,.65) 38%,rgba(10,16,28,.15) 70%,rgba(10,16,28,0) 100%),url('./casino-city.jpg') center/cover;border-radius:12px;padding:18px 14px;margin:-6px -6px 14px">
+    <h2 style="color:#e8c96a">🎰 タノカジノシティ</h2>
+    <p class="cap" style="color:#e6ddc4;margin:0">タノを賭けて遊べます</p>
+    <div class="facility-arrow" id="facility-casino-arrow">▼</div>
+    </div>
+    <div class="facility-body" id="facility-casino" style="display:none">
+    <button id="cityOpenBtn" style="width:100%;background:#1b2334;color:#e8c96a;border:1px solid #b8912f;border-radius:12px;padding:12px;font-weight:900;font-family:inherit;cursor:pointer;margin-bottom:10px">🗺 カジノシティの完成図を見る</button>
+    <a href="./casino.html" style="display:block;text-align:center;background:#10261c;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none">🎰 TANOルーレット（24時間）→</a>
+    <a href="./tanokoro.html?v=5" style="display:block;text-align:center;background:#3a2c08;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-top:10px">🎲 たのころ（24時間）→</a>
+    <button id="tano-keiba-btn" onclick="const el=document.getElementById('tano-keiba');const open=el.style.display!=='none';el.style.display=open?'none':'block';this.textContent=open?'🐎 タノ競馬 ▼':'🐎 タノ競馬 ▲'" style="width:100%;background:#123524;color:#e8c96a;border:none;border-radius:12px;padding:14px;font-weight:900;font-size:16px;font-family:inherit;cursor:pointer;margin-top:10px">🐎 タノ競馬 ▼</button>
+    <div id="tano-keiba" style="display:none;background:#fffdf8;border:1px solid #e3d9bd;border-radius:14px;padding:14px;margin-top:10px">
+      <div style="font-weight:900;font-size:17px;margin-bottom:8px"><img src="./tra-logo.svg" alt="TRA" style="height:26px;vertical-align:middle;margin-right:8px">田上競馬場</div>
+      <img id="racecourseImg" src="./racecourse.jpg" alt="田上競馬場" style="width:100%;border-radius:10px;display:block;margin-bottom:12px">
+      <div style="display:flex;gap:8px">
+        <a href="./keiba.html" style="flex:1;text-align:center;background:#b8912f;color:#fff;border-radius:10px;padding:14px;font-weight:900;text-decoration:none"><span id="keiba-btn">投票所へ →</span></a>
+        <a href="./race.html" style="flex:1;text-align:center;background:#1b2334;color:#e8c96a;border-radius:10px;padding:14px;font-weight:900;text-decoration:none">観覧席へ →</a>
+      </div>
+    </div>
+    <p class="cap" style="margin-top:10px">※タノは研究室内だけの架空のポイントです。現金や景品との交換はできません。</p>
+    </div>
+  </section>
+
   <section>
     <h2>今がんばってます</h2>
     <p class="cap">獲得タノのグラフ（炎は残業中、紫がかった金は早朝中）</p>
@@ -197,43 +259,6 @@
   </section>
 
   <section>
-    <div style="background:linear-gradient(90deg,rgba(246,243,236,.92) 0%,rgba(246,243,236,.75) 38%,rgba(246,243,236,.15) 70%,rgba(246,243,236,0) 100%),url('./finance-center.jpg') center/cover;border-radius:12px;padding:18px 14px;margin:-6px -6px 14px">
-    <h2>🏦 タノ金融センター</h2>
-    <p class="cap" style="margin:0">預金・投資・税金はこちら</p>
-    </div>
-    <a href="./bank.html" style="display:block;text-align:center;background:#1b2334;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-bottom:10px">🏦 タノ銀行（預金・送金・融資）→</a>
-    <a href="./securities.html" style="display:block;text-align:center;background:#16215e;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-bottom:10px">📈 タノ証券（投資・チャート）→</a>
-    <a href="./tax.html" style="display:block;text-align:center;background:#3a2c08;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-bottom:10px">🏛 卒制基金（税金・シミュレーター）→</a>
-  </section>
-
-  <section>
-    <div style="background:linear-gradient(90deg,rgba(20,16,12,.92) 0%,rgba(20,16,12,.75) 38%,rgba(20,16,12,.15) 70%,rgba(20,16,12,0) 100%),url('./gym.jpg') center/cover;border-radius:12px;padding:18px 14px;margin:-6px -6px 14px">
-    <h2 style="color:#f0a35e">💪 タノジム</h2>
-    <p class="cap" style="color:#e6d9c4;margin:0">継続目標に換筋。筋トレも早起きも、報告で価値が跳ね上がります</p>
-    </div>
-    <a href="./gym.html" style="display:block;text-align:center;background:#241a10;color:#f0a35e;border:1px solid #6b4a1f;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-bottom:10px">💪 タノジム（筋トレ報告・換筋）→</a>
-  </section>
-
-  <section>
-    <div id="casinoCityHead" title="タップで街の完成図" style="cursor:pointer;background:linear-gradient(90deg,rgba(10,16,28,.88) 0%,rgba(10,16,28,.65) 38%,rgba(10,16,28,.15) 70%,rgba(10,16,28,0) 100%),url('./casino-city.jpg') center/cover;border-radius:12px;padding:18px 14px;margin:-6px -6px 14px">
-    <h2 style="color:#e8c96a">🎰 タノカジノシティ</h2>
-    <p class="cap" style="color:#e6ddc4;margin:0">タノを賭けて遊べます</p>
-    </div>
-    <a href="./casino.html" style="display:block;text-align:center;background:#10261c;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none">🎰 TANOルーレット（24時間）→</a>
-    <a href="./tanokoro.html?v=5" style="display:block;text-align:center;background:#3a2c08;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-top:10px">🎲 たのころ（24時間）→</a>
-    <button id="tano-keiba-btn" onclick="const el=document.getElementById('tano-keiba');const open=el.style.display!=='none';el.style.display=open?'none':'block';this.textContent=open?'🐎 タノ競馬 ▼':'🐎 タノ競馬 ▲'" style="width:100%;background:#123524;color:#e8c96a;border:none;border-radius:12px;padding:14px;font-weight:900;font-size:16px;font-family:inherit;cursor:pointer;margin-top:10px">🐎 タノ競馬 ▼</button>
-    <div id="tano-keiba" style="display:none;background:#fffdf8;border:1px solid #e3d9bd;border-radius:14px;padding:14px;margin-top:10px">
-      <div style="font-weight:900;font-size:17px;margin-bottom:8px"><img src="./tra-logo.svg" alt="TRA" style="height:26px;vertical-align:middle;margin-right:8px">田上競馬場</div>
-      <img id="racecourseImg" src="./racecourse.jpg" alt="田上競馬場" style="width:100%;border-radius:10px;display:block;margin-bottom:12px">
-      <div style="display:flex;gap:8px">
-        <a href="./keiba.html" style="flex:1;text-align:center;background:#b8912f;color:#fff;border-radius:10px;padding:14px;font-weight:900;text-decoration:none"><span id="keiba-btn">投票所へ →</span></a>
-        <a href="./race.html" style="flex:1;text-align:center;background:#1b2334;color:#e8c96a;border-radius:10px;padding:14px;font-weight:900;text-decoration:none">観覧席へ →</a>
-      </div>
-    </div>
-    <p class="cap" style="margin-top:10px">※タノは研究室内だけの架空のポイントです。現金や景品との交換はできません。</p>
-  </section>
-
-  <section>
     <h2>連勤記録</h2>
     <p class="cap">連続で研究室に来た日数。相棒は累計で来た日数で進化します。日付は朝6時で変わります（深夜0〜6時は前日分）（横スクロール）</p>
     <div class="streak-scroll" id="streaks"></div>
@@ -255,7 +280,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-17-0020";
+const APP_VERSION="2026-12-19-0500";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
@@ -1109,7 +1134,7 @@ document.querySelectorAll("a").forEach(a=>{if(a.href.includes("race.html")){a.st
 <div id="cityInfo" style="position:absolute;left:0;right:0;bottom:18px;text-align:center;color:#e8c96a;font-weight:900;font-size:14px;pointer-events:none;text-shadow:0 1px 4px #000"></div>
 </div>
 <script>
-(function(){var h=document.getElementById('casinoCityHead'),l=document.getElementById('cityLightbox'),img=document.getElementById('cityImg'),spots=document.getElementById('citySpots'),info=document.getElementById('cityInfo');
+(function(){var h=document.getElementById('cityOpenBtn'),l=document.getElementById('cityLightbox'),img=document.getElementById('cityImg'),spots=document.getElementById('citySpots'),info=document.getElementById('cityInfo');
 function cityFile(){var hr=new Date().getHours();return hr>=22||hr<6?'casino-city-closed.jpg':hr<16?'casino-city-complete.jpg':hr<19?'casino-city-evening.jpg':'casino-city-night.jpg';}
 var SP=[['ボートレース場',20,20,null],['田上競馬場',47,34,'./keiba.html'],['タノプール',11,52,null],['温泉',16,79,null],['ルーレット広場',53,63,'./casino.html'],['カジノ',82,40,'./tanokoro.html?v=5'],['金融センター',72,18,'./bank.html'],['卒制基金',64,49,'./tax.html'],['ゴルフ場',45,89,null],['ジャックホール',68,61,null],['ゼミ会館',42,56,null],['タノモンセンター',89,73,'mypage']];
 SP.forEach(function(sp){var b=document.createElement('button');b.textContent=sp[0];
@@ -1122,5 +1147,41 @@ if(h&&l){h.addEventListener('click',function(){if(img)img.src='./'+cityFile();in
 l.addEventListener('click',function(){l.style.display='none';});}})();
 </script>
 
+
+<script>
+// 施設セクションの折りたたみ（見出し画像がボタン）
+document.querySelectorAll('.facility-head').forEach(function(h){
+  function toggle(){
+    var body=document.getElementById(h.dataset.facility);
+    var arrow=document.getElementById(h.dataset.facility+'-arrow');
+    var open=body.style.display!=='none';
+    body.style.display=open?'none':'block';
+    if(arrow)arrow.textContent=open?'▼':'▲';
+  }
+  h.addEventListener('click',toggle);
+  h.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+});
+// 部屋の総額トップ（台帳の購入記録から集計。初期の椅子3,500タノ込み）
+(function(){
+  var PRICES={sofa:18000,sofalong:28000,sofacorner:60000,designsofa:45000,ottoman:6000,chair:9000,chairrelax:14000,designchair:16000,chairwood:3500,chaircushion:5000,deskchair:10000,stool:2500,bench:7000,table:5000,tableglass:9000,tablesquare:4000,tableround:12000,tabledining:20000,side:3000,sidedrawers:6000,desk:18000,deskcorner:35000,bookcase:18000,bookcaselow:9000,bookcasewide:28000,bookcasedoors:22000,cabinetbed:5000,tvstand:7000,tvstanddoors:12000,bedsingle:25000,beddouble:45000,bedbunk:60000,lamp:5000,lampsquare:6500,plant:3000,plantsmall:800,coatrack:4000,bear:1500,speaker:8000,fridge:20000,rug:3000,ruground:4500,rugsquare:2500,rugrounded:5500,tvset:40000,tvvintage:15000};
+  function update(){
+    try{
+      var owned={},el=document.getElementById('room-top');
+      if(!el||typeof bankRows==='undefined')return;
+      bankRows.forEach(function(r){
+        var p=(r.desc||'').split('|');
+        if(p[1]==='ROOM'&&p[2]==='BUY'&&PRICES[p[3]]){(owned[r.name]=owned[r.name]||{})[p[3]]=1;}
+      });
+      var best=null;
+      Object.keys(owned).forEach(function(n){
+        var total=3500+Object.keys(owned[n]).reduce(function(a,id){return a+(id==='chairwood'?0:PRICES[id]);},0);
+        if(!best||total>best.total)best={n:n,total:total};
+      });
+      el.textContent=best?('現在の部屋の総額トップ：'+best.n+'の部屋 '+best.total.toLocaleString()+'タノ'):'まだ誰も家具を買っていません。最初の一歩は800タノの小さい植物から。';
+    }catch(e){}
+  }
+  update();setInterval(update,10000);
+})();
+</script>
 </body>
 </html>
