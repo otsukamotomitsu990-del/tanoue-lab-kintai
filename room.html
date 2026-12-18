@@ -11,8 +11,8 @@ body{margin:0;font-family:"Zen Kaku Gothic New",sans-serif;background:#8a5a44;co
 header{padding:14px 18px 6px;color:#fff}
 h1{margin:0;font-size:22px}
 header p{margin:4px 0 0;font-size:13px;opacity:.9}
-#wrap{display:flex;gap:14px;padding:10px 14px 18px;flex-wrap:wrap}
-#view{flex:1 1 560px;min-height:520px;background:#a06a4e;border-radius:18px;overflow:hidden;position:relative}
+#wrap{display:flex;gap:14px;padding:10px 14px 18px;flex-wrap:wrap;align-items:flex-start}
+#view{flex:1 1 560px;height:min(76vh,720px);min-height:480px;background:#a06a4e;border-radius:18px;overflow:hidden;position:sticky;top:10px}
 #selbar{position:absolute;left:12px;bottom:12px;display:none;gap:8px;align-items:center;flex-wrap:wrap;max-width:92%;background:rgba(246,243,236,.95);border-radius:999px;padding:8px 10px 8px 16px;font-size:14px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 #selbar.show{display:flex}
 #clockbox{position:absolute;left:12px;top:12px;background:rgba(27,35,52,.72);color:#fff;border-radius:14px;padding:12px 18px 14px;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.25)}
@@ -25,7 +25,7 @@ header p{margin:4px 0 0;font-size:13px;opacity:.9}
 #stats .num{font-family:"Oswald","Archivo Narrow","Zen Kaku Gothic New",sans-serif;font-size:15px;font-weight:600;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:#e8c96a}
 #hint{position:absolute;left:12px;top:196px;background:rgba(27,35,52,.72);color:#fff;border-radius:12px;padding:8px 12px;font-size:12px;line-height:1.6;pointer-events:none;max-width:78%}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
-#shop{flex:0 1 300px;background:#f6f3ec;border-radius:18px;padding:16px}
+#shop{flex:0 1 300px;background:#f6f3ec;border-radius:18px;padding:16px;max-height:min(76vh,720px);overflow-y:auto;position:sticky;top:10px;box-sizing:border-box}
 #items{max-height:460px;overflow-y:auto;padding-right:4px}
 .cat{margin:14px 0 2px;font-size:13px;font-weight:700;color:#8a6d1f;letter-spacing:.1em}
 .cat:first-child{margin-top:0}
@@ -58,10 +58,15 @@ button:disabled{background:#d8d2c2;color:#8a8474;cursor:not-allowed}
 .swatch.on{border-color:#1b2334}
 #msg{min-height:20px;font-size:13px;color:#b03a2e;margin:10px 0 0}
 .note{font-size:12px;color:#6b675c;line-height:1.6}
+.soon{margin-top:16px;border:1.5px dashed #c9bfa5;border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.45)}
+.soon h3{margin:0 0 6px;font-size:14px}
+.soon h3 .tag{font-size:10px;font-weight:700;letter-spacing:.12em;color:#8a6d1f;border:1px solid #c9bfa5;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.soon p{margin:0 0 8px;font-size:12.5px;line-height:1.7;color:#4a463c}
+.soon button{width:100%;background:#efe9da;color:#8a8474;border:1px dashed #c9bfa5;padding:9px;font-size:13px;cursor:not-allowed}
 @media (max-width:640px){
 header{padding:10px 14px 2px}h1{font-size:18px}header p{font-size:11px}
 #wrap{padding:8px 10px 14px;gap:10px}
-#view{flex-basis:100%;min-height:58vh}
+#view{flex-basis:100%;height:58vh;min-height:58vh;position:relative;top:auto}
 #clockbox{left:8px;top:8px;padding:7px 11px 8px;border-radius:11px}
 #roomname{font-size:10px;margin-bottom:1px}
 #clock{font-size:28px}#clock .sec{font-size:15px}
@@ -71,7 +76,7 @@ header{padding:10px 14px 2px}h1{font-size:18px}header p{font-size:11px}
 #hint{left:8px;top:auto;bottom:8px;padding:5px 9px;font-size:10px;line-height:1.4;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:hintfade 1s ease 7s forwards}
 #hint br,#hint .hint2{display:none}
 #selbar{left:8px;bottom:8px;font-size:12px;padding:6px 8px 6px 12px}
-#shop{flex-basis:100%}
+#shop{flex-basis:100%;max-height:none;overflow:visible;position:static}
 }
 @keyframes hintfade{to{opacity:0;visibility:hidden}}
 #who{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:14px}
@@ -106,6 +111,9 @@ header{padding:10px 14px 2px}h1{font-size:18px}header p{font-size:11px}
 <div class="panel"><h3>壁紙</h3><div class="row" id="walls"></div></div>
 <div class="panel"><h3>床</h3><div class="row" id="floors"></div></div>
 <div class="panel"><h3>みんなの部屋</h3><div id="roomlist"></div></div>
+<div class="soon"><h3>これから<span class="tag">近日公開</span></h3>
+<p>家具の種類は今後も増えていく予定です。ゆくゆくは、Rhinoなどで自分で作った家具モデルをアップロードして、自分の部屋に置けるようにもなります。</p>
+<button type="button" disabled>自作家具をアップロード（準備中）</button></div>
 <p class="note">買った家具・配置・色は台帳に記録され、次に開いても残ります。購入代金は手元タノから引かれます（総資産には部屋の総額は含みません）。素材: Kenney Furniture Kit（CC0）</p></aside>
 </div>
 <div id="cf-overlay"><div id="cf-box"><div id="cf-title"></div><div id="cf-amt"></div>
