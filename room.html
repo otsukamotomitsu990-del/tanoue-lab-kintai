@@ -24,7 +24,7 @@ button{border:0;border-radius:999px;padding:6px 14px;background:#d8d2c2;color:#8
 <div id="wrap">
 <div id="view"></div>
 <aside id="shop"><h2>家具ショップ</h2><div id="items"></div>
-<p class="note">試作のため購入はできません。家具素材: Kenney Furniture Kit（CC0）</p></aside>
+<p class="note">試作のため購入はできません。素材: Kenney Furniture Kit / Mini Characters（CC0）</p></aside>
 </div>
 <script type="module">
 import * as THREE from 'three';
@@ -33,10 +33,11 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const ITEMS=[
  ['ソファ',8000],['本棚',6000],['コーヒーテーブル',3000],['ラウンジチェア',4500],
  ['観葉植物',1500],['フロアランプ',2500],['デスク',7000],['デスクチェア',4000],
- ['モニター',5500],['ラグ',2000],['テレビ',9000],['テレビ台',3500]
+ ['モニター',5500],['ラグ',2000],['テレビ',9000],['テレビ台',3500],
+ ['アバター着せ替え',3000]
 ];
 document.getElementById('items').innerHTML=ITEMS.map(([n,p])=>
- `<div class="item"><span>${n}<br><span class="price">${p.toLocaleString()} タノ</span></span><button disabled>買う</button></div>`).join('');
+ `<div class="item"><span>${n}<br><span class="price">${p.toLocaleString()} タノ${n==='アバター着せ替え'?'〜':''}</span></span><button disabled>買う</button></div>`).join('');
 
 const view=document.getElementById('view');
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0xa06a4e);
@@ -111,6 +112,22 @@ await put('lampRoundFloor',-1.7,0.05,0.55,0,1.6);
 await put('sideTable',0.05,0.05,-1.7,0,1.5);
 await put('plantSmall1',0.05,0.5,-1.7,0,1.6);
 
+// アバター（Kenney Mini Characters、待機モーション）
+const avatarGltf=await loader.loadAsync('room-assets/character-female-a.glb');
+const avatar=avatarGltf.scene;
+avatar.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});
+const avatarBox=new THREE.Box3().setFromObject(avatar);
+const avatarCenter=avatarBox.getCenter(new THREE.Vector3());
+// 元の高さ約0.78を約1.55にし、ソファ背もたれ（約0.78）の約2倍にする
+avatar.scale.setScalar(2.0);
+avatar.position.set(-0.55-avatarCenter.x*2.0,0.06-avatarBox.min.y*2.0,0.45-avatarCenter.z*2.0);
+avatar.rotation.y=0.65;
+scene.add(avatar);
+const mixer=new THREE.AnimationMixer(avatar);
+const idleClip=avatarGltf.animations.find(a=>a.name==='idle');
+if(idleClip) mixer.clipAction(idleClip).play();
+const clock=new THREE.Clock();
+
 let drag=false,px=0,py=0;
 renderer.domElement.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;});
 addEventListener('pointerup',()=>drag=false);
@@ -124,6 +141,9 @@ renderer.domElement.addEventListener('wheel',e=>{
 },{passive:false});
 
 resize();
-renderer.setAnimationLoop(()=>renderer.render(scene,camera));
+renderer.setAnimationLoop(()=>{
+  mixer.update(clock.getDelta());
+  renderer.render(scene,camera);
+});
 </script>
 </body></html>
