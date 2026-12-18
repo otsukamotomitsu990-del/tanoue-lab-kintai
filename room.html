@@ -167,16 +167,17 @@ for(const item of ITEMS){
     groups[item.id].push(g);
   }
 }
+function placeItem(item){
+  const [x,z]=item.pos[layout];
+  groups[item.id].forEach((g,k)=>{
+    const off=(item.off&&item.off[k])||[0,0];
+    g.position.x=x+off[0]; g.position.z=z+off[1];
+    g.rotation.y=g.userData.baseRy+(item.rot[layout]||0);
+    g.visible=owned.has(item.id);
+  });
+}
 function applyLayout(){
-  for(const item of ITEMS){
-    const [x,z]=item.pos[layout];
-    groups[item.id].forEach((g,k)=>{
-      const off=(item.off&&item.off[k])||[0,0];
-      g.position.x=x+off[0]; g.position.z=z+off[1];
-      g.rotation.y=g.userData.baseRy+(item.rot[layout]||0);
-      g.visible=owned.has(item.id);
-    });
-  }
+  for(const item of ITEMS) placeItem(item);
 }
 function renderShop(){
   document.getElementById('bal').textContent=balance.toLocaleString();
@@ -196,7 +197,7 @@ function buy(id){
   if(owned.has(id)) return;
   if(balance<item.price){msg.textContent='タノが足りません';return;}
   balance-=item.price; owned.add(id); msg.textContent='';
-  applyLayout(); renderShop(); select(id);
+  placeItem(item); renderShop(); select(id);   // 新規購入分だけ初期位置に置き、既存家具の配置は保つ
 }
 document.getElementById('reset').onclick=()=>{
   balance=50000; owned.clear();
