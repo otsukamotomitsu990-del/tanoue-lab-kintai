@@ -19,7 +19,11 @@ header p{margin:4px 0 0;font-size:13px;opacity:.9}
 #roomname{font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-size:12px;font-weight:700;letter-spacing:.32em;opacity:.85;margin-bottom:4px;transform:scaleY(1.15);transform-origin:left center}
 #clock{font-family:"Oswald","Archivo Narrow","Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;font-size:42px;font-weight:600;line-height:1.15;letter-spacing:.08em;font-variant-numeric:tabular-nums;transform:scaleY(1.15);transform-origin:left center}
 #clock .sec{font-size:22px;font-weight:500;opacity:.75;letter-spacing:.06em}
-#hint{position:absolute;left:12px;top:128px;background:rgba(27,35,52,.72);color:#fff;border-radius:12px;padding:8px 12px;font-size:12px;line-height:1.6;pointer-events:none;max-width:78%}
+#stats{margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.28);font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-size:12px;font-weight:700;letter-spacing:.14em;transform:scaleY(1.12);transform-origin:left center}
+#stats .row{display:flex;justify-content:space-between;gap:18px;line-height:1.7}
+#stats .label{opacity:.8}
+#stats .num{font-family:"Oswald","Archivo Narrow","Zen Kaku Gothic New",sans-serif;font-size:15px;font-weight:600;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:#e8c96a}
+#hint{position:absolute;left:12px;top:196px;background:rgba(27,35,52,.72);color:#fff;border-radius:12px;padding:8px 12px;font-size:12px;line-height:1.6;pointer-events:none;max-width:78%}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #shop{flex:0 1 300px;background:#f6f3ec;border-radius:18px;padding:16px}
 #shop h2{margin:0 0 10px;font-size:16px}
@@ -43,7 +47,7 @@ button:disabled{background:#d8d2c2;color:#8a8474;cursor:not-allowed}
 </head><body>
 <header><h1>タノルーム（試作）</h1><p>家具を買って、自分の部屋を作る。家具をタップしてドラッグで移動できます。</p></header>
 <div id="wrap">
-<div id="view"><div id="clockbox"><div id="roomname">大塚の部屋</div><div id="clock">--:--<span class="sec">:--</span></div></div><div id="hint">家具をタップで選択 → ドラッグで移動<br>何もない場所をドラッグで視点回転、ホイールで拡大</div><div id="selbar"><span id="selname"></span><button id="rotate">↻ 90°回転</button><button id="deselect">完了</button></div></div>
+<div id="view"><div id="clockbox"><div id="roomname">大塚の部屋</div><div id="clock">--:--<span class="sec">:--</span></div><div id="stats"><div class="row"><span class="label">所有タノ</span><span class="num" id="statbal">50,000</span></div><div class="row"><span class="label">部屋の総額</span><span class="num" id="stattotal">13,000</span></div></div></div><div id="hint">家具をタップで選択 → ドラッグで移動<br>何もない場所をドラッグで視点回転、ホイールで拡大</div><div id="selbar"><span id="selname"></span><button id="rotate">↻ 90°回転</button><button id="deselect">完了</button></div></div>
 <aside id="shop"><h2>家具ショップ</h2>
 <p id="balance">所持タノ <span id="bal">50,000</span></p>
 <div id="items"></div>
@@ -176,6 +180,8 @@ function applyLayout(){
 }
 function renderShop(){
   document.getElementById('bal').textContent=balance.toLocaleString();
+  document.getElementById('statbal').textContent=balance.toLocaleString();
+  document.getElementById('stattotal').textContent=ITEMS.filter(i=>owned.has(i.id)).reduce((a,i)=>a+i.price,0).toLocaleString();
   document.getElementById('items').innerHTML=ITEMS.map(item=>{
     const has=owned.has(item.id);
     const label=has?'購入済み':(balance<item.price?'残高不足':'買う');
