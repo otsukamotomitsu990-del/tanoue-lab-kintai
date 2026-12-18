@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>タノシューティング 試作3D</title>
+<style>body{margin:0;overflow:hidden;background:#111;font-family:sans-serif;color:#fff}
+#hud{position:fixed;inset:0;pointer-events:none}
+#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:26px;color:#ffd75e;text-shadow:0 0 6px #000}
+#info{position:absolute;top:14px;left:16px;font-size:20px;font-weight:700;text-shadow:0 2px 6px #000}
+#msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,14,24,.55);pointer-events:auto;text-align:center;padding:20px}
+button{font-size:20px;font-weight:800;padding:14px 36px;border:0;border-radius:999px;background:#e8c96a;color:#1b2334;cursor:pointer}
+.small{opacity:.9;font-size:14px;line-height:1.8}</style></head><body>
+<div id="hud"><div id="info">スコア 0　残り 60秒</div><div id="cross">＋</div>
+<div id="msg"><h1>🔫 タノシューティング（試作3D）</h1>
+<p class="small">クリックで開始。マウスで視点、WASD移動、クリックで射撃、Shiftダッシュ。<br>金色の的300点・赤100点。60秒スコアアタック。</p>
+<button id="start">スタート</button></div></div>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x2a2118);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,100);camera.position.set(0,1.65,6.5);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xfff3e0,0x5a4632,.75));
+const sun=new THREE.DirectionalLight(0xffe3b3,2.2);sun.position.set(7,9,3);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-12;sun.shadow.camera.right=12;sun.shadow.camera.top=12;sun.shadow.camera.bottom=-12;scene.add(sun);
+const warm=new THREE.PointLight(0xffc98a,18,14);warm.position.set(3.5,3.1,-2);scene.add(warm);
+// 木目テクスチャ（生成）
+function woodTex(base,streak){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
+ x.fillStyle=base;x.fillRect(0,0,512,512);
+ for(let i=0;i<8;i++){x.fillStyle=i%2?'rgba(0,0,0,.06)':'rgba(255,255,255,.05)';x.fillRect(0,i*64,512,64);
+  x.fillStyle='rgba(60,35,15,.55)';x.fillRect(0,i*64,512,2)}
+ for(let i=0;i<900;i++){x.strokeStyle='rgba('+streak+','+(Math.random()*.16)+')';x.beginPath();
+  const y=Math.random()*512;x.moveTo(0,y);x.bezierCurveTo(170,y+Math.random()*6-3,340,y+Math.random()*6-3,512,y);x.stroke()}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t}
+const floorTex=woodTex('#c99a68','90,55,25');floorTex.repeat.set(4,3);
+const M={
+ floor:new THREE.MeshStandardMaterial({map:floorTex,roughness:.55}),
+ wall:new THREE.MeshStandardMaterial({color:0xf3ede2,roughness:.95}),
+ ceil:new THREE.MeshStandardMaterial({color:0xb98a5e,roughness:.8}),
+ slat:new THREE.MeshStandardMaterial({map:woodTex('#a97c50','70,42,18'),roughness:.7}),
+ fabric:new THREE.MeshStandardMaterial({color:0xf6f1e7,roughness:1}),
+ green:new THREE.MeshStandardMaterial({color:0x8fb8a4,roughness:.9}),
+ wood:new THREE.MeshStandardMaterial({color:0xb08256,roughness:.6}),
+ dark:new THREE.MeshStandardMaterial({color:0x3a332c,roughness:.5}),
+ rug:new THREE.MeshStandardMaterial({color:0xf8f4ec,roughness:1}),
+ accent:new THREE.MeshStandardMaterial({color:0xd9905f,roughness:.9}),
+};
+function box(x,y,z,w,h,d,m,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+ o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o}
+function cyl(x,y,z,r,h,m,parent=scene){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,28),m);
+ o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o}
+// 部屋
+box(0,-.05,0,16,.1,12,M.floor);box(0,3.6,0,16,.12,12,M.ceil);
+box(0,1.8,-6,16,3.6,.25,M.wall);box(0,1.8,6,16,3.6,.25,M.wall);
+box(-8,1.8,0,.25,3.6,12,M.wall);box(8,1.8,0,.25,3.6,12,M.wall);
+// ルーバー壁
+for(let i=0;i<26;i++)box(-7.7,1.8,-4.6+i*.37,.14,3.6,.16,M.slat);
+// ソファ
+const sofa=new THREE.Group();sofa.position.set(-1.6,0,-3.4);scene.add(sofa);
+box(0,.42,0,3.6,.55,1.15,M.fabric,sofa);box(0,.95,-.48,3.6,.75,.28,M.fabric,sofa);
+box(-1.72,.72,0,.3,.75,1.15,M.fabric,sofa);box(1.72,.72,0,.3,.75,1.15,M.fabric,sofa);
+box(-.85,.78,.08,1.55,.22,.95,M.fabric,sofa);box(.85,.78,.08,1.55,.22,.95,M.fabric,sofa);
+box(-.7,1.02,-.3,.55,.55,.18,M.accent,sofa);box(.55,1.0,-.3,.5,.5,.18,M.green,sofa);
+box(1.15,.72,.15,.75,.08,1.0,M.accent,sofa);
+// ラグ＋ローテーブル
+box(-1.4,.02,-.9,5.4,.04,3.4,M.rug);
+cyl(-2.1,.32,-.9,.75,.07,M.fabric);cyl(-2.1,.15,-.9,.34,.3,M.wood);
+cyl(-.8,.26,-.55,.5,.06,M.fabric);cyl(-.8,.12,-.55,.24,.24,M.wood);
+box(-2.25,.4,-.95,.5,.05,.36,M.dark);cyl(-.8,.36,-.55,.16,.14,M.dark);
+// チェア×2
+function chair(x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
+ box(0,.48,0,.72,.1,.68,M.green,g);box(0,.95,-.34,.72,.85,.1,M.green,g);
+ for(const [lx,lz] of [[-.3,-.28],[.3,-.28],[-.3,.28],[.3,.28]])cyl(lx,.24,lz,.035,.48,M.wood,g);
+ box(-.4,.68,0,.07,.07,.6,M.wood,g);box(.4,.68,0,.07,.07,.6,M.wood,g)}
+chair(-4.6,-1.2,.7);chair(.6,-.6,-.9);
+// キッチンカウンター＋スツール
+box(5.6,.55,-3.6,3.6,1.1,1.1,M.fabric);box(5.6,1.14,-3.6,3.8,.08,1.3,M.wood);
+for(let i=0;i<12;i++)box(4.05+i*.28,.55,-3.02,.12,1.05,.06,M.slat);
+cyl(5.2,.62,-2.2,.34,.08,M.fabric);cyl(5.2,.3,-2.2,.05,.6,M.dark);cyl(5.2,.03,-2.2,.26,.05,M.dark);
+// 棚・壺・アート・照明
+box(-1.6,2.35,-5.8,2.6,.08,.4,M.wood);box(-2.85,2.7,-5.8,.08,.8,.4,M.wood);box(-.35,2.7,-5.8,.08,.8,.4,M.wood);
+cyl(-1.9,2.62,-5.8,.17,.45,M.fabric);cyl(-2.45,2.55,-5.8,.12,.32,M.accent);
+box(2.2,2.3,-5.85,1.3,1.5,.06,M.fabric);
+const art=new THREE.Mesh(new THREE.CircleGeometry(.34,32),M.accent);art.position.set(2.0,2.45,-5.8);scene.add(art);
+box(2.55,2.1,-5.8,.16,.7,.03,M.wood);
+cyl(3.5,3.25,-2,.05,.7,M.dark);
+const shade=new THREE.Mesh(new THREE.ConeGeometry(.42,.45,28,1,true),new THREE.MeshStandardMaterial({color:0x2e2a26,side:THREE.DoubleSide}));
+shade.position.set(3.5,2.85,-2);scene.add(shade);
+box(4.6,2.2,-5.8,.09,.4,.12,M.dark);
+// 天井開口（光）
+const sky=box(-.5,3.53,-1,3.4,.04,2.2,new THREE.MeshBasicMaterial({color:0xcfe8f2}));
+// 銃
+const gun=new THREE.Group();
+box(0,0,0,.09,.15,.55,new THREE.MeshStandardMaterial({color:0x2b2f36,roughness:.35,metalness:.5}),gun);
+const barrel=cyl(0,.05,-.45,.025,.4,M.dark,gun);barrel.rotation.x=Math.PI/2;
+gun.position.set(.27,-.25,-.6);camera.add(gun);scene.add(camera);
+// 的
+const targets=[],ray=new THREE.Raycaster();
+function spawn(){const gold=Math.random()<.18,s=gold?.3:.42;
+ const m=new THREE.Mesh(new THREE.SphereGeometry(s,28,20),
+  new THREE.MeshStandardMaterial({color:gold?0xffc93c:0xe74c3c,emissive:gold?0x8a5a00:0x5a0f08,roughness:.3}));
+ m.castShadow=true;m.position.set((Math.random()-.5)*12,1+Math.random()*1.9,-4.5+Math.random()*7);
+ m.userData={gold,vx:(Math.random()-.5)*2.6,vy:(Math.random()-.5)*1.5,t:Math.random()*9};scene.add(m);targets.push(m)}
+for(let i=0;i<6;i++)spawn();
+let score=0,time=60,playing=false,yaw=0,pitch=0;const keys={};
+const info=document.getElementById('info'),msg=document.getElementById('msg');
+document.getElementById('start').onclick=()=>{msg.style.display='none';playing=true;score=0;time=60;
+ renderer.domElement.requestPointerLock()};
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement){
+ yaw-=e.movementX*.0022;pitch=Math.max(-1.2,Math.min(1.2,pitch-e.movementY*.0022))}});
+addEventListener('keydown',e=>keys[e.code]=true);addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('mousedown',()=>{if(!playing||!document.pointerLockElement)return;gun.position.z=-.48;
+ ray.setFromCamera(new THREE.Vector2(0,0),camera);const hit=ray.intersectObjects(targets)[0];
+ if(hit){const t=hit.object;score+=t.userData.gold?300:100;scene.remove(t);
+  targets.splice(targets.indexOf(t),1);spawn()}});
+const clock=new THREE.Clock();
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
+ camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+ if(playing&&time>0){time-=dt;const sp=(keys.ShiftLeft?6.5:4)*dt;
+  const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+  if(keys.KeyW)camera.position.addScaledVector(f,sp);if(keys.KeyS)camera.position.addScaledVector(f,-sp);
+  if(keys.KeyD)camera.position.addScaledVector(r,sp);if(keys.KeyA)camera.position.addScaledVector(r,-sp);
+  camera.position.x=Math.max(-7.4,Math.min(7.4,camera.position.x));
+  camera.position.z=Math.max(-5.4,Math.min(5.4,camera.position.z));
+  if(time<=0){playing=false;document.exitPointerLock();msg.style.display='flex';
+   msg.querySelector('h1').textContent='終了！ スコア '+score}}
+ for(const t of targets){t.userData.t+=dt;t.position.x+=t.userData.vx*dt;
+  t.position.y+=Math.sin(t.userData.t*3)*dt*.8;if(Math.abs(t.position.x)>7)t.userData.vx*=-1}
+ gun.position.z+=(-.6-gun.position.z)*dt*14;
+ info.textContent='スコア '+score+'　残り '+Math.max(0,Math.ceil(time))+'秒';
+ renderer.render(scene,camera)}
+loop();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
