@@ -13,9 +13,20 @@ header p{margin:4px 0 0;font-size:13px;opacity:.9}
 canvas{display:block;width:100%;height:100%}
 #shop{flex:0 1 300px;background:#f6f3ec;border-radius:18px;padding:16px}
 #shop h2{margin:0 0 10px;font-size:16px}
+#balance{font-size:18px;font-weight:700;margin:0 0 12px}
+#balance span{color:#8a6d1f}
 .item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #e2dccc;font-size:14px}
 .price{font-weight:700;color:#8a6d1f}
-button{border:0;border-radius:999px;padding:6px 14px;background:#d8d2c2;color:#8a8474;font-weight:700;cursor:not-allowed}
+button{border:0;border-radius:999px;padding:6px 14px;background:#e8c96a;color:#1b2334;font-weight:700;cursor:pointer}
+button:disabled{background:#d8d2c2;color:#8a8474;cursor:not-allowed}
+.panel{margin-top:16px}
+.panel h3{margin:0 0 8px;font-size:14px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.row button{background:#fff;border:1px solid #d8d2c2;color:#1b2334;padding:6px 12px;font-size:13px}
+.row button.on{background:#1b2334;color:#fff}
+.swatch{width:34px;height:34px;border-radius:10px;padding:0;border:2px solid #d8d2c2}
+.swatch.on{border-color:#1b2334}
+#msg{min-height:20px;font-size:13px;color:#b03a2e;margin:10px 0 0}
 .note{font-size:12px;color:#6b675c;line-height:1.6}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
@@ -23,21 +34,57 @@ button{border:0;border-radius:999px;padding:6px 14px;background:#d8d2c2;color:#8
 <header><h1>タノルーム（試作）</h1><p>家具を買って、自分の部屋を作る。ドラッグで回転、ホイールで拡大。</p></header>
 <div id="wrap">
 <div id="view"></div>
-<aside id="shop"><h2>家具ショップ</h2><div id="items"></div>
-<p class="note">試作のため購入はできません。素材: Kenney Furniture Kit / Mini Characters（CC0）</p></aside>
+<aside id="shop"><h2>家具ショップ</h2>
+<p id="balance">所持タノ <span id="bal">50,000</span></p>
+<div id="items"></div>
+<p id="msg"></p>
+<div class="panel"><h3>模様替え</h3><div class="row" id="layouts"></div></div>
+<div class="panel"><h3>壁紙</h3><div class="row" id="walls"></div></div>
+<div class="panel"><h3>床</h3><div class="row" id="floors"></div></div>
+<div class="panel"><button id="reset">リセット</button></div>
+<p class="note">試作のため、購入はこの画面の中だけです。素材: Kenney Furniture Kit（CC0）</p></aside>
 </div>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
+// 家具: 名前、価格、モデル群（モデル名, 高さ, 向き, 拡大）、配置パターンごとの位置
+const LAYOUTS=['基本','くつろぎ','仕事部屋'];
 const ITEMS=[
- ['ソファ',8000],['本棚',6000],['コーヒーテーブル',3000],['ラウンジチェア',4500],
- ['観葉植物',1500],['フロアランプ',2500],['デスク',7000],['デスクチェア',4000],
- ['モニター',5500],['ラグ',2000],['テレビ',9000],['テレビ台',3500],
- ['アバター着せ替え',3000]
+ {id:'sofa',name:'ソファ',price:8000,basic:true,models:[['loungeSofa',0.05,Math.PI/2,1.7]],
+  pos:[[-1.55,-0.7],[-0.6,-1.5],[-1.55,0.9]],rot:[0,Math.PI/2,0]},
+ {id:'bookcase',name:'本棚',price:6000,models:[['bookcaseOpen',0.05,0,1.8],['books',0.55,0,1.6],['books',0.98,0,1.6]],
+  pos:[[0.75,-1.72],[1.6,-1.72],[-1.7,-1.4]],rot:[0,0,Math.PI/2],off:[[0,0],[-0.13,0.04],[0.15,0.04]]},
+ {id:'table',name:'コーヒーテーブル',price:3000,basic:true,models:[['tableCoffee',0.05,Math.PI/2,1.5]],
+  pos:[[-0.7,-0.4],[-0.6,-0.55],[-0.9,0.9]],rot:[0,0,0]},
+ {id:'chair',name:'ラウンジチェア',price:4500,models:[['loungeChair',0.05,Math.PI+0.5,1.6]],
+  pos:[[0.05,0.65],[0.55,-0.5],[-0.2,0.9]],rot:[0,-0.9,0.4]},
+ {id:'plant',name:'観葉植物',price:1500,models:[['pottedPlant',0.05,0,1.5]],
+  pos:[[-1.65,1.6],[1.65,-1.6],[1.65,1.6]],rot:[0,0,0]},
+ {id:'lamp',name:'フロアランプ',price:2500,models:[['lampRoundFloor',0.05,0,1.6]],
+  pos:[[-1.7,0.55],[-1.7,-1.6],[0.35,1.6]],rot:[0,0,0]},
+ {id:'desk',name:'デスク',price:7000,models:[['desk',0.05,Math.PI,1.9]],
+  pos:[[1.25,1.15],[1.35,0.9],[0.6,-1.55]],rot:[0,0,Math.PI]},
+ {id:'deskchair',name:'デスクチェア',price:4000,models:[['chairDesk',0.05,Math.PI,1.7]],
+  pos:[[1.25,0.45],[1.35,0.2],[0.6,-0.75]],rot:[0,0,Math.PI]},
+ {id:'monitor',name:'モニター',price:5500,models:[['computerScreen',0.78,Math.PI,1.5]],
+  pos:[[1.25,1.35],[1.35,1.1],[0.6,-1.75]],rot:[0,0,Math.PI]},
+ {id:'rug',name:'ラグ',price:2000,basic:true,models:[['rugRectangle',0.06,0,1.15]],
+  pos:[[-0.7,-0.4],[-0.6,-0.55],[-0.9,0.9]],rot:[0,0,0]},
+ {id:'tv',name:'テレビ',price:9000,models:[['televisionModern',0.58,0,1.5]],
+  pos:[[-0.55,-1.72],[-0.6,1.65],[-1.7,0.2]],rot:[0,Math.PI,Math.PI/2]},
+ {id:'tvstand',name:'テレビ台',price:3500,models:[['cabinetTelevision',0.05,0,1.7]],
+  pos:[[-0.55,-1.72],[-0.6,1.65],[-1.7,0.2]],rot:[0,Math.PI,Math.PI/2]},
+ {id:'side',name:'サイドテーブル',price:1800,models:[['sideTable',0.05,0,1.5],['plantSmall1',0.5,0,1.6]],
+  pos:[[0.05,-1.7],[0.45,-1.6],[1.6,-0.6]],rot:[0,0,0]},
 ];
-document.getElementById('items').innerHTML=ITEMS.map(([n,p])=>
- `<div class="item"><span>${n}<br><span class="price">${p.toLocaleString()} タノ${n==='アバター着せ替え'?'〜':''}</span></span><button disabled>買う</button></div>`).join('');
+const WALL_COLORS=[['白',0xffffff],['ベージュ',0xe8dcc4],['グレー',0xb8bcc2],['木目風の茶',0xa97c50]];
+const FLOOR_COLORS=[['明るい木',0xffffff],['濃い木',0x9a6b45],['グレー',0x9aa0a6]];
+
+let balance=50000, layout=0;
+const owned=new Set(ITEMS.filter(i=>i.basic).map(i=>i.id));
+const groups={};   // id -> [Group]
+const wallMats=[], floorMats=[];
 
 const view=document.getElementById('view');
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0xa06a4e);
@@ -78,8 +125,11 @@ async function load(name){
   o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});
   return o;
 }
-async function put(name,x,y,z,ry=0,s=1){
+async function put(name,x,y,z,ry=0,s=1,matList=null){
   const inner=await load(name);
+  if(matList) inner.traverse(m=>{
+    if(m.isMesh){m.material=m.material.clone(); matList.push(m.material);}
+  });
   const bb=new THREE.Box3().setFromObject(inner), c=bb.getCenter(new THREE.Vector3());
   inner.position.set(-c.x,-bb.min.y,-c.z);
   const o=new THREE.Group(); o.add(inner);
@@ -87,46 +137,80 @@ async function put(name,x,y,z,ry=0,s=1){
 }
 
 // 部屋: 床4x4、奥2面の壁（手前は開く）
-for(let i=0;i<4;i++) for(let j=0;j<4;j++) await put('floorFull',-1.5+i,0,1.5-j,0,1);
-// 奥壁（z=-2）: 窓入りを混ぜる
-await put('wall',-1.5,0,-2,0); await put('wallWindow',-0.5,0,-2,0);
-await put('wall',0.5,0,-2,0); await put('wallWindow',1.5,0,-2,0);
-// 左壁（x=-2）
-for(let j=0;j<4;j++) await put(j===1?'wallWindow':'wall',-2,0,1.5-j,Math.PI/2);
+for(let i=0;i<4;i++) for(let j=0;j<4;j++) await put('floorFull',-1.5+i,0,1.5-j,0,1,floorMats);
+await put('wall',-1.5,0,-2,0,1,wallMats); await put('wallWindow',-0.5,0,-2,0,1,wallMats);
+await put('wall',0.5,0,-2,0,1,wallMats); await put('wallWindow',1.5,0,-2,0,1,wallMats);
+for(let j=0;j<4;j++) await put(j===1?'wallWindow':'wall',-2,0,1.5-j,Math.PI/2,1,wallMats);
 
-// 家具
-await put('rugRectangle',-0.7,0.06,-0.4,0,1.15);
-await put('loungeSofa',-1.55,0.05,-0.7,Math.PI/2,1.7);      // 左壁沿い
-await put('tableCoffee',-0.7,0.05,-0.4,Math.PI/2,1.5);
-await put('loungeChair',0.05,0.05,0.65,Math.PI+0.5,1.6);
-await put('bookcaseOpen',0.75,0.05,-1.72,0,1.8);              // 奥壁沿い
-await put('books',0.62,0.55,-1.68,0,1.6);
-await put('books',0.9,0.98,-1.68,0,1.6);
-await put('cabinetTelevision',-0.55,0.05,-1.72,0,1.7);
-await put('televisionModern',-0.55,0.58,-1.72,0,1.5);
-await put('desk',1.25,0.05,1.15,Math.PI,1.9);                 // 手前右
-await put('computerScreen',1.25,0.78,1.35,Math.PI,1.5);
-await put('chairDesk',1.25,0.05,0.45,Math.PI,1.7);
-await put('pottedPlant',-1.65,0.05,1.6,0,1.5);
-await put('lampRoundFloor',-1.7,0.05,0.55,0,1.6);
-await put('sideTable',0.05,0.05,-1.7,0,1.5);
-await put('plantSmall1',0.05,0.5,-1.7,0,1.6);
+// 家具を全部作って、未購入は隠す
+for(const item of ITEMS){
+  groups[item.id]=[];
+  for(let k=0;k<item.models.length;k++){
+    const [name,y,ry,s]=item.models[k];
+    const g=await put(name,0,y,0,ry,s);
+    g.userData.baseRy=ry;
+    groups[item.id].push(g);
+  }
+}
+function applyLayout(){
+  for(const item of ITEMS){
+    const [x,z]=item.pos[layout];
+    groups[item.id].forEach((g,k)=>{
+      const off=(item.off&&item.off[k])||[0,0];
+      g.position.x=x+off[0]; g.position.z=z+off[1];
+      g.rotation.y=g.userData.baseRy+(item.rot[layout]||0);
+      g.visible=owned.has(item.id);
+    });
+  }
+}
+function renderShop(){
+  document.getElementById('bal').textContent=balance.toLocaleString();
+  document.getElementById('items').innerHTML=ITEMS.map(item=>{
+    const has=owned.has(item.id);
+    const label=has?'購入済み':(balance<item.price?'残高不足':'買う');
+    return `<div class="item"><span>${item.name}<br><span class="price">${item.price.toLocaleString()} タノ</span></span>`+
+      `<button data-buy="${item.id}" ${has||balance<item.price?'disabled':''}>${label}</button></div>`;
+  }).join('');
+  document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy));
+}
+function buy(id){
+  const item=ITEMS.find(i=>i.id===id);
+  const msg=document.getElementById('msg');
+  if(owned.has(id)) return;
+  if(balance<item.price){msg.textContent='タノが足りません';return;}
+  balance-=item.price; owned.add(id); msg.textContent='';
+  applyLayout(); renderShop();
+}
+document.getElementById('reset').onclick=()=>{
+  balance=50000; owned.clear();
+  ITEMS.filter(i=>i.basic).forEach(i=>owned.add(i.id));
+  document.getElementById('msg').textContent='';
+  applyLayout(); renderShop();
+};
 
-// アバター（Kenney Mini Characters、待機モーション）
-const avatarGltf=await loader.loadAsync('room-assets/character-female-a.glb');
-const avatar=avatarGltf.scene;
-avatar.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});
-const avatarBox=new THREE.Box3().setFromObject(avatar);
-const avatarCenter=avatarBox.getCenter(new THREE.Vector3());
-// 元の高さ約0.78を約1.55にし、ソファ背もたれ（約0.78）の約2倍にする
-avatar.scale.setScalar(2.0);
-avatar.position.set(-0.55-avatarCenter.x*2.0,0.06-avatarBox.min.y*2.0,0.45-avatarCenter.z*2.0);
-avatar.rotation.y=0.65;
-scene.add(avatar);
-const mixer=new THREE.AnimationMixer(avatar);
-const idleClip=avatarGltf.animations.find(a=>a.name==='idle');
-if(idleClip) mixer.clipAction(idleClip).play();
-const clock=new THREE.Clock();
+// 模様替えボタン
+const layoutBox=document.getElementById('layouts');
+layoutBox.innerHTML=LAYOUTS.map((n,i)=>`<button data-layout="${i}" class="${i===0?'on':''}">${n}</button>`).join('');
+layoutBox.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  layout=+b.dataset.layout;
+  layoutBox.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  applyLayout();
+});
+// 壁紙・床の色替え
+function swatches(elId,colors,mats){
+  const box=document.getElementById(elId);
+  box.innerHTML=colors.map(([n,c],i)=>
+    `<button class="swatch ${i===0?'on':''}" title="${n}" style="background:#${c.toString(16).padStart(6,'0')}" data-i="${i}"></button>`).join('');
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const c=new THREE.Color(colors[+b.dataset.i][1]);
+    mats.forEach(m=>{if(m.color)m.color.copy(c);});
+    box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  });
+}
+swatches('walls',WALL_COLORS,wallMats);
+swatches('floors',FLOOR_COLORS,floorMats);
+
+applyLayout(); renderShop();
 
 let drag=false,px=0,py=0;
 renderer.domElement.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;});
@@ -141,9 +225,6 @@ renderer.domElement.addEventListener('wheel',e=>{
 },{passive:false});
 
 resize();
-renderer.setAnimationLoop(()=>{
-  mixer.update(clock.getDelta());
-  renderer.render(scene,camera);
-});
+renderer.setAnimationLoop(()=>renderer.render(scene,camera));
 </script>
 </body></html>
