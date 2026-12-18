@@ -3,7 +3,7 @@
 <style>body{margin:0;overflow:hidden;background:#2b2e33;font-family:sans-serif;color:#fff}
 #label{position:fixed;left:18px;top:14px;font-size:18px;font-weight:700;text-shadow:0 2px 6px #000}
 #hint{position:fixed;left:18px;bottom:14px;font-size:13px;opacity:.85}</style></head><body>
-<div id="label">田上研究室 3Dモデル</div><div id="hint">ドラッグで回転 ／ ホイールで拡大</div>
+<div id="label">田上研究室 3Dモデル</div><div id="hint">ドラッグで回転 ／ ホイールで拡大</div><button id="wire" style="position:fixed;right:16px;top:14px;font-size:14px;font-weight:700;padding:9px 18px;border:0;border-radius:999px;background:#e8c96a;color:#1b2334;cursor:pointer">ワイヤーフレーム</button>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -113,6 +113,10 @@ addEventListener('wheel',e=>{dist=Math.max(13,Math.min(48,dist+e.deltaY*.02))});
 function loop(){requestAnimationFrame(loop);
  camera.position.set(Math.sin(pol)*Math.sin(az)*dist,Math.cos(pol)*dist,Math.sin(pol)*Math.cos(az)*dist);
  camera.lookAt(0,.4,0);renderer.render(scene,camera)}
+let wire=false;
+document.getElementById('wire').onclick=e=>{wire=!wire;
+ scene.traverse(o=>{if(o.isMesh&&o.material)o.material.wireframe=wire});
+ e.target.textContent=wire?'通常表示':'ワイヤーフレーム'};
 loop();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight)});
