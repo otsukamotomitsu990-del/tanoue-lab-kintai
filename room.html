@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>タノルーム（試作）</title>
+<style>
+body{margin:0;font-family:"Zen Kaku Gothic New",sans-serif;background:#8a5a44;color:#1b2334}
+header{padding:14px 18px 6px;color:#fff}
+h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;font-size:13px;opacity:.9}
+#wrap{display:flex;gap:14px;padding:10px 14px 18px;flex-wrap:wrap}
+#view{flex:1 1 560px;min-height:520px;background:#a06a4e;border-radius:18px;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+#shop{flex:0 1 300px;background:#f6f3ec;border-radius:18px;padding:16px}
+#shop h2{margin:0 0 10px;font-size:16px}
+.item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #e2dccc;font-size:14px}
+.price{font-weight:700;color:#8a6d1f}
+button{border:0;border-radius:999px;padding:6px 14px;background:#d8d2c2;color:#8a8474;font-weight:700;cursor:not-allowed}
+.note{font-size:12px;color:#6b675c;line-height:1.6}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<header><h1>タノルーム（試作）</h1><p>家具を買って、自分の部屋を作る。ドラッグで回転、ホイールで拡大。</p></header>
+<div id="wrap">
+<div id="view"></div>
+<aside id="shop"><h2>家具ショップ</h2><div id="items"></div>
+<p class="note">試作のため購入はできません。家具素材: Kenney Furniture Kit（CC0）</p></aside>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+const ITEMS=[
+ ['ソファ',8000],['本棚',6000],['コーヒーテーブル',3000],['ラウンジチェア',4500],
+ ['観葉植物',1500],['フロアランプ',2500],['デスク',7000],['デスクチェア',4000],
+ ['モニター',5500],['ラグ',2000],['テレビ',9000],['テレビ台',3500]
+];
+document.getElementById('items').innerHTML=ITEMS.map(([n,p])=>
+ `<div class="item"><span>${n}<br><span class="price">${p.toLocaleString()} タノ</span></span><button disabled>買う</button></div>`).join('');
+
+const view=document.getElementById('view');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xa06a4e);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+view.appendChild(renderer.domElement);
+
+let aspect=1, zoom=3.4;
+const camera=new THREE.OrthographicCamera(-1,1,1,-1,0.1,100);
+let yaw=Math.PI/4, pitch=0.62;
+function placeCamera(){
+  const d=18;
+  camera.position.set(Math.sin(yaw)*Math.cos(pitch)*d, Math.sin(pitch)*d, Math.cos(yaw)*Math.cos(pitch)*d);
+  camera.lookAt(0,0.35,0);
+  camera.left=-zoom*aspect; camera.right=zoom*aspect; camera.top=zoom; camera.bottom=-zoom;
+  camera.updateProjectionMatrix();
+}
+function resize(){
+  const w=view.clientWidth, h=Math.max(520,view.clientHeight);
+  renderer.setSize(w,h); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  aspect=w/h; placeCamera();
+}
+addEventListener('resize',resize);
+
+scene.add(new THREE.HemisphereLight(0xfff6e8,0x8a6a52,1.15));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);
+sun.position.set(5,9,4); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-5; sun.shadow.camera.right=5; sun.shadow.camera.top=5; sun.shadow.camera.bottom=-5;
+scene.add(sun);
+const fill=new THREE.DirectionalLight(0xdfeaff,0.5); fill.position.set(-6,4,-2); scene.add(fill);
+
+const loader=new GLTFLoader();
+const cache={};
+async function load(name){
+  if(!cache[name]) cache[name]=(await loader.loadAsync('room-assets/'+name+'.glb')).scene;
+  const o=cache[name].clone(true);
+  o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});
+  return o;
+}
+async function put(name,x,y,z,ry=0,s=1){
+  const inner=await load(name);
+  const bb=new THREE.Box3().setFromObject(inner), c=bb.getCenter(new THREE.Vector3());
+  inner.position.set(-c.x,-bb.min.y,-c.z);
+  const o=new THREE.Group(); o.add(inner);
+  o.position.set(x,y,z); o.rotation.y=ry; o.scale.setScalar(s); scene.add(o); return o;
+}
+
+// 部屋: 床4x4、奥2面の壁（手前は開く）
+for(let i=0;i<4;i++) for(let j=0;j<4;j++) await put('floorFull',-1.5+i,0,1.5-j,0,1);
+// 奥壁（z=-2）: 窓入りを混ぜる
+await put('wall',-1.5,0,-2,0); await put('wallWindow',-0.5,0,-2,0);
+await put('wall',0.5,0,-2,0); await put('wallWindow',1.5,0,-2,0);
+// 左壁（x=-2）
+for(let j=0;j<4;j++) await put(j===1?'wallWindow':'wall',-2,0,1.5-j,Math.PI/2);
+
+// 家具
+await put('rugRectangle',-0.7,0.06,-0.4,0,1.15);
+await put('loungeSofa',-1.55,0.05,-0.7,Math.PI/2,1.7);      // 左壁沿い
+await put('tableCoffee',-0.7,0.05,-0.4,Math.PI/2,1.5);
+await put('loungeChair',0.05,0.05,0.65,Math.PI+0.5,1.6);
+await put('bookcaseOpen',0.75,0.05,-1.72,0,1.8);              // 奥壁沿い
+await put('books',0.62,0.55,-1.68,0,1.6);
+await put('books',0.9,0.98,-1.68,0,1.6);
+await put('cabinetTelevision',-0.55,0.05,-1.72,0,1.7);
+await put('televisionModern',-0.55,0.58,-1.72,0,1.5);
+await put('desk',1.25,0.05,1.15,Math.PI,1.9);                 // 手前右
+await put('computerScreen',1.25,0.78,1.35,Math.PI,1.5);
+await put('chairDesk',1.25,0.05,0.45,Math.PI,1.7);
+await put('pottedPlant',-1.65,0.05,1.6,0,1.5);
+await put('lampRoundFloor',-1.7,0.05,0.55,0,1.6);
+await put('sideTable',0.05,0.05,-1.7,0,1.5);
+await put('plantSmall1',0.05,0.5,-1.7,0,1.6);
+
+let drag=false,px=0,py=0;
+renderer.domElement.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;});
+addEventListener('pointerup',()=>drag=false);
+addEventListener('pointermove',e=>{
+  if(!drag)return;
+  yaw-=(e.clientX-px)*0.005; pitch=Math.min(1.15,Math.max(0.25,pitch+(e.clientY-py)*0.004));
+  px=e.clientX;py=e.clientY;placeCamera();
+});
+renderer.domElement.addEventListener('wheel',e=>{
+  e.preventDefault(); zoom=Math.min(6,Math.max(1.8,zoom+e.deltaY*0.003)); placeCamera();
+},{passive:false});
+
+resize();
+renderer.setAnimationLoop(()=>renderer.render(scene,camera));
+</script>
+</body></html>
