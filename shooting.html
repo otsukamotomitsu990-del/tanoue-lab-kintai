@@ -26,7 +26,7 @@ const M={floor:flat(0xb9b4aa,.85),wall:flat(0xf4f1ea,.95),desk:flat(0xf0eee8,.55
  screen:new THREE.MeshStandardMaterial({color:0x16222e,emissive:0x33566e,emissiveIntensity:.8,roughness:.3})};
 // 図面座標: x 0..12.6（右）, y 0..12.6（下）→ three.js X=x-6.3, Z=y-6.3
 const X=x=>x-6.3, Z=y=>y-6.3;
-function box(x,y,z,w,h,d,m,parent=scene,r=0){const o=new THREE.Mesh(r>0?new RoundedBoxGeometry(w,h,d,2,r):new THREE.BoxGeometry(w,h,d),m);
+function box(x,y,z,w,h,d,m,parent=scene,r=0){const o=new THREE.Mesh(r>0?new RoundedBoxGeometry(w,d,h,2,r):new THREE.BoxGeometry(w,d,h),m);
  o.position.set(X(x),z,Z(y));o.castShadow=o.receiveShadow=true;parent.add(o);return o}
 function cyl(x,y,z,rad,h,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,h,24),m);
  o.position.set(X(x),z,Z(y));o.castShadow=o.receiveShadow=true;scene.add(o);return o}
