@@ -199,6 +199,21 @@
     </div>
   </section>
 
+
+  <section>
+    <button id="notify-toggle" style="width:100%;background:#eef0ff;color:#2b3170;border:2px solid #5865f2;border-radius:12px;padding:14px;font-weight:900;font-size:16px;font-family:inherit;cursor:pointer">🔔 出勤通知を受け取る <span style="background:#e63946;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;vertical-align:2px">NEW</span> ▼</button>
+    <div id="notify-panel" style="display:none;margin-top:14px">
+    <p class="cap" style="font-size:13.5px;line-height:1.9;color:#1b2334;margin:0 0 12px">誰かが研究室に出勤すると、<b>Discord</b>に「〇〇さんが出勤しました」と通知が届きます（退勤の通知はありません）。受け取り方は3ステップです。</p>
+    <ol style="font-size:13.5px;line-height:2;color:#1b2334;margin:0 0 12px;padding-left:22px">
+      <li>スマホに<b>Discord</b>アプリを入れて、アカウントを作る（無料）</li>
+      <li>下のボタンからDiscordサーバー「タノコイン」に参加する</li>
+      <li>「出勤通知」チャンネルを開き、チャンネル名をタップ→通知設定を<b>「すべてのメッセージ」</b>にする</li>
+    </ol>
+    <a id="discord-invite-link" href="https://discord.gg/VPTDrhdHbP" target="_blank" rel="noopener" style="display:block;text-align:center;background:#5865f2;color:#fff;border-radius:12px;padding:14px;font-weight:900;text-decoration:none">Discordサーバー「タノコイン」に参加する</a>
+    <p class="cap" style="margin-top:10px">通知が多すぎると感じたら、チャンネルの通知設定を「@mentionsのみ」やミュートに変えれば止められます。</p>
+    </div>
+  </section>
+
   <section class="facility">
     <div class="facility-head" data-facility="facility-room" role="button" tabindex="0" title="タップで開く" style="cursor:pointer;background:linear-gradient(90deg,rgba(16,20,36,.92) 0%,rgba(16,20,36,.72) 38%,rgba(16,20,36,.15) 70%,rgba(16,20,36,0) 100%),url('./room-town.jpg') center/cover;border-radius:12px;padding:18px 14px;margin:-6px -6px 14px">
     <h2 style="color:#e8c96a">🏠 タノルーム <span style="background:#e63946;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;vertical-align:3px">NEW</span></h2>
@@ -317,7 +332,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-19-1753";
+const APP_VERSION="2026-12-19-1822";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
@@ -1029,7 +1044,7 @@ async function loadIdeas() {
       { key: "上限", done: true, text: "対応済み！ルーレット赤黒・偶奇は上限10,000タノ、数字1点は1,000タノになりました" },
       { key: "売却", done: false, rejected: true, text: "見送り。売れるようにすると育てる意味が薄れてしまうため" },
       { key: "着せ替え", done: false, text: "検討中。いい案だね" },
-      { key: "スマートスピーカー", done: false, text: "一度、スマホへ通知が届く形で実装しましたが、通知サービスの仕様変更で現在は届いていません。別の方法（Discord）への移行を準備中です。通知は出勤したときだけで、退勤の通知は付けない予定です" },
+      { key: "スマートスピーカー", done: true, text: "実装済み！スピーカーの代わりに、Discordへ通知が届く形で実装しました。ランキングページの『🔔 出勤通知を受け取る』から参加できます。通知は出勤したときだけで、退勤の通知は付けていません" },
       { key: "コンペ", done: false, text: "検討中。入賞したときのご褒美の仕組みを考えています。みんなでタノを出し合って分け合う「タノプール」の構想も進めています" },
       { key: "オンライン対戦", done: false, text: "検討中。いい案だね。考えられる対戦は、タノジャックホール（ブラックジャックの全員が揃うテーブル）、タノプール（対戦ゲームにみんなで賭ける参加型ベット）、早押しクイズ、ポーカーなど。ただ「同時に」遊ぶには、全員の画面をつなぐ同時接続の仕組みが別途必要で、そこが一番の壁です。まずはタノプールみたいな、同時でなくても成立する形から模索しています" },
       { key: "勤怠忘れ", done: true, text: "実装済み！総資産ランキングのすぐ下に「打刻修正の申請」ボタンを付けました。名前・修正したい日時・入室／退室・理由とPINを送ってください。申請を受けたら運営が確認して直します（すぐには反映されません）" },
@@ -1229,6 +1244,16 @@ renderZemi();setInterval(renderZemi,5000);
   };
 })();
 // === 打刻修正の申請ここまで ===
+// === 出勤通知の案内 ===
+(function(){
+  const toggle=document.getElementById("notify-toggle"),panel=document.getElementById("notify-panel");
+  toggle.onclick=function(){
+    const open=panel.style.display!=="none";
+    panel.style.display=open?"none":"block";
+    this.innerHTML=open?'🔔 出勤通知を受け取る <span style="background:#e63946;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;vertical-align:2px">NEW</span> ▼':"🔔 出勤通知を受け取る ▲";
+  };
+})();
+// === 出勤通知の案内ここまで ===
 load(); loadIdeas();
 setInterval(load, 30000);
 setInterval(loadIdeas, 30000);
