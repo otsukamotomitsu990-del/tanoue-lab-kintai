@@ -684,7 +684,7 @@
       style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0;"></iframe>
 
     <script>
-const APP_VERSION="2026-12-14-1700";
+const APP_VERSION="2026-12-19-1430";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 checkVersion();setInterval(checkVersion,60000);
 
@@ -827,6 +827,20 @@ checkVersion();setInterval(checkVersion,60000);
           window.scrollTo(0, 0);
         }
 
+        /* 出勤通知（ntfy）：入室記録のときだけ、みんなのスマホへ通知を送る */
+        function notifyCheckin(name) {
+          if (!window.fetch) return;
+          var topic = "tano-checkin-"+"ebj9d0hgdagqfx0bywtnjobg";
+          try {
+            fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ topic: topic, title: '田上研究室 勤怠チェック',
+                message: name + 'さんが出勤しました',
+                priority: 4, tags: ['bell'],
+                click: 'https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/ranking.html' }) })
+              .catch(function () {});
+          } catch (e) {}
+        }
+
         function record(name, type) {
           if (submitting) return;
           try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
@@ -848,6 +862,8 @@ checkVersion();setInterval(checkVersion,60000);
           show(viewSending);
           window.scrollTo(0, 0);
           form.submit();
+          /* 3分ガードを通過した入室だけ通知（退室・二重記録では送らない） */
+          if (type === '入室') notifyCheckin(name);
           /* iframeの読み込み完了で完了画面へ。万一イベントが取れない場合も4秒で進む */
           fallbackTimer = setTimeout(function () { showDone(name, type, when); }, 4000);
           frame.onload = function () { showDone(name, type, when); };
