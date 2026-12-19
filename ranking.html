@@ -272,7 +272,7 @@
   </section>
 
   <section>
-    <h2 id="ideas-toggle" style="cursor:pointer;user-select:none">みんなのアイデア <span id="ideas-arrow" style="font-size:14px;color:var(--gold)">▶ タップで開く</span></h2>
+    <h2 id="ideas-toggle" style="cursor:pointer;user-select:none">みんなのアイデア <span id="ideas-badge" style="display:none;background:#e63946;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;vertical-align:2px">NEW</span> <span id="ideas-arrow" style="font-size:14px;color:var(--gold)">▶ タップで開く</span></h2>
     <div id="ideas-wrap" style="display:none">
     <p class="cap">投稿されたアイデアはここに一覧表示されます。</p>
     <div id="ideas" class="empty">読み込み中…</div>
@@ -283,6 +283,8 @@
       var open=w.style.display!=="none";
       w.style.display=open?"none":"block";
       a.textContent=open?"▶ タップで開く":"▼ タップで閉じる";
+      if(!open){var b=document.getElementById("ideas-badge");if(b)b.style.display="none";
+        if(window.__tanoIdeasSig)localStorage.setItem("tano-ideas-seen",window.__tanoIdeasSig);}
     };
     </script>
   </section>
@@ -315,7 +317,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-19-1415";
+const APP_VERSION="2026-12-19-1420";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
@@ -1032,6 +1034,25 @@ async function loadIdeas() {
       { key: "オンライン対戦", done: false, text: "検討中。いい案だね。考えられる対戦は、タノジャックホール（ブラックジャックの全員が揃うテーブル）、タノプール（対戦ゲームにみんなで賭ける参加型ベット）、早押しクイズ、ポーカーなど。ただ「同時に」遊ぶには、全員の画面をつなぐ同時接続の仕組みが別途必要で、そこが一番の壁です。まずはタノプールみたいな、同時でなくても成立する形から模索しています" },
       { key: "勤怠忘れ", done: true, text: "実装済み！総資産ランキングのすぐ下に「打刻修正の申請」ボタンを付けました。名前・修正したい日時・入室／退室・理由とPINを送ってください。申請を受けたら運営が確認して直します（すぐには反映されません）" },
     ];
+    // === アイデア未読バッジ（ニュース欄と同じ方式） ===
+    // 投稿一覧と運営返信（ANSWERS）の両方から指紋を作り、変わったらNEW
+    const sigSrc = JSON.stringify(rows.map(r => [r.t, r.name, r.idea])) +
+      JSON.stringify(ANSWERS.map(a => [a.key, !!a.done, !!a.rejected, a.text]));
+    let sigHash = 5381;
+    for (let i = 0; i < sigSrc.length; i++) sigHash = ((sigHash << 5) + sigHash + sigSrc.charCodeAt(i)) >>> 0;
+    const ideasSig = rows.length + ":" + ANSWERS.length + ":" + sigHash.toString(36);
+    window.__tanoIdeasSig = ideasSig;
+    const ideasBadge = document.getElementById("ideas-badge");
+    const ideasSeen = localStorage.getItem("tano-ideas-seen");
+    const ideasOpen = document.getElementById("ideas-wrap").style.display !== "none";
+    if (ideasSeen === null || ideasOpen) {
+      // 初回訪問は現在の状態を既読にして、全部NEWにならないようにする
+      localStorage.setItem("tano-ideas-seen", ideasSig);
+      if (ideasBadge) ideasBadge.style.display = "none";
+    } else if (ideasSeen !== ideasSig && ideasBadge && ideasBadge.style.display === "none") {
+      ideasBadge.style.display = "inline-block";
+      ideasBadge.animate([{transform:"scale(1)"},{transform:"scale(1.25)"},{transform:"scale(1)"}],{duration:900,iterations:Infinity});
+    }
     const answerFor = idea => ANSWERS.find(a => idea.includes(a.key));
     const sorted = rows.slice().sort((a,b) => {
       const da = answerFor(a.idea)?.done ? 0 : 1, db = answerFor(b.idea)?.done ? 0 : 1;
