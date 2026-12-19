@@ -365,7 +365,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-19-1430";
+const APP_VERSION="2026-12-19-1435";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
@@ -1077,7 +1077,7 @@ async function loadIdeas() {
       { key: "上限", done: true, text: "対応済み！ルーレット赤黒・偶奇は上限10,000タノ、数字1点は1,000タノになりました" },
       { key: "売却", done: false, rejected: true, text: "見送り。売れるようにすると育てる意味が薄れてしまうため" },
       { key: "着せ替え", done: false, text: "検討中。いい案だね" },
-      { key: "スマートスピーカー", done: false, text: "検討中。スピーカーの代わりに、スマホへ通知が届く形なら実装できそうです。もう少しお待ちください" },
+      { key: "スマートスピーカー", done: true, text: "実装済み！スピーカーの代わりに、スマホへ通知が届く形で実装しました。ランキングページの「🔔 出勤通知を受け取る」から購読できます（ntfyアプリが必要です）。通知は出勤したときだけで、退勤の通知は付けていません" },
       { key: "コンペ", done: false, text: "検討中。入賞したときのご褒美の仕組みを考えています。みんなでタノを出し合って分け合う「タノプール」の構想も進めています" },
       { key: "オンライン対戦", done: false, text: "検討中。いい案だね。考えられる対戦は、タノジャックホール（ブラックジャックの全員が揃うテーブル）、タノプール（対戦ゲームにみんなで賭ける参加型ベット）、早押しクイズ、ポーカーなど。ただ「同時に」遊ぶには、全員の画面をつなぐ同時接続の仕組みが別途必要で、そこが一番の壁です。まずはタノプールみたいな、同時でなくても成立する形から模索しています" },
       { key: "勤怠忘れ", done: true, text: "実装済み！総資産ランキングのすぐ下に「打刻修正の申請」ボタンを付けました。名前・修正したい日時・入室／退室・理由とPINを送ってください。申請を受けたら運営が確認して直します（すぐには反映されません）" },
