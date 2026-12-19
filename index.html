@@ -684,7 +684,7 @@
       style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0;"></iframe>
 
     <script>
-const APP_VERSION="2026-12-19-1430";
+const APP_VERSION="2026-12-19-1705";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 checkVersion();setInterval(checkVersion,60000);
 
@@ -827,17 +827,25 @@ checkVersion();setInterval(checkVersion,60000);
           window.scrollTo(0, 0);
         }
 
-        /* 出勤通知（ntfy）：入室記録のときだけ、みんなのスマホへ通知を送る */
+        /* 出勤通知（ntfy）：入室記録のときだけ、みんなのスマホへ通知を送る。
+           NFCでタップしてすぐ画面を閉じても届くよう、ページを離れても送信が
+           続く sendBeacon を優先し、使えない環境では keepalive 付き fetch。
+           パラメータはクエリ文字列で渡す（プリフライトなしの単純リクエスト） */
         function notifyCheckin(name) {
-          if (!window.fetch) return;
           var topic = "tano-checkin-"+"ebj9d0hgdagqfx0bywtnjobg";
+          var url = 'https://ntfy.sh/' + topic
+            + '?title=' + encodeURIComponent('田上研究室 勤怠チェック')
+            + '&priority=4&tags=bell'
+            + '&click=' + encodeURIComponent('https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/ranking.html');
+          var message = name + 'さんが出勤しました';
           try {
-            fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ topic: topic, title: '田上研究室 勤怠チェック',
-                message: name + 'さんが出勤しました',
-                priority: 4, tags: ['bell'],
-                click: 'https://otsukamotomitsu990-del.github.io/tanoue-lab-kintai/ranking.html' }) })
-              .catch(function () {});
+            if (navigator.sendBeacon && navigator.sendBeacon(url, message)) return;
+          } catch (e) {}
+          try {
+            if (window.fetch) {
+              fetch(url, { method: 'POST', body: message, keepalive: true })
+                .catch(function () {});
+            }
           } catch (e) {}
         }
 
