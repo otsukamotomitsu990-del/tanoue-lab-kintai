@@ -200,8 +200,9 @@
   </section>
 
   <section>
-    <button id="notify-toggle" style="width:100%;background:#fff8e6;color:#5c4a1a;border:2px solid #b8912f;border-radius:12px;padding:14px;font-weight:900;font-size:16px;font-family:inherit;cursor:pointer">🔔 出勤通知を受け取る <span style="background:#e63946;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;vertical-align:2px">NEW</span> ▼</button>
+    <button id="notify-toggle" style="width:100%;background:#fff8e6;color:#5c4a1a;border:2px solid #b8912f;border-radius:12px;padding:14px;font-weight:900;font-size:16px;font-family:inherit;cursor:pointer">🔔 出勤通知を受け取る <span style="background:#e63946;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;vertical-align:2px">調整中</span> ▼</button>
     <div id="notify-panel" style="display:none;margin-top:14px">
+    <div style="background:#fdecec;border:2px solid #e63946;border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:14px;line-height:1.8;color:#7a1f28;font-weight:900">⚠️ 現在、通知の仕組みを調整中のため、出勤通知は届いていません。復旧したらお知らせします。下の購読設定はそのまま残しておいて大丈夫です（復旧後にそのまま使えます）。</div>
     <p class="cap" style="font-size:13.5px;line-height:1.9;color:#1b2334;margin:0 0 12px">誰かが研究室に<b>出勤（入室）したタイミング</b>で、スマホに通知が届くようになりました。退室では通知されません。受け取りたい人は、下の手順で設定してください（1分ほどで終わります）。</p>
     <ol style="font-size:13.5px;line-height:1.9;color:#1b2334;margin:0 0 12px;padding-left:22px">
       <li>通知アプリ「<b>ntfy</b>」を入れる（無料）<br>
@@ -227,7 +228,7 @@
       toggle.onclick=function(){
         var open=panel.style.display!=="none";
         panel.style.display=open?"none":"block";
-        toggle.innerHTML=open?'🔔 出勤通知を受け取る <span style="background:#e63946;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;vertical-align:2px">NEW</span> ▼':'🔔 出勤通知を受け取る ▲';
+        toggle.innerHTML=open?'🔔 出勤通知を受け取る <span style="background:#e63946;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;vertical-align:2px">調整中</span> ▼':'🔔 出勤通知を受け取る <span style="background:#e63946;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;vertical-align:2px">調整中</span> ▲';
       };
       function copy(text){
         var msg=document.getElementById("notify-copy-msg");
@@ -365,7 +366,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-19-1440";
+const APP_VERSION="2026-12-19-1733";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
