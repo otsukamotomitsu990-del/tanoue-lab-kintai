@@ -207,7 +207,7 @@
       <li>通知アプリ「<b>ntfy</b>」を入れる（無料）<br>
         <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener" style="font-weight:900;color:#8a6d1f">iPhoneの方はこちら（App Store）</a> ／
         <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener" style="font-weight:900;color:#8a6d1f">Androidの方はこちら（Google Play）</a></li>
-      <li>アプリを開いて「＋（購読を追加）」を押し、下の<b>購読用URL</b>を貼り付ける<br>
+      <li>アプリを開いて「＋（購読を追加）」を押し、下の<b>購読用URL</b>を貼り付ける（「購読」と書いてありますが<b>お金はかかりません。無料</b>です）。「<b>Use another server</b>」のスイッチは<b>オフのまま</b>で大丈夫です<br>
         <span id="notify-url" style="display:block;word-break:break-all;background:#fff;border:1px solid #cbbd8f;border-radius:10px;padding:10px 12px;margin:8px 0;font-weight:900;font-size:13px"></span>
         <button id="notify-copy-url" style="background:#b8912f;color:#fff;border:none;border-radius:999px;padding:10px 18px;font-weight:900;font-family:inherit;cursor:pointer">購読用URLをコピー</button>
         <span id="notify-copy-msg" style="font-size:13px;margin-left:8px;color:#8a6d1f;font-weight:900"></span></li>
@@ -365,7 +365,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-19-1435";
+const APP_VERSION="2026-12-19-1440";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
