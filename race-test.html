@@ -27,6 +27,7 @@ button.sub{background:#fff;color:#1b2334;border:2px solid #1b2334;padding:10px 1
 #tools{position:fixed;right:10px;bottom:12px;z-index:6;display:flex;gap:8px}
 #tools button{padding:9px 14px;font-size:13px;background:rgba(27,35,52,.82)}
 #off{position:fixed;top:104px;left:50%;transform:translateX(-50%);background:#c0392b;color:#fff;font-weight:900;border-radius:999px;padding:6px 18px;display:none;z-index:5}
+#hit{position:fixed;top:142px;left:50%;transform:translateX(-50%);background:#e67e22;color:#fff;font-weight:900;border-radius:999px;padding:6px 18px;display:none;z-index:5}
 @media(max-width:560px){.box{min-width:96px;padding:8px 10px}.box .val{font-size:21px}#msg .big{font-size:52px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
@@ -37,12 +38,13 @@ button.sub{background:#fff;color:#1b2334;border:2px solid #1b2334;padding:10px 1
   <div class="box" style="text-align:right"><div class="label">SPEED</div><div class="val"><span id="speed">0</span><span style="font-size:13px"> km/h</span></div><div class="sub" id="lapinfo">1周タイムアタック</div></div>
 </div>
 <div id="off">コースアウト！減速中</div>
+<div id="hit">ぶつかった！</div>
 <div id="steer"><div id="left">◀</div><div id="right" class="r">▶</div></div>
 <div id="tools"><button id="tiltbtn" type="button">傾き操作</button><button id="resetbtn" type="button">やり直し</button></div>
 <div id="msg">
   <div class="card" id="startcard">
     <h1>🏁 タノグランプリ 試作</h1>
-    <p>加速は自動。画面の左／右を押してハンドルを切ります（PCは←→キー）。コースを外れると減速します。1周のタイムを競います。</p>
+    <p>加速は自動。画面の左／右を押してハンドルを切ります（PCは←→キー）。コースを外れると減速し、木やバリアに当たっても減速します。1周のタイムを競います。</p>
     <p id="loadmsg">モデル読み込み中…</p>
     <button id="startbtn" type="button" disabled>スタート</button>
   </div>
@@ -142,6 +144,7 @@ function fit(obj,targetLen){
   return obj;
 }
 const carGroup=new THREE.Group();scene.add(carGroup);
+const colliders=[]; // {x,z,r,last} 沿道オブジェクトの円形当たり判定
 let petMixer=null;
 async function build(){
   const [kart,pet,treeL,treeS,pylon,barR,barW,flag,stand,over,tent,cone]=await Promise.all([
@@ -161,24 +164,38 @@ async function build(){
   // 車＋相棒（後ろに乗せる）
   const car=fit(kart,2.6);carGroup.add(car);
   const petObj=fit(pet,1.05);petObj.position.set(0,.55,-.15);carGroup.add(petObj);
-  // 沿道オブジェクト
-  const place=(src,i,side,dist,len,rot=0)=>{
+  // 沿道オブジェクト（col指定で円形の当たり判定を記録。中心はモデルの実寸Boxから取る）
+  const place=(src,i,side,dist,len,rot=0,col=null)=>{
     const j=((i%SAMPLES)+SAMPLES)%SAMPLES,p=samples[j],t=tangents[j],n=new THREE.Vector3(-t.z,0,t.x);
     const o=fit(src.clone(true),len);
     o.position.x=p.x+n.x*side*dist;o.position.z=p.z+n.z*side*dist;
-    o.rotation.y=Math.atan2(t.x,t.z)+rot;scene.add(o);return o;
+    o.rotation.y=Math.atan2(t.x,t.z)+rot;scene.add(o);
+    if(col){
+      const c=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+      const th=o.rotation.y;
+      const dir=col.axis==='z'
+        ?new THREE.Vector3(Math.sin(th),0,Math.cos(th))   // ローカルZ軸のワールド方向
+        :new THREE.Vector3(Math.cos(th),0,-Math.sin(th)); // ローカルX軸のワールド方向
+      if(col.spread){ // 横長の物（バリア・ゲート柱）は2つの円で近似
+        [-1,1].forEach(s=>colliders.push({x:c.x+dir.x*col.spread*s,z:c.z+dir.z*col.spread*s,r:col.r,last:0}));
+      }else{
+        colliders.push({x:c.x,z:c.z,r:col.r,last:0});
+      }
+    }
+    return o;
   };
   for(let i=0;i<SAMPLES;i+=15){
     const side=(i/15)%2?1:-1;
-    place((i/15)%3?treeL:treeS,i+7,side,HALF+4+((i*37)%5),3.4+((i*13)%3)*.7);
+    const len=3.4+((i*13)%3)*.7;
+    place((i/15)%3?treeL:treeS,i+7,side,HALF+4+((i*37)%5),len,0,{r:len*.16}); // 幹の太さ相当（枝葉はすり抜け）
   }
-  for(let i=0;i<SAMPLES;i+=30){place(pylon,i,1,HALF+.9,.9);place(pylon,i+15,-1,HALF+.9,.9);}
-  for(let i=0;i<SAMPLES;i+=60){place(i%120?barR:barW,i+20,1,HALF+1.6,2.6);}
-  for(let i=0;i<8;i++)place(cone,i*3-9,1,HALF+1.2,.8);
-  place(flag,4,1,HALF+2.2,4.5);place(flag,4,-1,HALF+2.2,4.5);
-  place(stand,26,1,HALF+9,11,Math.PI);
-  place(tent,70,-1,HALF+8,6);place(tent,330,1,HALF+8,6);
-  place(over,0,0,0,13);
+  for(let i=0;i<SAMPLES;i+=30){place(pylon,i,1,HALF+.9,.9,0,{r:.32});place(pylon,i+15,-1,HALF+.9,.9,0,{r:.32});}
+  for(let i=0;i<SAMPLES;i+=60){place(i%120?barR:barW,i+20,1,HALF+1.6,2.6,0,{r:.52,spread:.73,axis:'x'});}
+  for(let i=0;i<8;i++)place(cone,i*3-9,1,HALF+1.2,.8,0,{r:.3});
+  place(flag,4,1,HALF+2.2,4.5,0,{r:.45});place(flag,4,-1,HALF+2.2,4.5,0,{r:.45});
+  place(stand,26,1,HALF+9,11,Math.PI,{r:4.6});
+  place(tent,70,-1,HALF+8,6,0,{r:2.6});place(tent,330,1,HALF+8,6,0,{r:2.6});
+  place(over,0,0,0,13,0,{r:.55,spread:5.9,axis:'x'}); // ゲートの両柱のみ（下は通れる）
   $('loadmsg').textContent='準備OK。左／右を押して走ろう！';
   $('startbtn').disabled=false;
 }
@@ -197,7 +214,7 @@ function reset(){
   pos.copy(samples[0]).addScaledVector(tangents[0],-4);
   heading=Math.atan2(tangents[0].x,tangents[0].z);
   speed=0;elapsed=0;progress=0;lastIdx=0;checkpoints.clear();
-  $('time').textContent='0:00.00';$('speed').textContent='0';$('off').style.display='none';
+  $('time').textContent='0:00.00';$('speed').textContent='0';$('off').style.display='none';$('hit').style.display='none';
   syncCar(0);
 }
 function nearestIdx(p,around){
@@ -208,6 +225,26 @@ function nearestIdx(p,around){
     if(dist<bd){bd=dist;bi=i;}
   }
   return{idx:bi,dist:Math.sqrt(bd)};
+}
+const CAR_R=.95; // カートの当たり半径
+let hitUntil=0;
+function resolveCollisions(now){
+  for(const c of colliders){
+    const dx=pos.x-c.x,dz=pos.z-c.z,min=c.r+CAR_R;
+    const d2=dx*dx+dz*dz;
+    if(d2>=min*min)continue;
+    const d=Math.sqrt(d2);
+    // 押し出し方向はオブジェクト中心→車。中心に重なったら進行方向の逆へ
+    const nx=d>.001?dx/d:-Math.sin(heading), nz=d>.001?dz/d:-Math.cos(heading);
+    pos.x=c.x+nx*min;pos.z=c.z+nz*min; // すり抜けず壁ずりになる
+    const vn=(Math.sin(heading)*nx+Math.cos(heading)*nz)*speed; // 法線方向の速度（負=接近中）
+    if(vn<0&&now-c.last>280){ // 衝突の瞬間だけ減速（押し続けても詰まらないよう下限あり）
+      c.last=now;
+      speed=Math.max(3.2,speed*.5);
+      hitUntil=now+700;$('hit').style.display='block';
+    }
+  }
+  if(now>hitUntil)$('hit').style.display='none';
 }
 function syncCar(dt){
   carGroup.position.copy(pos);
@@ -273,6 +310,7 @@ function loop(now){
     heading-=steer*1.55*dt*Math.min(1,speed/14)*(speed>1?1:speed);
     pos.x+=Math.sin(heading)*speed*dt;
     pos.z+=Math.cos(heading)*speed*dt;
+    resolveCollisions(now);
     // 進捗（周回判定）
     let d=near.idx-lastIdx;
     if(d>SAMPLES/2)d-=SAMPLES;if(d<-SAMPLES/2)d+=SAMPLES;
@@ -294,6 +332,7 @@ function loop(now){
   }else if(state==='goal'){
     speed=Math.max(0,speed-18*dt);
     pos.x+=Math.sin(heading)*speed*dt;pos.z+=Math.cos(heading)*speed*dt;
+    resolveCollisions(now);
   }
   syncCar(state==='ready'?0:dt);
   renderer.render(scene,camera);
