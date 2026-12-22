@@ -4,8 +4,9 @@
 <title>タノグランプリ 試作 | 田上研究室</title>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#87c5e8;color:#1b2334;font-family:'Zen Kaku Gothic New',sans-serif;overflow:hidden;touch-action:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:#87c5e8;color:#1b2334;font-family:'Zen Kaku Gothic New',sans-serif;overflow:hidden;touch-action:none;position:fixed;inset:0}
 #scene{position:fixed;inset:0}
 canvas{display:block}
 #hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:5}
@@ -13,22 +14,31 @@ canvas{display:block}
 .box .label{font-size:11px;color:#e8c96a;font-weight:900;letter-spacing:.12em}
 .box .val{font-size:26px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
 .box .sub{font-size:12px;color:#cfd8e6;font-variant-numeric:tabular-nums}
-#msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:10;text-align:center;padding:20px}
+#msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:10;text-align:center;padding:20px;pointer-events:none}
+#msg .card{pointer-events:auto}
 #msg .big{font-size:64px;font-weight:900;color:#fff;text-shadow:0 4px 0 rgba(27,35,52,.45)}
 #msg .card{background:rgba(255,253,248,.95);border:2px solid #b8912f;border-radius:18px;padding:20px 22px;max-width:420px}
 #msg h1{margin:0 0 6px;font-size:28px}
 #msg p{margin:6px 0;font-size:14px;line-height:1.7;color:#5c574a}
 button{font-family:inherit;font-weight:900;border:none;border-radius:999px;padding:13px 26px;font-size:16px;background:#1b2334;color:#e8c96a;cursor:pointer}
 button.sub{background:#fff;color:#1b2334;border:2px solid #1b2334;padding:10px 18px;font-size:14px}
-#steer{position:fixed;left:0;right:0;bottom:0;height:38%;display:flex;z-index:4}
-#steer div{flex:1;display:flex;align-items:flex-end;padding:18px;font-size:44px;color:rgba(255,255,255,.85);text-shadow:0 2px 6px rgba(0,0,0,.35);user-select:none;-webkit-user-select:none}
-#steer .r{justify-content:flex-end}
-#steer div.on{background:linear-gradient(to top,rgba(27,35,52,.28),transparent)}
-#tools{position:fixed;right:10px;bottom:12px;z-index:6;display:flex;gap:8px}
+#steer{position:fixed;left:0;right:0;bottom:0;height:46%;display:flex;z-index:4;touch-action:none}
+#steer>div{flex:1;position:relative;touch-action:none}
+#steer .pad{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));width:104px;height:104px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:44px;color:#fff;
+  background:rgba(27,35,52,.38);border:3px solid rgba(255,255,255,.75);
+  text-shadow:0 2px 6px rgba(0,0,0,.35);transition:background .06s,transform .06s;pointer-events:none}
+#left .pad{left:18px}
+#right .pad{right:18px}
+#steer>div.on{background:linear-gradient(to top,rgba(27,35,52,.22),transparent)}
+#steer>div.on .pad{background:rgba(232,201,106,.88);color:#1b2334;transform:scale(1.08)}
+#tools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:8px}
 #tools button{padding:9px 14px;font-size:13px;background:rgba(27,35,52,.82)}
 #off{position:fixed;top:104px;left:50%;transform:translateX(-50%);background:#c0392b;color:#fff;font-weight:900;border-radius:999px;padding:6px 18px;display:none;z-index:5}
 #hit{position:fixed;top:142px;left:50%;transform:translateX(-50%);background:#e67e22;color:#fff;font-weight:900;border-radius:999px;padding:6px 18px;display:none;z-index:5}
-@media(max-width:560px){.box{min-width:96px;padding:8px 10px}.box .val{font-size:21px}#msg .big{font-size:52px}}
+@media(max-width:560px){.box{min-width:96px;padding:8px 10px}.box .val{font-size:21px}#msg .big{font-size:52px}
+#steer .pad{width:92px;height:92px;font-size:40px}#left .pad{left:12px}#right .pad{right:12px}
+#tools button{padding:8px 11px;font-size:12px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
@@ -39,12 +49,12 @@ button.sub{background:#fff;color:#1b2334;border:2px solid #1b2334;padding:10px 1
 </div>
 <div id="off">コースアウト！減速中</div>
 <div id="hit">ぶつかった！</div>
-<div id="steer"><div id="left">◀</div><div id="right" class="r">▶</div></div>
+<div id="steer"><div id="left"><span class="pad">◀</span></div><div id="right"><span class="pad">▶</span></div></div>
 <div id="tools"><button id="tiltbtn" type="button">傾き操作</button><button id="resetbtn" type="button">やり直し</button></div>
 <div id="msg">
   <div class="card" id="startcard">
     <h1>🏁 タノグランプリ 試作</h1>
-    <p>加速は自動。画面の左／右を押してハンドルを切ります（PCは←→キー）。コースを外れると減速し、木やバリアに当たっても減速します。1周のタイムを競います。</p>
+    <p>加速は自動。画面下の◀▶ボタン（画面の左半分／右半分の長押しでもOK）でハンドルを切ります。PCは←→キー。コースを外れると減速し、木やバリアに当たっても減速します。1周のタイムを競います。横持ちがおすすめです。</p>
     <p id="loadmsg">モデル読み込み中…</p>
     <button id="startbtn" type="button" disabled>スタート</button>
   </div>
@@ -77,7 +87,13 @@ sun.position.set(60,90,30); sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;
 scene.add(sun);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+function fitCamera(){ // 縦持ちは横の視野が狭いのでFOVを広げてコースを見やすくする
+  camera.aspect=innerWidth/innerHeight;
+  camera.fov=camera.aspect<0.8?76:camera.aspect<1.2?68:62;
+  camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
+}
+addEventListener('resize',fitCamera);addEventListener('orientationchange',()=>setTimeout(fitCamera,60));
+fitCamera();
 
 // ===== コース定義（閉じたスプライン） =====
 const pts=[[0,-52],[30,-48],[48,-30],[44,-6],[54,16],[38,34],[14,30],[-2,46],[-28,42],[-46,24],[-36,2],[-50,-22],[-32,-42],[-12,-36]]
@@ -267,18 +283,49 @@ $('startbtn').onclick=startCount;
 $('againbtn').onclick=startCount;
 $('resetbtn').onclick=()=>{if(state==='run'||state==='goal')startCount();};
 
-// 入力: タップ左右＋キー＋傾き（任意）
-const keys={left:false,right:false};
-let tiltSteer=0,tiltOn=false;
-function bindSteer(el,key){
-  const on=e=>{e.preventDefault();keys[key]=true;el.classList.add('on');};
-  const off=e=>{e.preventDefault();keys[key]=false;el.classList.remove('on');};
-  el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);
-  el.addEventListener('pointercancel',off);el.addEventListener('pointerleave',off);
+// 入力: タッチ左右＋キー＋傾き（任意）
+// 指ごとにpointerIdで追跡し、指が左右の境目をスライドしても判定が切り替わる。
+// setPointerCaptureで指がボタン外へずれても追跡が切れない。左右同時押しも可。
+const keys={left:false,right:false};       // キーボード
+const touch={left:false,right:false};      // タッチ（指の現在位置から算出）
+const pointers=new Map();                  // pointerId -> 'left' | 'right'
+function refreshTouch(){
+  touch.left=[...pointers.values()].includes('left');
+  touch.right=[...pointers.values()].includes('right');
+  $('left').classList.toggle('on',touch.left||keys.left);
+  $('right').classList.toggle('on',touch.right||keys.right);
 }
-bindSteer($('left'),'left');bindSteer($('right'),'right');
-addEventListener('keydown',e=>{if(e.key==='ArrowLeft')keys.left=true;if(e.key==='ArrowRight')keys.right=true;});
-addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.left=false;if(e.key==='ArrowRight')keys.right=false;});
+function sideOf(e){return e.clientX<innerWidth/2?'left':'right';}
+function bindSteer(el){
+  el.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    try{el.setPointerCapture(e.pointerId);}catch(_){}
+    pointers.set(e.pointerId,sideOf(e));refreshTouch();
+    if(navigator.vibrate)navigator.vibrate(8);
+  });
+  el.addEventListener('pointermove',e=>{
+    if(!pointers.has(e.pointerId))return;
+    e.preventDefault();
+    const s=sideOf(e);
+    if(pointers.get(e.pointerId)!==s){pointers.set(e.pointerId,s);refreshTouch();}
+  });
+  const off=e=>{if(pointers.delete(e.pointerId))refreshTouch();};
+  el.addEventListener('pointerup',off);
+  el.addEventListener('pointercancel',off);
+}
+bindSteer($('left'));bindSteer($('right'));
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'){keys.left=true;refreshTouch();}
+  if(e.key==='ArrowRight'){keys.right=true;refreshTouch();}
+});
+addEventListener('keyup',e=>{
+  if(e.key==='ArrowLeft'){keys.left=false;refreshTouch();}
+  if(e.key==='ArrowRight'){keys.right=false;refreshTouch();}
+});
+addEventListener('blur',()=>{pointers.clear();keys.left=keys.right=false;refreshTouch();});
+// 長押しのコンテキストメニュー／ピンチズーム抑止
+addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('gesturestart',e=>e.preventDefault());
 $('tiltbtn').onclick=async()=>{
   try{
     if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){
@@ -291,7 +338,8 @@ $('tiltbtn').onclick=async()=>{
 };
 addEventListener('deviceorientation',e=>{
   if(!tiltOn||e.gamma==null)return;
-  tiltSteer=THREE.MathUtils.clamp(e.gamma/22,-1,1);
+  const g=THREE.MathUtils.clamp(e.gamma/22,-1,1);
+  tiltSteer=Math.abs(g)<.08?0:g; // 遊び（デッドゾーン）
 });
 
 let prev=performance.now();
@@ -300,14 +348,18 @@ function loop(now){
   const dt=Math.min(.05,(now-prev)/1000);prev=now;
   if(state==='run'){
     elapsed=now-startAt;
-    const input=(keys.right?1:0)-(keys.left?1:0)+(tiltOn?tiltSteer:0);
-    steer+=(THREE.MathUtils.clamp(input,-1,1)-steer)*Math.min(1,dt*7);
+    const input=((keys.right||touch.right)?1:0)-((keys.left||touch.left)?1:0)+(tiltOn?tiltSteer:0);
+    const targetSteer=THREE.MathUtils.clamp(input,-1,1);
+    // 切るときは素早く、指を離したらさらに速く中央へ戻す
+    steer+=(targetSteer-steer)*Math.min(1,dt*(targetSteer===0?16:11));
     const near=nearestIdx(pos,lastIdx);
     const offTrack=near.dist>HALF;
     $('off').style.display=offTrack?'block':'none';
     const target=offTrack?OFFV:MAXV*(1-Math.abs(steer)*.18);
     speed+=(target-speed)*Math.min(1,dt*(speed<target?.55:1.6));
-    heading-=steer*1.55*dt*Math.min(1,speed/14)*(speed>1?1:speed);
+    // タッチ端末は少し効きを強く（指の切り返しがキーより遅いため）
+    const steerRate=matchMedia('(pointer:coarse)').matches?1.85:1.6;
+    heading-=steer*steerRate*dt*Math.min(1,speed/11)*(speed>1?1:speed);
     pos.x+=Math.sin(heading)*speed*dt;
     pos.z+=Math.cos(heading)*speed*dt;
     resolveCollisions(now);
