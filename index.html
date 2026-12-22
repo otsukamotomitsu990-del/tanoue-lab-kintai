@@ -684,7 +684,9 @@
       style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0;"></iframe>
 
     <script>
-const APP_VERSION="2026-12-19-1812";
+const APP_VERSION="2026-12-22-1850";
+// 運営承認済みの打刻修正（ranking.html等と同期。入室中判定にも反映する）
+var APPROVED_CORRECTIONS=[{t:"2026/12/21 15:30",name:"川中",type:"入室"},{t:"2026/12/21 19:00",name:"中村い",type:"入室"}];
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 checkVersion();setInterval(checkVersion,60000);
 
@@ -798,6 +800,7 @@ checkVersion();setInterval(checkVersion,60000);
                 var c = line.split(',');
                 if (c[1] === currentName) { lastType = c[2]; lastAt = new Date(c[0].replace(/\//g, '-')).getTime(); }
               });
+              APPROVED_CORRECTIONS.forEach(function (corr) { var ct = new Date(corr.t.replace(/\//g, '-')).getTime(); if (corr.name === currentName && ct > lastAt) { lastType = corr.type; lastAt = ct; } });
               var working = lastType === '入室' && Date.now() - lastAt < 16 * 3600 * 1000;
               if (working) {
                 btnIn.disabled = true;
@@ -934,6 +937,7 @@ checkVersion();setInterval(checkVersion,60000);
                 var c = line.split(',');
                 if (c[1] === currentName) { lastType = c[2]; lastAt = new Date(c[0].replace(/\//g, '-')).getTime(); }
               });
+              APPROVED_CORRECTIONS.forEach(function (corr) { var ct = new Date(corr.t.replace(/\//g, '-')).getTime(); if (corr.name === currentName && ct > lastAt) { lastType = corr.type; lastAt = ct; } });
               var working = lastType === '入室' && Date.now() - lastAt < 16 * 3600 * 1000;
               try {
                 var savedToggle = JSON.parse(localStorage.getItem('tano-toggle-' + currentName) || 'null');

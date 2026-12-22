@@ -72,11 +72,14 @@ td{padding:10px 4px;border-top:1px solid #333f58}
 <input name="entry.1868926729" id="bfname"><input name="entry.1626875731" id="bfnet"><input name="entry.1570598213" id="bfdesc"></form>
 <iframe name="frame" hidden></iframe>
 <script>
-const APP_VERSION="2026-12-17-0020";
+const APP_VERSION="2026-12-22-1850";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const MEMBERS=["大塚","Maxon","榊原","野島","才川","吉岡","中村い","中村あ","佐藤","加治屋","川中","廣田","植村","池田","長嶺","鬼丸"];
 const CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
+// 運営承認済みの打刻修正（申請→運営確認→ここへ追加。台帳のCORRECTION記録は自動では効かない）
+const APPROVED_CORRECTIONS=[{t:"2026/12/21 15:30",name:"川中",type:"入室"},{t:"2026/12/21 19:00",name:"中村い",type:"入室"}];
+function withCorrections(evs){const seen=new Set(evs.map(e=>e.name+"|"+e.type+"|"+e.t.getTime()));const add=APPROVED_CORRECTIONS.map(c=>({t:parseTime(c.t),name:c.name,type:c.type})).filter(e=>e.t&&!seen.has(e.name+"|"+e.type+"|"+e.t.getTime()));return evs.concat(add).sort((a,b)=>a.t-b.t);}
 const PIN_CSV="https://docs.google.com/spreadsheets/d/1U8Si0gilKME1zqbo7T-ig6AW0xTtstZx6dzpLPhwBbk/gviz/tq?tqx=out:csv&gid=208984811", BET_CSV="https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591";
 const $=id=>document.getElementById(id);
 const sel=$("name");
@@ -480,9 +483,9 @@ async function loadAll(){
     (await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1]){if((c[3]||"").startsWith("BANK|"))bankRows.push({t:parseTime(c[0]),name:c[1],net:+c[2]||0,desc:c[3]||""});else casinoNet[c[1]]=(casinoNet[c[1]]||0)+(+c[2]||0)+keibaPayout(c[3]||"");}});}catch(e){}
   try{
     const res=await fetch(CSV_URL+"&t="+Date.now());
-    const events=(await res.text()).trim().split(/\r?\n/).slice(1).map(l=>l.split(","))
+    const events=withCorrections((await res.text()).trim().split(/\r?\n/).slice(1).map(l=>l.split(","))
       .map(c=>({t:parseTime(c[0]),name:(c[1]||"").trim().replace(/（代理：.*）$/,""),type:(c[2]||"").trim()}))
-      .filter(e=>e.t&&e.name).sort((a,b)=>a.t-b.t);
+      .filter(e=>e.t&&e.name).sort((a,b)=>a.t-b.t));
     const now=new Date(),open={},sessions={};
     for(const e of events){
       if(e.type==="入室"){if(e.name in open&&e.t-open[e.name]>16*3600000){(sessions[e.name]=sessions[e.name]||[]).push([open[e.name],new Date(open[e.name].getTime()+16*3600000)]);delete open[e.name];}if(!(e.name in open))open[e.name]=e.t;}
