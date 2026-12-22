@@ -22,23 +22,22 @@ canvas{display:block}
 #msg p{margin:6px 0;font-size:14px;line-height:1.7;color:#5c574a}
 button{font-family:inherit;font-weight:900;border:none;border-radius:999px;padding:13px 26px;font-size:16px;background:#1b2334;color:#e8c96a;cursor:pointer}
 button.sub{background:#fff;color:#1b2334;border:2px solid #1b2334;padding:10px 18px;font-size:14px}
-#steer{position:fixed;left:0;right:0;bottom:0;height:46%;display:flex;z-index:4;touch-action:none}
-#steer>div{flex:1;position:relative;touch-action:none}
-#steer .pad{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));width:104px;height:104px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;font-size:44px;color:#fff;
-  background:rgba(27,35,52,.38);border:3px solid rgba(255,255,255,.75);
-  text-shadow:0 2px 6px rgba(0,0,0,.35);transition:background .06s,transform .06s;pointer-events:none}
-#left .pad{left:18px}
-#right .pad{right:18px}
-#steer>div.on{background:linear-gradient(to top,rgba(27,35,52,.22),transparent)}
-#steer>div.on .pad{background:rgba(232,201,106,.88);color:#1b2334;transform:scale(1.08)}
+/* 十字コントローラー: 左下=ハンドル◀▶、右下=前進/ブレーキ・バック▲▼ */
+.padcluster{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));z-index:4;display:flex;gap:10px;touch-action:none}
+#pad-steer{left:16px}
+#pad-pedal{right:16px;flex-direction:column;gap:10px}
+.padbtn{width:78px;height:78px;border-radius:50%;padding:0;font-size:32px;color:#fff;
+  background:rgba(27,35,52,.42);border:3px solid rgba(255,255,255,.75);
+  text-shadow:0 2px 6px rgba(0,0,0,.35);transition:background .06s,transform .06s;touch-action:none}
+.padbtn.on{background:rgba(232,201,106,.9);color:#1b2334;transform:scale(1.1)}
 #tools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:8px}
 #tools button{padding:9px 14px;font-size:13px;background:rgba(27,35,52,.82)}
 #off{position:fixed;top:104px;left:50%;transform:translateX(-50%);background:#c0392b;color:#fff;font-weight:900;border-radius:999px;padding:6px 18px;display:none;z-index:5}
 #hit{position:fixed;top:142px;left:50%;transform:translateX(-50%);background:#e67e22;color:#fff;font-weight:900;border-radius:999px;padding:6px 18px;display:none;z-index:5}
 @media(max-width:560px){.box{min-width:96px;padding:8px 10px}.box .val{font-size:21px}#msg .big{font-size:52px}
-#steer .pad{width:92px;height:92px;font-size:40px}#left .pad{left:12px}#right .pad{right:12px}
-#tools button{padding:8px 11px;font-size:12px}}
+.padbtn{width:64px;height:64px;font-size:27px}#pad-steer{left:10px}#pad-pedal{right:10px}
+#tools{bottom:calc(6px + env(safe-area-inset-bottom))}
+#tools button{padding:7px 10px;font-size:11px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
@@ -49,12 +48,13 @@ button.sub{background:#fff;color:#1b2334;border:2px solid #1b2334;padding:10px 1
 </div>
 <div id="off">コースアウト！減速中</div>
 <div id="hit">ぶつかった！</div>
-<div id="steer"><div id="left"><span class="pad">◀</span></div><div id="right"><span class="pad">▶</span></div></div>
+<div class="padcluster" id="pad-steer"><button class="padbtn" type="button" data-dir="left" aria-label="左">◀</button><button class="padbtn" type="button" data-dir="right" aria-label="右">▶</button></div>
+<div class="padcluster" id="pad-pedal"><button class="padbtn" type="button" data-dir="up" aria-label="前進">▲</button><button class="padbtn" type="button" data-dir="down" aria-label="ブレーキ・バック">▼</button></div>
 <div id="tools"><button id="tiltbtn" type="button">傾き操作</button><button id="resetbtn" type="button">やり直し</button></div>
 <div id="msg">
   <div class="card" id="startcard">
     <h1>🏁 タノグランプリ 試作</h1>
-    <p>加速は自動。画面下の◀▶ボタン（画面の左半分／右半分の長押しでもOK）でハンドルを切ります。PCは←→キー。コースを外れると減速し、木やバリアに当たっても減速します。1周のタイムを競います。横持ちがおすすめです。</p>
+    <p>PCはWASD（または矢印キー）：W=前進、S=ブレーキ／止まったらバック、A・D=ハンドル。スマホは画面下の十字ボタン（左下◀▶=ハンドル、右下▲=前進・▼=ブレーキ／バック）を長押し。同時押しもできます。コースを外れると減速し、木やバリアに当たっても減速します。1周のタイムを競います。横持ちがおすすめです。</p>
     <p id="loadmsg">モデル読み込み中…</p>
     <button id="startbtn" type="button" disabled>スタート</button>
   </div>
@@ -212,13 +212,13 @@ async function build(){
   place(stand,26,1,HALF+9,11,Math.PI,{r:4.6});
   place(tent,70,-1,HALF+8,6,0,{r:2.6});place(tent,330,1,HALF+8,6,0,{r:2.6});
   place(over,0,0,0,13,0,{r:.55,spread:5.9,axis:'x'}); // ゲートの両柱のみ（下は通れる）
-  $('loadmsg').textContent='準備OK。左／右を押して走ろう！';
+  $('loadmsg').textContent='準備OK。Wキー／▲ボタンで走ろう！';
   $('startbtn').disabled=false;
 }
 build().catch(e=>{$('loadmsg').textContent='モデルの読み込みに失敗しました（公開後に開いてください）';console.error(e);});
 
 // ===== 走行ロジック =====
-const MAXV=30, OFFV=11;
+const MAXV=30, OFFV=11, MAXREV=6.5; // 最高速（前進30m/s=108km/h、コースアウト時11、バック6.5）
 let state='ready'; // ready | count | run | goal
 let pos=new THREE.Vector3(), heading=0, speed=0, steer=0;
 let startAt=0, elapsed=0, progress=0, lastIdx=0, checkpoints=new Set();
@@ -253,10 +253,10 @@ function resolveCollisions(now){
     // 押し出し方向はオブジェクト中心→車。中心に重なったら進行方向の逆へ
     const nx=d>.001?dx/d:-Math.sin(heading), nz=d>.001?dz/d:-Math.cos(heading);
     pos.x=c.x+nx*min;pos.z=c.z+nz*min; // すり抜けず壁ずりになる
-    const vn=(Math.sin(heading)*nx+Math.cos(heading)*nz)*speed; // 法線方向の速度（負=接近中）
-    if(vn<0&&now-c.last>280){ // 衝突の瞬間だけ減速（押し続けても詰まらないよう下限あり）
+    const vn=(Math.sin(heading)*nx+Math.cos(heading)*nz)*speed; // 法線方向の速度（負=接近中。バック時も符号で判定）
+    if(vn<-1&&now-c.last>280){ // 衝突の瞬間だけ減速。詰まったらバックで離脱できる
       c.last=now;
-      speed=Math.max(3.2,speed*.5);
+      speed*=.45;
       hitUntil=now+700;$('hit').style.display='block';
     }
   }
@@ -265,7 +265,7 @@ function resolveCollisions(now){
 function syncCar(dt){
   carGroup.position.copy(pos);
   carGroup.rotation.y=heading;
-  carGroup.rotation.z=-steer*Math.min(1,speed/MAXV)*.12;
+  carGroup.rotation.z=-steer*Math.min(1,Math.abs(speed)/MAXV)*.12*Math.sign(speed||1);
   const back=new THREE.Vector3(Math.sin(heading),0,Math.cos(heading));
   const camPos=pos.clone().addScaledVector(back,-11).add(new THREE.Vector3(0,5.2,0));
   if(dt===0)camera.position.copy(camPos);
@@ -273,6 +273,8 @@ function syncCar(dt){
   camera.lookAt(pos.x+back.x*7,1.2,pos.z+back.z*7);
 }
 function startCount(){
+  if(state==='count')return;
+  if(document.activeElement)document.activeElement.blur();
   reset();state='count';
   $('startcard').style.display='none';$('goalcard').style.display='none';
   const c=$('count');c.style.display='block';
@@ -283,46 +285,49 @@ $('startbtn').onclick=startCount;
 $('againbtn').onclick=startCount;
 $('resetbtn').onclick=()=>{if(state==='run'||state==='goal')startCount();};
 
-// 入力: タッチ左右＋キー＋傾き（任意）
-// 指ごとにpointerIdで追跡し、指が左右の境目をスライドしても判定が切り替わる。
-// setPointerCaptureで指がボタン外へずれても追跡が切れない。左右同時押しも可。
-const keys={left:false,right:false};       // キーボード
-const touch={left:false,right:false};      // タッチ（指の現在位置から算出）
-const pointers=new Map();                  // pointerId -> 'left' | 'right'
-function refreshTouch(){
-  touch.left=[...pointers.values()].includes('left');
-  touch.right=[...pointers.values()].includes('right');
-  $('left').classList.toggle('on',touch.left||keys.left);
-  $('right').classList.toggle('on',touch.right||keys.right);
+// 入力: WASD＋矢印キー／スマホ十字ボタン／傾き（ハンドルのみ補助）
+// ボタンは指ごとにpointerIdで追跡し、前進＋ハンドルの同時押し（マルチタッチ）に対応。
+const keys={up:false,down:false,left:false,right:false};   // キーボード
+const touch={up:false,down:false,left:false,right:false};  // 十字ボタン
+let tiltSteer=0, tiltOn=false;
+function refreshPads(){
+  document.querySelectorAll('.padbtn').forEach(b=>{
+    b.classList.toggle('on',!!(keys[b.dataset.dir]||touch[b.dataset.dir]));
+  });
 }
-function sideOf(e){return e.clientX<innerWidth/2?'left':'right';}
-function bindSteer(el){
-  el.addEventListener('pointerdown',e=>{
+document.querySelectorAll('.padbtn').forEach(btn=>{
+  const dir=btn.dataset.dir;
+  const pointers=new Set();
+  const sync=()=>{touch[dir]=pointers.size>0;refreshPads();};
+  btn.addEventListener('pointerdown',e=>{
     e.preventDefault();
-    try{el.setPointerCapture(e.pointerId);}catch(_){}
-    pointers.set(e.pointerId,sideOf(e));refreshTouch();
+    try{btn.setPointerCapture(e.pointerId);}catch(_){}
+    pointers.add(e.pointerId);sync();
     if(navigator.vibrate)navigator.vibrate(8);
   });
-  el.addEventListener('pointermove',e=>{
-    if(!pointers.has(e.pointerId))return;
-    e.preventDefault();
-    const s=sideOf(e);
-    if(pointers.get(e.pointerId)!==s){pointers.set(e.pointerId,s);refreshTouch();}
-  });
-  const off=e=>{if(pointers.delete(e.pointerId))refreshTouch();};
-  el.addEventListener('pointerup',off);
-  el.addEventListener('pointercancel',off);
-}
-bindSteer($('left'));bindSteer($('right'));
+  const off=e=>{if(pointers.delete(e.pointerId))sync();};
+  btn.addEventListener('pointerup',off);
+  btn.addEventListener('pointercancel',off);
+});
+const KEYMAP={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',
+              KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'};
 addEventListener('keydown',e=>{
-  if(e.key==='ArrowLeft'){keys.left=true;refreshTouch();}
-  if(e.key==='ArrowRight'){keys.right=true;refreshTouch();}
+  const dir=KEYMAP[e.code];
+  if(dir){e.preventDefault();keys[dir]=true;refreshPads();return;}
+  if((e.code==='Space'||e.code==='Enter')&&(state==='ready'||state==='goal')&&!$('startbtn').disabled){
+    e.preventDefault();startCount();
+  }
+  if(e.code==='KeyR'&&(state==='run'||state==='goal'))startCount();
 });
 addEventListener('keyup',e=>{
-  if(e.key==='ArrowLeft'){keys.left=false;refreshTouch();}
-  if(e.key==='ArrowRight'){keys.right=false;refreshTouch();}
+  const dir=KEYMAP[e.code];
+  if(dir){keys[dir]=false;refreshPads();}
 });
-addEventListener('blur',()=>{pointers.clear();keys.left=keys.right=false;refreshTouch();});
+addEventListener('blur',()=>{
+  Object.keys(keys).forEach(k=>keys[k]=false);
+  Object.keys(touch).forEach(k=>touch[k]=false);
+  refreshPads();
+});
 // 長押しのコンテキストメニュー／ピンチズーム抑止
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('gesturestart',e=>e.preventDefault());
@@ -355,11 +360,24 @@ function loop(now){
     const near=nearestIdx(pos,lastIdx);
     const offTrack=near.dist>HALF;
     $('off').style.display=offTrack?'block':'none';
-    const target=offTrack?OFFV:MAXV*(1-Math.abs(steer)*.18);
-    speed+=(target-speed)*Math.min(1,dt*(speed<target?.55:1.6));
-    // タッチ端末は少し効きを強く（指の切り返しがキーより遅いため）
+    // 前進／ブレーキ・バック（自動加速は廃止。離すと惰性で徐々に減速）
+    const fwd=keys.up||touch.up, back=keys.down||touch.down;
+    if(fwd&&!back){
+      const cap=offTrack?OFFV:MAXV;
+      if(speed<cap)speed+=13*(1-.65*Math.max(0,speed)/MAXV)*(offTrack?.55:1)*dt;
+    }else if(back&&!fwd){
+      if(speed>.5)speed-=28*dt;                       // 前進中はブレーキ
+      else speed=Math.max(-MAXREV,speed-9*dt);        // 止まったらバック（上限低め）
+    }else{                                            // 惰性（転がり抵抗）
+      const drag=(2.2+.12*Math.abs(speed)+(offTrack?7:0))*dt;
+      speed=Math.abs(speed)<=drag?0:speed-Math.sign(speed)*drag;
+    }
+    if(offTrack&&speed>OFFV)speed=Math.max(OFFV,speed-14*dt); // コースアウト減速
+    if(speed>0)speed-=Math.abs(steer)*1.2*dt;         // ハンドルを切ると少し減速
+    speed=THREE.MathUtils.clamp(speed,-MAXREV,MAXV);
+    // タッチ端末は少し効きを強く（指の切り返しがキーより遅いため）。バック時はハンドルが逆に効く
     const steerRate=matchMedia('(pointer:coarse)').matches?1.85:1.6;
-    heading-=steer*steerRate*dt*Math.min(1,speed/11)*(speed>1?1:speed);
+    heading-=steer*steerRate*dt*Math.min(1,Math.abs(speed)/11)*Math.sign(speed);
     pos.x+=Math.sin(heading)*speed*dt;
     pos.z+=Math.cos(heading)*speed*dt;
     resolveCollisions(now);
@@ -371,10 +389,10 @@ function loop(now){
     const frac=((progress%SAMPLES)+SAMPLES)%SAMPLES/SAMPLES;
     [0.25,0.5,0.75].forEach(q=>{if(frac>q&&frac<q+.1)checkpoints.add(q);});
     $('time').textContent=fmt(elapsed);
-    $('speed').textContent=Math.round(speed*3.6);
+    $('speed').textContent=(speed<-.5?'R ':'')+Math.round(Math.abs(speed)*3.6);
     $('lapinfo').textContent='コース '+Math.min(99,Math.floor(frac*100))+'%';
     if(progress>=SAMPLES-8&&checkpoints.size>=3){
-      state='goal';speed=0;
+      state='goal'; // 速度はそのまま惰性で止まる
       const isBest=!best||elapsed<best;
       if(isBest){best=Math.round(elapsed);localStorage.setItem('tano-race-best',best);showBest();}
       $('goaltime').textContent=fmt(elapsed);
@@ -382,7 +400,9 @@ function loop(now){
       $('goalcard').style.display='block';
     }
   }else if(state==='goal'){
-    speed=Math.max(0,speed-18*dt);
+    const drag=18*dt;
+    speed=Math.abs(speed)<=drag?0:speed-Math.sign(speed)*drag;
+    $('speed').textContent=(speed<-.5?'R ':'')+Math.round(Math.abs(speed)*3.6);
     pos.x+=Math.sin(heading)*speed*dt;pos.z+=Math.cos(heading)*speed*dt;
     resolveCollisions(now);
   }
