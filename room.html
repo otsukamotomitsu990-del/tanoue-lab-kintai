@@ -16,9 +16,9 @@ header p{margin:4px 0 0;font-size:13px;opacity:.9}
 #view{flex:1 1 560px;height:min(76vh,720px);min-height:480px;background:#a06a4e;border-radius:18px;overflow:hidden;position:sticky;top:10px}
 #selbar{position:absolute;left:12px;bottom:12px;display:none;gap:8px;align-items:center;flex-wrap:wrap;max-width:92%;background:rgba(246,243,236,.95);border-radius:999px;padding:8px 10px 8px 16px;font-size:14px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 #selbar.show{display:flex}
-#clockbox{position:absolute;left:12px;top:12px;background:rgba(27,35,52,.72);color:#fff;border-radius:14px;padding:12px 18px 14px;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+#clockbox{position:absolute;left:12px;top:12px;background:rgba(27,35,52,.72);color:#fff;border-radius:14px;padding:9px 14px 10px;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.25);z-index:5}
 #roomname{font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-size:12px;font-weight:700;letter-spacing:.32em;opacity:.85;margin-bottom:4px;transform:scaleY(1.15);transform-origin:left center}
-#clock{font-family:"Oswald","Archivo Narrow","Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;font-size:42px;font-weight:600;line-height:1.15;letter-spacing:.08em;font-variant-numeric:tabular-nums;transform:scaleY(1.15);transform-origin:left center}
+#clock{font-family:"Oswald","Archivo Narrow","Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;font-size:34px;font-weight:600;line-height:1.15;letter-spacing:.08em;font-variant-numeric:tabular-nums;transform:scaleY(1.15);transform-origin:left center}
 #clock .sec{font-size:22px;font-weight:500;opacity:.75;letter-spacing:.06em}
 #stats{margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.28);font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-size:12px;font-weight:700;letter-spacing:.14em;transform:scaleY(1.12);transform-origin:left center}
 #stats .row{display:flex;justify-content:space-between;gap:18px;line-height:1.7}
@@ -26,7 +26,10 @@ header p{margin:4px 0 0;font-size:13px;opacity:.9}
 #stats .num{font-family:"Oswald","Archivo Narrow","Zen Kaku Gothic New",sans-serif;font-size:15px;font-weight:600;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:#e8c96a}
 #petlabel{position:absolute;right:12px;top:12px;background:rgba(27,35,52,.72);color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.25);display:none}
 #petlabel .sub{color:#e8c96a;font-size:11px;margin-left:6px}
-#hint{position:absolute;left:12px;top:196px;background:rgba(27,35,52,.72);color:#fff;border-radius:12px;padding:8px 12px;font-size:12px;line-height:1.6;pointer-events:none;max-width:78%}
+#hint{position:absolute;right:12px;bottom:56px;background:rgba(27,35,52,.78);color:#fff;border-radius:12px;padding:7px 11px;font-size:11px;line-height:1.55;pointer-events:none;max-width:min(340px,82%);text-align:right;box-shadow:0 4px 16px rgba(0,0,0,.25);animation:hintfade 1s ease 8s forwards;z-index:5}
+#hint.show{animation:none;opacity:1;visibility:visible}
+#hint.hide{animation:none;opacity:0;visibility:hidden}
+#helpbtn{position:absolute;right:12px;bottom:12px;width:36px;height:36px;border-radius:50%;padding:0;background:rgba(27,35,52,.78);color:#fff;font-size:16px;font-weight:900;box-shadow:0 4px 16px rgba(0,0,0,.25);z-index:6}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #shop{flex:0 1 300px;background:#f6f3ec;border-radius:18px;padding:16px;max-height:min(76vh,720px);overflow-y:auto;position:sticky;top:10px;box-sizing:border-box}
 #items{max-height:460px;overflow-y:auto;padding-right:4px}
@@ -77,8 +80,8 @@ header{padding:10px 14px 2px}h1{font-size:18px}header p{font-size:11px}
 #stats .row{gap:6px;line-height:1.4}
 #stats .num{font-size:12px}
 #petlabel{right:8px;top:8px;padding:5px 10px;font-size:11px}
-#hint{left:8px;top:auto;bottom:8px;padding:5px 9px;font-size:10px;line-height:1.4;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:hintfade 1s ease 7s forwards}
-#hint br,#hint .hint2{display:none}
+#hint{right:8px;bottom:50px;padding:6px 9px;font-size:10px;line-height:1.5;max-width:78%}
+#helpbtn{right:8px;bottom:8px;width:34px;height:34px}
 #selbar{left:8px;bottom:8px;font-size:12px;padding:6px 8px 6px 12px}
 #shop{flex-basis:100%;max-height:none;overflow:visible;position:static}
 }
@@ -106,7 +109,7 @@ header{padding:10px 14px 2px}h1{font-size:18px}header p{font-size:11px}
 <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN（自分の部屋を編集）">
 <button id="unlock">自分の部屋を編集する</button><span id="whomsg"></span></div></header>
 <div id="wrap">
-<div id="view"><div id="clockbox"><div id="roomname">読み込み中…</div><div id="clock">--:--<span class="sec">:--</span></div><div id="stats"><div class="row"><span class="label">所有タノ</span><span class="num" id="statbal">-</span></div><div class="row"><span class="label">部屋の総額</span><span class="num" id="stattotal">3,500</span></div></div></div><div id="petlabel"></div><div id="hint">家具をタップで選択 → ドラッグで移動<br><span class="hint2">何もない場所をドラッグで視点回転、ホイールで拡大。相棒をタップすると踊ります</span></div><div id="selbar"><span id="selname"></span><button id="rotate">↻ 90°回転</button><button id="deselect">完了</button><span id="selcolors"></span></div></div>
+<div id="view"><div id="clockbox"><div id="roomname">読み込み中…</div><div id="clock">--:--<span class="sec">:--</span></div><div id="stats"><div class="row"><span class="label">所有タノ</span><span class="num" id="statbal">-</span></div><div class="row"><span class="label">部屋の総額</span><span class="num" id="stattotal">3,500</span></div></div></div><div id="petlabel"></div><div id="hint">家具タップで選択 → ドラッグで移動<br>何もない場所をドラッグで視点回転・ホイールで拡大<br>相棒をタップすると踊ります</div><button id="helpbtn" type="button" aria-label="操作方法">？</button><div id="selbar"><span id="selname"></span><button id="rotate">↻ 90°回転</button><button id="deselect">完了</button><span id="selcolors"></span></div></div>
 <aside id="shop"><h2>家具ショップ</h2>
 <p id="balance">手元タノ <span id="bal">-</span></p>
 <div id="items"></div>
@@ -627,7 +630,7 @@ return {MEMBERS,load,ready,cashOf,verifyPin,record,petOf,
 })();
 </script>
 <script>
-const APP_VERSION="2026-12-22-2221";
+const APP_VERSION="2026-12-22-2235";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 </script>
@@ -1362,5 +1365,8 @@ function pad(n){return String(n).padStart(2,'0')}
 function tick(){var d=new Date();
 el.innerHTML=pad(d.getHours())+':'+pad(d.getMinutes())+'<span class="sec">:'+pad(d.getSeconds())+'</span>'}
 tick();setInterval(tick,1000)})();
+(function(){var hint=document.getElementById('hint'),btn=document.getElementById('helpbtn');
+btn.onclick=function(){var visible=parseFloat(getComputedStyle(hint).opacity)>0.5;
+hint.classList.toggle('show',!visible);hint.classList.toggle('hide',visible);};})();
 </script>
 </body></html>
