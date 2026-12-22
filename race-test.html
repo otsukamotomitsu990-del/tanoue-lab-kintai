@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ja"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>タノグランプリ 試作 | 田上研究室</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#87c5e8;color:#1b2334;font-family:'Zen Kaku Gothic New',sans-serif;overflow:hidden;touch-action:none}
+#scene{position:fixed;inset:0}
+canvas{display:block}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:5}
+.box{background:rgba(27,35,52,.82);color:#fff;border-radius:14px;padding:10px 14px;min-width:118px}
+.box .label{font-size:11px;color:#e8c96a;font-weight:900;letter-spacing:.12em}
+.box .val{font-size:26px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+.box .sub{font-size:12px;color:#cfd8e6;font-variant-numeric:tabular-nums}
+#msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:10;text-align:center;padding:20px}
+#msg .big{font-size:64px;font-weight:900;color:#fff;text-shadow:0 4px 0 rgba(27,35,52,.45)}
+#msg .card{background:rgba(255,253,248,.95);border:2px solid #b8912f;border-radius:18px;padding:20px 22px;max-width:420px}
+#msg h1{margin:0 0 6px;font-size:28px}
+#msg p{margin:6px 0;font-size:14px;line-height:1.7;color:#5c574a}
+button{font-family:inherit;font-weight:900;border:none;border-radius:999px;padding:13px 26px;font-size:16px;background:#1b2334;color:#e8c96a;cursor:pointer}
+button.sub{background:#fff;color:#1b2334;border:2px solid #1b2334;padding:10px 18px;font-size:14px}
+#steer{position:fixed;left:0;right:0;bottom:0;height:38%;display:flex;z-index:4}
+#steer div{flex:1;display:flex;align-items:flex-end;padding:18px;font-size:44px;color:rgba(255,255,255,.85);text-shadow:0 2px 6px rgba(0,0,0,.35);user-select:none;-webkit-user-select:none}
+#steer .r{justify-content:flex-end}
+#steer div.on{background:linear-gradient(to top,rgba(27,35,52,.28),transparent)}
+#tools{position:fixed;right:10px;bottom:12px;z-index:6;display:flex;gap:8px}
+#tools button{padding:9px 14px;font-size:13px;background:rgba(27,35,52,.82)}
+#off{position:fixed;top:104px;left:50%;transform:translateX(-50%);background:#c0392b;color:#fff;font-weight:900;border-radius:999px;padding:6px 18px;display:none;z-index:5}
+@media(max-width:560px){.box{min-width:96px;padding:8px 10px}.box .val{font-size:21px}#msg .big{font-size:52px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<div id="scene"></div>
+<div id="hud">
+  <div class="box"><div class="label">TIME</div><div class="val" id="time">0:00.00</div><div class="sub" id="best">ベスト --</div></div>
+  <div class="box" style="text-align:right"><div class="label">SPEED</div><div class="val"><span id="speed">0</span><span style="font-size:13px"> km/h</span></div><div class="sub" id="lapinfo">1周タイムアタック</div></div>
+</div>
+<div id="off">コースアウト！減速中</div>
+<div id="steer"><div id="left">◀</div><div id="right" class="r">▶</div></div>
+<div id="tools"><button id="tiltbtn" type="button">傾き操作</button><button id="resetbtn" type="button">やり直し</button></div>
+<div id="msg">
+  <div class="card" id="startcard">
+    <h1>🏁 タノグランプリ 試作</h1>
+    <p>加速は自動。画面の左／右を押してハンドルを切ります（PCは←→キー）。コースを外れると減速します。1周のタイムを競います。</p>
+    <p id="loadmsg">モデル読み込み中…</p>
+    <button id="startbtn" type="button" disabled>スタート</button>
+  </div>
+  <div class="big" id="count" style="display:none">3</div>
+  <div class="card" id="goalcard" style="display:none">
+    <h1>🏁 ゴール！</h1>
+    <p style="font-size:30px;font-weight:900;color:#1b2334" id="goaltime">-</p>
+    <p id="goalbest"></p>
+    <button id="againbtn" type="button">もう1回</button>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87c5e8);
+scene.fog=new THREE.Fog(0x87c5e8,120,260);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+$('scene').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x6a9a5a,1.05));
+const sun=new THREE.DirectionalLight(0xffffff,2.0);
+sun.position.set(60,90,30); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;
+scene.add(sun);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+
+// ===== コース定義（閉じたスプライン） =====
+const pts=[[0,-52],[30,-48],[48,-30],[44,-6],[54,16],[38,34],[14,30],[-2,46],[-28,42],[-46,24],[-36,2],[-50,-22],[-32,-42],[-12,-36]]
+  .map(p=>new THREE.Vector3(p[0],0,p[1]));
+const curve=new THREE.CatmullRomCurve3(pts,true,'catmullrom',.6);
+const SAMPLES=600, HALF=5.2;
+const samples=[], tangents=[];
+for(let i=0;i<SAMPLES;i++){const u=i/SAMPLES;samples.push(curve.getPointAt(u));tangents.push(curve.getTangentAt(u).setY(0).normalize());}
+
+// 地面
+const ground=new THREE.Mesh(new THREE.CircleGeometry(150,48),new THREE.MeshLambertMaterial({color:0x77b255}));
+ground.rotation.x=-Math.PI/2;ground.position.y=-.05;ground.receiveShadow=true;scene.add(ground);
+
+// 道路リボン
+function ribbon(half,color,y,step=2){
+  const pos=[],idx=[];
+  for(let i=0;i<=SAMPLES;i+=step){
+    const j=i%SAMPLES,p=samples[j],t=tangents[j],n=new THREE.Vector3(-t.z,0,t.x);
+    pos.push(p.x+n.x*half,y,p.z+n.z*half,p.x-n.x*half,y,p.z-n.z*half);
+    if(i<SAMPLES){const a=(i/step)*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setIndex(idx);g.computeVertexNormals();
+  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide}));
+  m.receiveShadow=true;scene.add(m);return m;
+}
+ribbon(HALF+.7,0xd94f4f,.0);          // 縁（赤）
+ribbon(HALF,0x3c4148,.02);            // アスファルト
+// センターライン（破線）
+(function(){
+  const mat=new THREE.MeshBasicMaterial({color:0xffffff});
+  const geo=new THREE.PlaneGeometry(.28,2.2);
+  for(let i=0;i<SAMPLES;i+=12){
+    const p=samples[i],t=tangents[i];
+    const m=new THREE.Mesh(geo,mat);
+    m.rotation.x=-Math.PI/2;m.rotation.z=Math.atan2(t.x,t.z)+Math.PI;
+    m.position.set(p.x,.04,p.z);scene.add(m);
+  }
+})();
+// スタートライン（チェッカー）
+(function(){
+  const c=document.createElement('canvas');c.width=128;c.height=32;
+  const x=c.getContext('2d');
+  for(let i=0;i<8;i++)for(let j=0;j<2;j++){x.fillStyle=(i+j)%2?'#111':'#fff';x.fillRect(i*16,j*16,16,16);}
+  const tex=new THREE.CanvasTexture(c);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(HALF*2,2.4),new THREE.MeshBasicMaterial({map:tex}));
+  const p=samples[0],t=tangents[0];
+  m.rotation.x=-Math.PI/2;m.rotation.z=Math.atan2(t.x,t.z)+Math.PI;
+  m.position.set(p.x,.05,p.z);scene.add(m);
+})();
+
+// ===== モデル読み込み =====
+const loader=new GLTFLoader();
+const loadGLB=url=>new Promise((res,rej)=>loader.load(url,g=>res(g.scene),undefined,rej));
+function fit(obj,targetLen){
+  const box=new THREE.Box3().setFromObject(obj);
+  const size=box.getSize(new THREE.Vector3());
+  const s=targetLen/Math.max(size.x,size.z);
+  obj.scale.setScalar(s);
+  const b2=new THREE.Box3().setFromObject(obj);
+  obj.position.y-=b2.min.y;
+  obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  return obj;
+}
+const carGroup=new THREE.Group();scene.add(carGroup);
+let petMixer=null;
+async function build(){
+  const [kart,pet,treeL,treeS,pylon,barR,barW,flag,stand,over,tent,cone]=await Promise.all([
+    loadGLB('./race-assets/kart-oobi.glb'),
+    loadGLB('./room-pet-assets/animal-unicorn.glb'),
+    loadGLB('./race-assets/treeLarge.glb'),
+    loadGLB('./race-assets/treeSmall.glb'),
+    loadGLB('./race-assets/pylon.glb'),
+    loadGLB('./race-assets/barrierRed.glb'),
+    loadGLB('./race-assets/barrierWhite.glb'),
+    loadGLB('./race-assets/flagCheckers.glb'),
+    loadGLB('./race-assets/grandStand.glb'),
+    loadGLB('./race-assets/overhead.glb'),
+    loadGLB('./race-assets/tent.glb'),
+    loadGLB('./race-assets/cone.glb'),
+  ]);
+  // 車＋相棒（後ろに乗せる）
+  const car=fit(kart,2.6);carGroup.add(car);
+  const petObj=fit(pet,1.05);petObj.position.set(0,.55,-.15);carGroup.add(petObj);
+  // 沿道オブジェクト
+  const place=(src,i,side,dist,len,rot=0)=>{
+    const j=((i%SAMPLES)+SAMPLES)%SAMPLES,p=samples[j],t=tangents[j],n=new THREE.Vector3(-t.z,0,t.x);
+    const o=fit(src.clone(true),len);
+    o.position.x=p.x+n.x*side*dist;o.position.z=p.z+n.z*side*dist;
+    o.rotation.y=Math.atan2(t.x,t.z)+rot;scene.add(o);return o;
+  };
+  for(let i=0;i<SAMPLES;i+=15){
+    const side=(i/15)%2?1:-1;
+    place((i/15)%3?treeL:treeS,i+7,side,HALF+4+((i*37)%5),3.4+((i*13)%3)*.7);
+  }
+  for(let i=0;i<SAMPLES;i+=30){place(pylon,i,1,HALF+.9,.9);place(pylon,i+15,-1,HALF+.9,.9);}
+  for(let i=0;i<SAMPLES;i+=60){place(i%120?barR:barW,i+20,1,HALF+1.6,2.6);}
+  for(let i=0;i<8;i++)place(cone,i*3-9,1,HALF+1.2,.8);
+  place(flag,4,1,HALF+2.2,4.5);place(flag,4,-1,HALF+2.2,4.5);
+  place(stand,26,1,HALF+9,11,Math.PI);
+  place(tent,70,-1,HALF+8,6);place(tent,330,1,HALF+8,6);
+  place(over,0,0,0,13);
+  $('loadmsg').textContent='準備OK。左／右を押して走ろう！';
+  $('startbtn').disabled=false;
+}
+build().catch(e=>{$('loadmsg').textContent='モデルの読み込みに失敗しました（公開後に開いてください）';console.error(e);});
+
+// ===== 走行ロジック =====
+const MAXV=30, OFFV=11;
+let state='ready'; // ready | count | run | goal
+let pos=new THREE.Vector3(), heading=0, speed=0, steer=0;
+let startAt=0, elapsed=0, progress=0, lastIdx=0, checkpoints=new Set();
+let best=+(localStorage.getItem('tano-race-best')||0);
+function fmt(ms){const s=ms/1000;return Math.floor(s/60)+':'+(s%60).toFixed(2).padStart(5,'0');}
+function showBest(){$('best').textContent='ベスト '+(best?fmt(best):'--');}
+showBest();
+function reset(){
+  pos.copy(samples[0]).addScaledVector(tangents[0],-4);
+  heading=Math.atan2(tangents[0].x,tangents[0].z);
+  speed=0;elapsed=0;progress=0;lastIdx=0;checkpoints.clear();
+  $('time').textContent='0:00.00';$('speed').textContent='0';$('off').style.display='none';
+  syncCar(0);
+}
+function nearestIdx(p,around){
+  let bi=around,bd=1e9;
+  for(let d=-40;d<=40;d++){
+    const i=((around+d)%SAMPLES+SAMPLES)%SAMPLES;
+    const dist=p.distanceToSquared(samples[i]);
+    if(dist<bd){bd=dist;bi=i;}
+  }
+  return{idx:bi,dist:Math.sqrt(bd)};
+}
+function syncCar(dt){
+  carGroup.position.copy(pos);
+  carGroup.rotation.y=heading;
+  carGroup.rotation.z=-steer*Math.min(1,speed/MAXV)*.12;
+  const back=new THREE.Vector3(Math.sin(heading),0,Math.cos(heading));
+  const camPos=pos.clone().addScaledVector(back,-11).add(new THREE.Vector3(0,5.2,0));
+  if(dt===0)camera.position.copy(camPos);
+  else camera.position.lerp(camPos,1-Math.pow(.0015,dt));
+  camera.lookAt(pos.x+back.x*7,1.2,pos.z+back.z*7);
+}
+function startCount(){
+  reset();state='count';
+  $('startcard').style.display='none';$('goalcard').style.display='none';
+  const c=$('count');c.style.display='block';
+  let n=3;c.textContent=n;
+  const iv=setInterval(()=>{n--;if(n>0)c.textContent=n;else if(n===0)c.textContent='GO!';else{clearInterval(iv);c.style.display='none';state='run';startAt=performance.now();}},750);
+}
+$('startbtn').onclick=startCount;
+$('againbtn').onclick=startCount;
+$('resetbtn').onclick=()=>{if(state==='run'||state==='goal')startCount();};
+
+// 入力: タップ左右＋キー＋傾き（任意）
+const keys={left:false,right:false};
+let tiltSteer=0,tiltOn=false;
+function bindSteer(el,key){
+  const on=e=>{e.preventDefault();keys[key]=true;el.classList.add('on');};
+  const off=e=>{e.preventDefault();keys[key]=false;el.classList.remove('on');};
+  el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);
+  el.addEventListener('pointercancel',off);el.addEventListener('pointerleave',off);
+}
+bindSteer($('left'),'left');bindSteer($('right'),'right');
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')keys.left=true;if(e.key==='ArrowRight')keys.right=true;});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.left=false;if(e.key==='ArrowRight')keys.right=false;});
+$('tiltbtn').onclick=async()=>{
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){
+      const r=await DeviceOrientationEvent.requestPermission();
+      if(r!=='granted'){$('tiltbtn').textContent='傾き許可なし';return;}
+    }
+    tiltOn=!tiltOn;
+    $('tiltbtn').textContent=tiltOn?'傾きON':'傾き操作';
+  }catch(e){$('tiltbtn').textContent='傾き不可';}
+};
+addEventListener('deviceorientation',e=>{
+  if(!tiltOn||e.gamma==null)return;
+  tiltSteer=THREE.MathUtils.clamp(e.gamma/22,-1,1);
+});
+
+let prev=performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min(.05,(now-prev)/1000);prev=now;
+  if(state==='run'){
+    elapsed=now-startAt;
+    const input=(keys.right?1:0)-(keys.left?1:0)+(tiltOn?tiltSteer:0);
+    steer+=(THREE.MathUtils.clamp(input,-1,1)-steer)*Math.min(1,dt*7);
+    const near=nearestIdx(pos,lastIdx);
+    const offTrack=near.dist>HALF;
+    $('off').style.display=offTrack?'block':'none';
+    const target=offTrack?OFFV:MAXV*(1-Math.abs(steer)*.18);
+    speed+=(target-speed)*Math.min(1,dt*(speed<target?.55:1.6));
+    heading-=steer*1.55*dt*Math.min(1,speed/14)*(speed>1?1:speed);
+    pos.x+=Math.sin(heading)*speed*dt;
+    pos.z+=Math.cos(heading)*speed*dt;
+    // 進捗（周回判定）
+    let d=near.idx-lastIdx;
+    if(d>SAMPLES/2)d-=SAMPLES;if(d<-SAMPLES/2)d+=SAMPLES;
+    if(Math.abs(d)<60)progress+=d;
+    lastIdx=near.idx;
+    const frac=((progress%SAMPLES)+SAMPLES)%SAMPLES/SAMPLES;
+    [0.25,0.5,0.75].forEach(q=>{if(frac>q&&frac<q+.1)checkpoints.add(q);});
+    $('time').textContent=fmt(elapsed);
+    $('speed').textContent=Math.round(speed*3.6);
+    $('lapinfo').textContent='コース '+Math.min(99,Math.floor(frac*100))+'%';
+    if(progress>=SAMPLES-8&&checkpoints.size>=3){
+      state='goal';speed=0;
+      const isBest=!best||elapsed<best;
+      if(isBest){best=Math.round(elapsed);localStorage.setItem('tano-race-best',best);showBest();}
+      $('goaltime').textContent=fmt(elapsed);
+      $('goalbest').textContent=isBest?'自己ベスト更新！':'ベスト '+fmt(best);
+      $('goalcard').style.display='block';
+    }
+  }else if(state==='goal'){
+    speed=Math.max(0,speed-18*dt);
+    pos.x+=Math.sin(heading)*speed*dt;pos.z+=Math.cos(heading)*speed*dt;
+  }
+  syncCar(state==='ready'?0:dt);
+  renderer.render(scene,camera);
+}
+reset();
+requestAnimationFrame(loop);
+</script>
+</body></html>
