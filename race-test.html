@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>タノグランプリ 試作 | 田上研究室</title>
+<title>タノグランプリ 大橋キャンパス | 田上研究室</title>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -53,8 +53,8 @@ button.sub{background:#fff;color:#1b2334;border:2px solid #1b2334;padding:10px 1
 <div id="tools"><button id="tiltbtn" type="button">傾き操作</button><button id="resetbtn" type="button">やり直し</button></div>
 <div id="msg">
   <div class="card" id="startcard">
-    <h1>🏁 タノグランプリ 試作</h1>
-    <p>PCはWASD（または矢印キー）：W=前進、S=ブレーキ／止まったらバック、A・D=ハンドル。スマホは画面下の十字ボタン（左下◀▶=ハンドル、右下▲=前進・▼=ブレーキ／バック）を長押し。同時押しもできます。コースを外れると減速し、木やバリアに当たっても減速します。1周のタイムを競います。横持ちがおすすめです。</p>
+    <h1>🏁 タノグランプリ 大橋キャンパス</h1>
+    <p>PCはWASD（または矢印キー）：W=前進、S=ブレーキ／止まったらバック、A・D=ハンドル。スマホは画面下の十字ボタン（左下◀▶=ハンドル、右下▲=前進・▼=ブレーキ／バック）を長押し。同時押しもできます。九州大学芸術工学部・大橋キャンパス風の敷地を走ります。コースを外れると減速し、木や校舎、池の生け垣に当たっても減速します。1周のタイムを競います。横持ちがおすすめです。</p>
     <p id="loadmsg">モデル読み込み中…</p>
     <button id="startbtn" type="button" disabled>スタート</button>
   </div>
@@ -121,8 +121,8 @@ function ribbon(half,color,y,step=2){
   const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide}));
   m.receiveShadow=true;scene.add(m);return m;
 }
-ribbon(HALF+.7,0xd94f4f,.0);          // 縁（赤）
-ribbon(HALF,0x3c4148,.02);            // アスファルト
+ribbon(HALF+.7,0xcfc8b4,0);           // 縁（石畳色の路肩）
+ribbon(HALF,0x565b61,.02);            // アスファルト（キャンパス内の道路）
 // センターライン（破線）
 (function(){
   const mat=new THREE.MeshBasicMaterial({color:0xffffff});
@@ -146,6 +146,201 @@ ribbon(HALF,0x3c4148,.02);            // アスファルト
   m.position.set(p.x,.05,p.z);scene.add(m);
 })();
 
+
+// ===== キャンパスの舞台（大橋キャンパス風。実測再現ではなく雰囲気寄せ） =====
+const colliders=[]; // {x,z,r,last} オブジェクトの円形当たり判定
+const lambert=c=>new THREE.MeshLambertMaterial({color:c});
+function addBox(w,hgt,d,color,x,y,z,rotY=0){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,hgt,d),lambert(color));
+  m.position.set(x,y,z);m.rotation.y=rotY;m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
+}
+// タイル舗装の広場（コース内側。道路リボンの下に敷く）
+(function(){
+  const c=document.createElement('canvas');c.width=c.height=128;
+  const x=c.getContext('2d');
+  x.fillStyle='#d8d2c2';x.fillRect(0,0,128,128);
+  x.strokeStyle='#b9b19c';x.lineWidth=3;
+  x.strokeRect(0,0,128,128);x.beginPath();x.moveTo(64,0);x.lineTo(64,128);x.moveTo(0,64);x.lineTo(128,64);x.stroke();
+  const tex=new THREE.CanvasTexture(c);
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(26,22);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(84,70),new THREE.MeshLambertMaterial({map:tex}));
+  m.rotation.x=-Math.PI/2;m.position.set(0,.005,-2);m.receiveShadow=true;scene.add(m);
+  // 芝生パッチ（広場の四隅）
+  [[-30,22],[30,22],[-30,-28],[30,-28]].forEach(([gx,gz])=>{
+    const g=new THREE.Mesh(new THREE.CircleGeometry(9,24),lambert(0x6fae4e));
+    g.rotation.x=-Math.PI/2;g.position.set(gx,.012,gz);g.receiveShadow=true;scene.add(g);
+  });
+})();
+// 円形の池＋噴水＋生け垣リング（広場の中心）
+const POND={x:-2,z:-6,r:9};
+(function(){
+  const rim=new THREE.Mesh(new THREE.RingGeometry(POND.r,POND.r+1.1,48),lambert(0xcac2ae));
+  rim.rotation.x=-Math.PI/2;rim.position.set(POND.x,.03,POND.z);rim.receiveShadow=true;scene.add(rim);
+  const water=new THREE.Mesh(new THREE.CircleGeometry(POND.r,48),
+    new THREE.MeshPhongMaterial({color:0x3f8fd2,shininess:120,specular:0x99ccff}));
+  water.rotation.x=-Math.PI/2;water.position.set(POND.x,.06,POND.z);scene.add(water);
+  const hedge=new THREE.Mesh(new THREE.TorusGeometry(POND.r+1.9,.62,10,64),lambert(0x3e7d3a));
+  hedge.rotation.x=Math.PI/2;hedge.position.set(POND.x,.55,POND.z);hedge.castShadow=true;scene.add(hedge);
+  // 噴水（台座＋水の柱＋しぶき）
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.8,.7,20),lambert(0xbdb5a2));
+  base.position.set(POND.x,.35,POND.z);base.castShadow=true;scene.add(base);
+  const jet=new THREE.Mesh(new THREE.CylinderGeometry(.16,.3,3.2,10),
+    new THREE.MeshPhongMaterial({color:0xbfe6ff,transparent:true,opacity:.75}));
+  jet.position.set(POND.x,2.2,POND.z);scene.add(jet);
+  const spray=new THREE.Mesh(new THREE.SphereGeometry(.85,14,10),
+    new THREE.MeshPhongMaterial({color:0xd8f2ff,transparent:true,opacity:.6}));
+  spray.position.set(POND.x,3.9,POND.z);scene.add(spray);
+  colliders.push({x:POND.x,z:POND.z,r:POND.r+2.2,last:0}); // 池＋生け垣は入れない
+})();
+// 校舎（灰色コンクリート＋窓の多い立面＋ミントグリーンの屋根。自作の簡易ジオメトリ）
+function buildingTexture(cols,floors,tint){
+  const c=document.createElement('canvas');c.width=cols*32;c.height=floors*32;
+  const x=c.getContext('2d');
+  x.fillStyle=tint;x.fillRect(0,0,c.width,c.height);
+  for(let i=0;i<cols;i++)for(let j=0;j<floors;j++){
+    x.fillStyle='#e8e6df';x.fillRect(i*32+4,j*32+5,24,22);      // 窓枠
+    x.fillStyle=(i*7+j*3)%5?'#42566b':'#6f93ad';                 // ガラス（たまに明るい窓）
+    x.fillRect(i*32+7,j*32+8,18,16);
+  }
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function labelSprite(text,x,y,z,scale=1){
+  const c=document.createElement('canvas');c.width=320;c.height=80;
+  const g=c.getContext('2d');
+  g.fillStyle='rgba(255,253,248,.94)';
+  g.beginPath();g.roundRect(6,10,308,60,16);g.fill();
+  g.strokeStyle='#8a7a3a';g.lineWidth=4;g.stroke();
+  g.fillStyle='#2c3444';g.font='900 40px "Zen Kaku Gothic New",sans-serif';
+  g.textAlign='center';g.textBaseline='middle';g.fillText(text,160,42);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));
+  s.scale.set(11*scale,2.75*scale,1);s.position.set(x,y,z);s.renderOrder=5;scene.add(s);
+}
+function makeBuilding(x,z,w,d,hgt,rotY,tint='#a9adb0',label=null){
+  const floors=Math.max(2,Math.round(hgt/3.4));
+  const side=new THREE.MeshLambertMaterial({map:buildingTexture(Math.max(3,Math.round(w/2.6)),floors,tint)});
+  const sideD=new THREE.MeshLambertMaterial({map:buildingTexture(Math.max(2,Math.round(d/2.6)),floors,tint)});
+  const roof=lambert(0x8fc7ae); // ミントグリーンの屋根
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,hgt,d),[sideD,sideD,roof,roof,side,side]);
+  m.position.set(x,hgt/2,z);m.rotation.y=rotY;m.castShadow=true;m.receiveShadow=true;scene.add(m);
+  addBox(w+.7,.55,d+.7,0x7fb69c,x,hgt+.28,z,rotY);               // 屋根の縁
+  const ex=x+Math.sin(rotY)*(d/2+.25),ez=z+Math.cos(rotY)*(d/2+.25);
+  addBox(3.4,2.7,.5,0x3c4652,ex,1.35,ez,rotY);                    // 玄関
+  // 当たり判定は長辺方向に並べた円で近似
+  const n=Math.max(2,Math.round(w/6)),dirx=Math.cos(rotY),dirz=-Math.sin(rotY);
+  for(let i=0;i<n;i++){
+    const t=n===1?0:(i/(n-1)-.5)*(w-d*.8);
+    colliders.push({x:x+dirx*t,z:z+dirz*t,r:d/2+.4,last:0});
+  }
+  if(label)labelSprite(label,x,hgt+3.2,z,Math.min(1.15,w/20));
+}
+// 校舎配置は大橋キャンパス平面図を大まかに踏襲（北=-z。正確な再現ではない）
+// コース内側: 噴水の北東に2号館、南東に1号館、西に多次元デザイン実験棟、北西に図書館
+makeBuilding(24,-22,20,10,13,.35,'#a9adb0','2号館');
+makeBuilding(-19,11,16,8,10.5,-.3,'#b3aca0','多次元デザイン実験棟');
+makeBuilding(15,13,14,8,9,.15,'#a9adb0','1号館');
+makeBuilding(-22,-20,14,8,11,-.5,'#a3a8ad','図書館');
+// 北側: グラウンドの南に7号館・6号館・5号館
+makeBuilding(-30,-63,20,9,12,0,'#a9adb0','7号館');
+makeBuilding(-4,-62,12,8,10,0,'#b3aca0','6号館');
+makeBuilding(24,-63,20,9,12,0,'#a9adb0','5号館');
+// 東側: 4号館・3号館
+makeBuilding(72,-26,18,10,13,Math.PI/2,'#a3a8ad','4号館');
+makeBuilding(66,34,16,9,11,Math.PI/2,'#a9adb0','3号館');
+// 南側: 管理棟・工作工房、西側: 8号館・デザインコモン
+makeBuilding(-26,64,18,9,10,0,'#b3aca0','管理棟');
+makeBuilding(4,66,18,9,8,0,'#a9adb0','工作工房');
+makeBuilding(-70,-22,10,20,12,0,'#a9adb0','8号館');
+makeBuilding(-68,30,12,18,9,0,'#b3aca0','デザインコモン');
+// 北東: 体育館
+makeBuilding(64,-80,20,26,11,0,'#b8bcc0','体育館');
+// グラウンド（北）＋テニスコート（その東）
+(function(){
+  const g=new THREE.Mesh(new THREE.PlaneGeometry(76,38),lambert(0xb08d7a));
+  g.rotation.x=-Math.PI/2;g.position.set(-16,.01,-88);g.receiveShadow=true;scene.add(g);
+  const line=new THREE.Mesh(new THREE.RingGeometry(7.6,8.1,40),new THREE.MeshBasicMaterial({color:0xffffff}));
+  line.rotation.x=-Math.PI/2;line.position.set(-16,.03,-88);scene.add(line);
+  const c=document.createElement('canvas');c.width=128;c.height=256;
+  const x=c.getContext('2d');
+  x.fillStyle='#4e9e57';x.fillRect(0,0,128,256);
+  x.strokeStyle='#fff';x.lineWidth=4;x.strokeRect(10,10,108,236);
+  x.beginPath();x.moveTo(10,128);x.lineTo(118,128);x.moveTo(64,10);x.lineTo(64,246);
+  x.moveTo(10,64);x.lineTo(118,64);x.moveTo(10,192);x.lineTo(118,192);x.stroke();
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  [-96,-79].forEach(cz=>{
+    const court=new THREE.Mesh(new THREE.PlaneGeometry(15,16),new THREE.MeshLambertMaterial({map:tex}));
+    court.rotation.x=-Math.PI/2;court.position.set(38,.02,cz);court.receiveShadow=true;scene.add(court);
+  });
+  labelSprite('グラウンド',-16,4,-88,1.1);
+})();
+// フライング広場（噴水の東、楕円の芝生）
+(function(){
+  const lawn=new THREE.Mesh(new THREE.CircleGeometry(10,40),lambert(0x74b954));
+  lawn.rotation.x=-Math.PI/2;lawn.scale.set(1.35,1,.92);lawn.position.set(25,.015,1);
+  lawn.receiveShadow=true;scene.add(lawn);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(9.7,10.4,40),lambert(0xd8d2c2));
+  ring.rotation.x=-Math.PI/2;ring.scale.set(1.35,1,.92);ring.position.set(25,.025,1);scene.add(ring);
+  labelSprite('フライング広場',25,3.4,10.5,.95);
+})();
+// 正門（南西）・北門（北西）
+function makeGate(x,z,rotY,name){
+  const g=new THREE.Group();
+  [-3.2,3.2].forEach(px=>{
+    const pillar=new THREE.Mesh(new THREE.BoxGeometry(1.1,4.6,1.1),lambert(0x9aa0a6));
+    pillar.position.set(px,2.3,0);pillar.castShadow=true;g.add(pillar);
+  });
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(8.6,.7,1.3),lambert(0x8fc7ae));
+  beam.position.y=4.9;beam.castShadow=true;g.add(beam);
+  g.position.set(x,0,z);g.rotation.y=rotY;scene.add(g);
+  labelSprite(name,x,7.2,z,.8);
+  colliders.push({x:x+Math.cos(rotY)*-3.2,z:z-Math.sin(rotY)*-3.2,r:.8,last:0});
+  colliders.push({x:x+Math.cos(rotY)*3.2,z:z-Math.sin(rotY)*3.2,r:.8,last:0});
+}
+makeGate(-56,56,.7,'正門');
+makeGate(-62,-64,.5,'北門');
+// ベンチ（池の周りと広場）
+function makeBench(x,z,rotY){
+  const g=new THREE.Group();
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(2.2,.14,.62),lambert(0x9a6b44));
+  seat.position.y=.5;seat.castShadow=true;g.add(seat);
+  const back=new THREE.Mesh(new THREE.BoxGeometry(2.2,.5,.1),lambert(0x9a6b44));
+  back.position.set(0,.85,-.3);back.castShadow=true;g.add(back);
+  [-.9,.9].forEach(lx=>{
+    const leg=new THREE.Mesh(new THREE.BoxGeometry(.14,.5,.55),lambert(0x4a4f55));
+    leg.position.set(lx,.25,0);g.add(leg);
+  });
+  g.position.set(x,0,z);g.rotation.y=rotY;scene.add(g);
+  colliders.push({x,z,r:.85,last:0});
+}
+for(let i=0;i<6;i++){
+  const a=i/6*Math.PI*2+.4;
+  makeBench(POND.x+Math.cos(a)*(POND.r+4.2),POND.z+Math.sin(a)*(POND.r+4.2),-a-Math.PI/2);
+}
+makeBench(12,4,-.6);makeBench(-14,-2,.9);makeBench(6,24,3.0);
+// 街灯（コース沿い）
+function makeLamp(x,z){
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,4.4,8),lambert(0x55606a));
+  pole.position.set(x,2.2,z);pole.castShadow=true;scene.add(pole);
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),
+    new THREE.MeshBasicMaterial({color:0xfff3c4}));
+  bulb.position.set(x,4.55,z);scene.add(bulb);
+  colliders.push({x,z,r:.32,last:0});
+}
+for(let i=0;i<SAMPLES;i+=50){
+  const side=(i/50)%2?1:-1,p=samples[i],t=tangents[i],n=new THREE.Vector3(-t.z,0,t.x);
+  makeLamp(p.x+n.x*side*(HALF+2.4),p.z+n.z*side*(HALF+2.4));
+}
+// 生け垣（広場の歩道沿い。箱を並べる）
+function makeHedge(x,z,len,rotY){
+  addBox(len,1.0,1.1,0x477f3f,x,.5,z,rotY);
+  const n=Math.max(1,Math.round(len/2.4));
+  for(let i=0;i<n;i++){
+    const t=n===1?0:(i/(n-1)-.5)*(len-1.2);
+    colliders.push({x:x+Math.cos(rotY)*t,z:z-Math.sin(rotY)*t,r:.75,last:0});
+  }
+}
+makeHedge(14,-14,10,.35);makeHedge(-16,2,9,-.3);makeHedge(4,20,11,.1);makeHedge(-8,-24,10,-.2);
+
 // ===== モデル読み込み =====
 const loader=new GLTFLoader();
 const loadGLB=url=>new Promise((res,rej)=>loader.load(url,g=>res(g.scene),undefined,rej));
@@ -160,22 +355,17 @@ function fit(obj,targetLen){
   return obj;
 }
 const carGroup=new THREE.Group();scene.add(carGroup);
-const colliders=[]; // {x,z,r,last} 沿道オブジェクトの円形当たり判定
 let petMixer=null;
 async function build(){
-  const [kart,pet,treeL,treeS,pylon,barR,barW,flag,stand,over,tent,cone]=await Promise.all([
+  const [kart,pet,oak,treeDef,bushL,bushD,flag,over]=await Promise.all([
     loadGLB('./race-assets/kart-oobi.glb'),
     loadGLB('./room-pet-assets/animal-unicorn.glb'),
-    loadGLB('./race-assets/treeLarge.glb'),
-    loadGLB('./race-assets/treeSmall.glb'),
-    loadGLB('./race-assets/pylon.glb'),
-    loadGLB('./race-assets/barrierRed.glb'),
-    loadGLB('./race-assets/barrierWhite.glb'),
+    loadGLB('./race-assets/tree_oak.glb'),          // Nature Kit: 大きな丸い樹冠
+    loadGLB('./race-assets/tree_default.glb'),      // Nature Kit
+    loadGLB('./race-assets/plant_bushLarge.glb'),   // Nature Kit: 植栽
+    loadGLB('./race-assets/plant_bushDetailed.glb'),// Nature Kit: 植栽
     loadGLB('./race-assets/flagCheckers.glb'),
-    loadGLB('./race-assets/grandStand.glb'),
     loadGLB('./race-assets/overhead.glb'),
-    loadGLB('./race-assets/tent.glb'),
-    loadGLB('./race-assets/cone.glb'),
   ]);
   // 車＋相棒（後ろに乗せる）
   const car=fit(kart,2.6);carGroup.add(car);
@@ -192,7 +382,7 @@ async function build(){
       const dir=col.axis==='z'
         ?new THREE.Vector3(Math.sin(th),0,Math.cos(th))   // ローカルZ軸のワールド方向
         :new THREE.Vector3(Math.cos(th),0,-Math.sin(th)); // ローカルX軸のワールド方向
-      if(col.spread){ // 横長の物（バリア・ゲート柱）は2つの円で近似
+      if(col.spread){ // 横長の物（ゲート柱）は2つの円で近似
         [-1,1].forEach(s=>colliders.push({x:c.x+dir.x*col.spread*s,z:c.z+dir.z*col.spread*s,r:col.r,last:0}));
       }else{
         colliders.push({x:c.x,z:c.z,r:col.r,last:0});
@@ -200,18 +390,31 @@ async function build(){
     }
     return o;
   };
+  const placeAt=(src,x,z,len,rot=0,colR=null)=>{
+    const o=fit(src.clone(true),len);
+    o.position.x=x;o.position.z=z;o.rotation.y=rot;scene.add(o);
+    if(colR)colliders.push({x,z,r:colR,last:0});
+    return o;
+  };
+  // 並木（大きな丸い樹冠のオークと通常の木を交互に。幹だけ当たり判定）
   for(let i=0;i<SAMPLES;i+=15){
     const side=(i/15)%2?1:-1;
-    const len=3.4+((i*13)%3)*.7;
-    place((i/15)%3?treeL:treeS,i+7,side,HALF+4+((i*37)%5),len,0,{r:len*.16}); // 幹の太さ相当（枝葉はすり抜け）
+    const len=6.2+((i*13)%3)*1.1;
+    place((i/15)%2?oak:treeDef,i+7,side,HALF+4.6+((i*37)%5),len,(i%7)*.6,{r:.55});
   }
-  for(let i=0;i<SAMPLES;i+=30){place(pylon,i,1,HALF+.9,.9,0,{r:.32});place(pylon,i+15,-1,HALF+.9,.9,0,{r:.32});}
-  for(let i=0;i<SAMPLES;i+=60){place(i%120?barR:barW,i+20,1,HALF+1.6,2.6,0,{r:.52,spread:.73,axis:'x'});}
-  for(let i=0;i<8;i++)place(cone,i*3-9,1,HALF+1.2,.8,0,{r:.3});
+  // 広場・池まわりの大きな木
+  placeAt(oak,13,-13,9.5,.4,.7);placeAt(oak,-17,-14,8.6,1.2,.7);
+  placeAt(oak,10,9,9.0,2.1,.7);placeAt(oak,-13,20,8.2,.8,.7);
+  placeAt(oak,25,1,9.2,.9,.7); // フライング広場の大きな木placeAt(treeDef,-30,-8,7.0,1.7,.55);
+  // 植栽（池の生け垣の外側と校舎前・広場の隅）
+  for(let i=0;i<10;i++){
+    const a=i/10*Math.PI*2+.15;
+    placeAt(i%2?bushL:bushD,POND.x+Math.cos(a)*(POND.r+3.4),POND.z+Math.sin(a)*(POND.r+3.4),1.9,a,.8);
+  }
+  [[18,-15],[29,-16],[-13,16],[-25,6],[9,17],[21,9],[-16,-26],[-28,-15],[33,24],[-33,25],[33,-30],[-33,-31]]
+    .forEach(([x,z],i)=>placeAt(i%2?bushD:bushL,x,z,2.0,i*1.1,.85));
   place(flag,4,1,HALF+2.2,4.5,0,{r:.45});place(flag,4,-1,HALF+2.2,4.5,0,{r:.45});
-  place(stand,26,1,HALF+9,11,Math.PI,{r:4.6});
-  place(tent,70,-1,HALF+8,6,0,{r:2.6});place(tent,330,1,HALF+8,6,0,{r:2.6});
-  place(over,0,0,0,13,0,{r:.55,spread:5.9,axis:'x'}); // ゲートの両柱のみ（下は通れる）
+  place(over,0,0,0,13,0,{r:.55,spread:5.9,axis:'x'}); // スタートゲートの両柱のみ（下は通れる）
   $('loadmsg').textContent='準備OK。Wキー／▲ボタンで走ろう！';
   $('startbtn').disabled=false;
 }
