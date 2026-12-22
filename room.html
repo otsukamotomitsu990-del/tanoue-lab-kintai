@@ -24,6 +24,8 @@ header p{margin:4px 0 0;font-size:13px;opacity:.9}
 #stats .row{display:flex;justify-content:space-between;gap:18px;line-height:1.7}
 #stats .label{opacity:.8}
 #stats .num{font-family:"Oswald","Archivo Narrow","Zen Kaku Gothic New",sans-serif;font-size:15px;font-weight:600;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:#e8c96a}
+#petlabel{position:absolute;right:12px;top:12px;background:rgba(27,35,52,.72);color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.25);display:none}
+#petlabel .sub{color:#e8c96a;font-size:11px;margin-left:6px}
 #hint{position:absolute;left:12px;top:196px;background:rgba(27,35,52,.72);color:#fff;border-radius:12px;padding:8px 12px;font-size:12px;line-height:1.6;pointer-events:none;max-width:78%}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #shop{flex:0 1 300px;background:#f6f3ec;border-radius:18px;padding:16px;max-height:min(76vh,720px);overflow-y:auto;position:sticky;top:10px;box-sizing:border-box}
@@ -74,6 +76,7 @@ header{padding:10px 14px 2px}h1{font-size:18px}header p{font-size:11px}
 #stats{margin-top:5px;padding-top:5px;font-size:10px;display:flex;gap:12px}
 #stats .row{gap:6px;line-height:1.4}
 #stats .num{font-size:12px}
+#petlabel{right:8px;top:8px;padding:5px 10px;font-size:11px}
 #hint{left:8px;top:auto;bottom:8px;padding:5px 9px;font-size:10px;line-height:1.4;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:hintfade 1s ease 7s forwards}
 #hint br,#hint .hint2{display:none}
 #selbar{left:8px;bottom:8px;font-size:12px;padding:6px 8px 6px 12px}
@@ -103,7 +106,7 @@ header{padding:10px 14px 2px}h1{font-size:18px}header p{font-size:11px}
 <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN（自分の部屋を編集）">
 <button id="unlock">自分の部屋を編集する</button><span id="whomsg"></span></div></header>
 <div id="wrap">
-<div id="view"><div id="clockbox"><div id="roomname">読み込み中…</div><div id="clock">--:--<span class="sec">:--</span></div><div id="stats"><div class="row"><span class="label">所有タノ</span><span class="num" id="statbal">-</span></div><div class="row"><span class="label">部屋の総額</span><span class="num" id="stattotal">3,500</span></div></div></div><div id="hint">家具をタップで選択 → ドラッグで移動<br><span class="hint2">何もない場所をドラッグで視点回転、ホイールで拡大</span></div><div id="selbar"><span id="selname"></span><button id="rotate">↻ 90°回転</button><button id="deselect">完了</button><span id="selcolors"></span></div></div>
+<div id="view"><div id="clockbox"><div id="roomname">読み込み中…</div><div id="clock">--:--<span class="sec">:--</span></div><div id="stats"><div class="row"><span class="label">所有タノ</span><span class="num" id="statbal">-</span></div><div class="row"><span class="label">部屋の総額</span><span class="num" id="stattotal">3,500</span></div></div></div><div id="petlabel"></div><div id="hint">家具をタップで選択 → ドラッグで移動<br><span class="hint2">何もない場所をドラッグで視点回転、ホイールで拡大。相棒をタップすると踊ります</span></div><div id="selbar"><span id="selname"></span><button id="rotate">↻ 90°回転</button><button id="deselect">完了</button><span id="selcolors"></span></div></div>
 <aside id="shop"><h2>家具ショップ</h2>
 <p id="balance">手元タノ <span id="bal">-</span></p>
 <div id="items"></div>
@@ -114,7 +117,7 @@ header{padding:10px 14px 2px}h1{font-size:18px}header p{font-size:11px}
 <div class="soon"><h3>これから<span class="tag">近日公開</span></h3>
 <p>家具の種類は今後も増えていく予定です。ゆくゆくは、Rhinoなどで自分で作った家具モデルをアップロードして、自分の部屋に置けるようにもなります。</p>
 <button type="button" disabled>自作家具をアップロード（準備中）</button></div>
-<p class="note">買った家具・配置・色は台帳に記録され、次に開いても残ります。購入代金は手元タノから引かれます（総資産には部屋の総額は含みません）。素材: Kenney Furniture Kit（CC0）</p></aside>
+<p class="note">買った家具・配置・色は台帳に記録され、次に開いても残ります。購入代金は手元タノから引かれます（総資産には部屋の総額は含みません）。素材: Kenney Furniture Kit／Cube Pets（CC0）</p></aside>
 </div>
 <div id="cf-overlay"><div id="cf-box"><div id="cf-title"></div><div id="cf-amt"></div>
 <div style="font-size:14px;color:#666">この内容で確定しますか？</div>
@@ -138,6 +141,7 @@ const APPROVED_CORRECTIONS=[{t:"2026/12/21 15:30",name:"川中",type:"入室"},{
 function withCorrections(evs){const seen=new Set(evs.map(e=>e.name+"|"+e.type+"|"+e.t.getTime()));const add=APPROVED_CORRECTIONS.map(c=>({t:parseTime(c.t),name:c.name,type:c.type})).filter(e=>e.t&&!seen.has(e.name+"|"+e.type+"|"+e.t.getTime()));return evs.concat(add).sort((a,b)=>a.t-b.t);}
 const PIN_CSV="https://docs.google.com/spreadsheets/d/1U8Si0gilKME1zqbo7T-ig6AW0xTtstZx6dzpLPhwBbk/gviz/tq?tqx=out:csv&gid=208984811", BET_CSV="https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591";
 let pins={},casinoNet={},earned={},bankRows=[],roomRows=[];
+let attEventsAll=[],daycareDays={},petNames={},petSetAt={};
 function keibaPayout(desc){
   const parts=(desc||"").split("|");
   if(parts[0]!=="KEIBA"&&parts[0]!=="KEIBA2")return 0;
@@ -529,16 +533,20 @@ const parseTime=s=>{const m=String(s||"").match(/(\d+)\/(\d+)\/(\d+)\s+(\d+):(\d
 const clean=line=>line.split(",").map(x=>x.replace(/^"|"$/g,"").trim());
 async function load(){
   try{const r=await fetch(PIN_CSV+"&t="+Date.now());(await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1])pins[c[1]]=c[2];});}catch(e){}
-  try{const r=await fetch(BET_CSV+"&t="+Date.now());casinoNet={};bankRows=[];roomRows=[];
+  try{const r=await fetch(BET_CSV+"&t="+Date.now());casinoNet={};bankRows=[];roomRows=[];daycareDays={};
     (await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1]){const desc=c[3]||"";
+      if(desc.startsWith("DAYCARE|"))(daycareDays[c[1]]=daycareDays[c[1]]||new Set()).add(desc.split("|")[1]);
       if(desc.startsWith("BANK|"))bankRows.push({t:parseTime(c[0]),name:c[1],net:+c[2]||0,desc});
       else if(desc.startsWith("ROOM|"))roomRows.push({t:parseTime(c[0]),name:c[1],net:+c[2]||0,desc});
       else casinoNet[c[1]]=(casinoNet[c[1]]||0)+(+c[2]||0)+keibaPayout(desc);}});}catch(e){}
+  try{const r=await fetch("https://docs.google.com/spreadsheets/d/1g_V_rnX6_Xsvd3-8oSNmhsWF6KiBI89CkQXgjP5QIrI/gviz/tq?tqx=out:csv&gid=1517612151&t="+Date.now());
+    (await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1]){petNames[c[1]]=c[2]||"";petSetAt[c[1]]=parseTime(c[0]);}});}catch(e){}
   try{
     const res=await fetch(CSV_URL+"&t="+Date.now());
     const attEvents=withCorrections((await res.text()).trim().split(/\r?\n/).slice(1).map(l=>l.split(","))
       .map(c=>({t:parseTime(c[0]),name:(c[1]||"").trim().replace(/（代理：.*）$/,""),type:(c[2]||"").trim()}))
       .filter(e=>e.t&&e.name).sort((a,b)=>a.t-b.t));
+    attEventsAll=attEvents;
     const now=new Date(),open={},sessions={};
     for(const e of attEvents){
       if(e.type==="入室"){if(e.name in open&&e.t-open[e.name]>16*3600000){(sessions[e.name]=sessions[e.name]||[]).push([open[e.name],new Date(open[e.name].getTime()+16*3600000)]);delete open[e.name];}if(!(e.name in open))open[e.name]=e.t;}
@@ -587,13 +595,39 @@ function record(name,net,desc){
   });
   queue=queue.then(run,run);return queue;
 }
+// 相棒の状態（ranking.htmlのcumOf/daysSinceと同じ定義。日の境目は朝6時、土日は自動出勤、3日連続欠席で卵にリセット）
+function petOf(name){
+  const dayKey=d=>d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate();
+  const logicalDay=d=>{const s=new Date(d.getTime()-6*3600000);return new Date(s.getFullYear(),s.getMonth(),s.getDate());};
+  const days=new Set();
+  for(const e of attEventsAll)if(e.name===name&&e.type==="入室")days.add(dayKey(logicalDay(e.t)));
+  if(daycareDays[name])daycareDays[name].forEach(d=>days.add(d));
+  const now=new Date(),today=logicalDay(now);
+  const ds=[...days].map(d=>new Date(d)).filter(d=>!isNaN(d));
+  const first=ds.length?new Date(Math.min(...ds)):null;
+  // 土日は休んでも連勤が途切れない（過去60日分を足す。起点firstは足す前に取得済み）
+  const d60=logicalDay(now);
+  for(let i=0;i<60;i++){if(d60.getDay()===0||d60.getDay()===6)days.add(dayKey(d60));d60.setDate(d60.getDate()-1);}
+  let cum=0,since=null;
+  if(first){let absent=0;
+    for(let d=new Date(first);d<=today;d.setDate(d.getDate()+1)){
+      const attended=days.has(dayKey(d))||d.getDay()===0||d.getDay()===6;
+      if(attended){if(cum===0)since=new Date(d);cum++;absent=0;}
+      else{absent++;if(absent>=3){cum=0;since=null;}}
+    }}
+  let daysSince=99;
+  if(days.size){const d=logicalDay(now);
+    for(let i=0;i<30;i++){if(days.has(dayKey(d))){daysSince=i;break;}d.setDate(d.getDate()-1);}}
+  const petName=(petNames[name]&&petSetAt[name]&&since&&petSetAt[name]>=new Date(since.getTime()-2*86400000))?petNames[name]:"";
+  return {cum,since,petName,hungry:daysSince===2,dead:daysSince>=3};
+}
 const ready=load();
-return {MEMBERS,load,ready,cashOf,verifyPin,record,
+return {MEMBERS,load,ready,cashOf,verifyPin,record,petOf,
   get bankRows(){return bankRows;},get roomRows(){return roomRows;}};
 })();
 </script>
 <script>
-const APP_VERSION="2026-12-22-1850";
+const APP_VERSION="2026-12-22-2221";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 </script>
@@ -1056,8 +1090,13 @@ renderer.domElement.addEventListener('pointermove',e=>{
   }
 });
 function endPointer(e){
-  // 何もない場所をクリック（ほぼ動かさず離す）で選択解除
-  if(mode==='camera'&&Math.hypot(e.clientX-downX,e.clientY-downY)<6) select(null);
+  // ほぼ動かさず離す＝タップ。相棒に当たれば踊り、それ以外は何もない場所なら選択解除
+  if(mode==='camera'&&Math.hypot(e.clientX-downX,e.clientY-downY)<6){
+    let danced=false; try{danced=petTap(e);}catch(err){}
+    if(!danced)select(null);
+  }
+  // 家具をほぼ動かさずタップした場合も、相棒が手前にいれば踊る（配置は変えていない）
+  if(mode==='move'&&Math.hypot(e.clientX-downX,e.clientY-downY)<6){try{petTap(e);}catch(err){}}
   if(mode==='move'&&selected&&startPos){
     const moved=groups[selected].some((g,k)=>Math.abs(g.position.x-startPos[k].x)>0.001||Math.abs(g.position.z-startPos[k].z)>0.001);
     if(moved){captureState(selected);saveState();}
@@ -1115,6 +1154,137 @@ renderer.domElement.addEventListener('wheel',e=>{
   e.preventDefault(); zoom=Math.min(6,Math.max(1.8,zoom+e.deltaY*0.003)); placeCamera();
 },{passive:false});
 
+// ---- 相棒（Kenney Cube Pets）: 部屋の持ち主の進化段階で1体だけ読み込み、床をうろうろする ----
+// みんなの部屋一覧には出さない（読み込み増を避ける）。新しい記録は作らない
+const PET_STAGES=[
+ {min:30,label:'🦖 恐竜',model:'dragon',h:0.9,tint:0x8fbf6a},
+ {min:21,label:'🐋 くじら',model:'fish',h:0.85,tint:0x7fb2e0,hover:true},
+ {min:14,label:'🐉 ドラゴン',model:'dragon',h:0.78},
+ {min:10,label:'🦄 ユニコーン',model:'unicorn',h:0.72},
+ {min:8,label:'🐻 くま',model:'polar',h:0.66,tint:0xb07a4a},
+ {min:7,label:'🐯 とら',model:'tiger',h:0.62},
+ {min:6,label:'🦁 ライオン',model:'lion',h:0.62},
+ {min:5,label:'🐺 おおかみ',model:'dog',h:0.58,tint:0x9aa3ad},
+ {min:4,label:'🦊 きつね',model:'fox',h:0.55},
+ {min:3,label:'🐥 鳥',model:'parrot',h:0.52},
+ {min:2,label:'🐣 ひよこ',model:'chick',h:0.42},
+ {min:0,label:'🥚 卵',model:null,h:0.34},
+];
+const petGroup=new THREE.Group(); petGroup.position.set(0.8,0.05,0.8); scene.add(petGroup);
+let petInner=null,petMixer=null,petActions={},petCurrent=null,petStage=null,petHungry=false,petDead=false;
+let petMode='idle',petModeT=1,petDanceT=0,petTarget=new THREE.Vector2(0.8,0.8),petLoadSeq=0;
+const petClock=new THREE.Clock();
+function petPlay(name){
+  if(!petActions[name]||petCurrent===name)return;
+  const next=petActions[name];
+  next.reset(); next.setLoop(THREE.LoopRepeat); next.clampWhenFinished=false;
+  if(petCurrent&&petActions[petCurrent])next.crossFadeFrom(petActions[petCurrent],0.25,false);
+  next.play(); petCurrent=name;
+}
+function petApplyAnim(){
+  if(!petMixer)return;
+  petPlay(petMode==='walk'?'walk':'idle');
+}
+function petObstacles(){
+  // 家具の配置座標から円で避ける（ラグは床の上を歩いてよいので除く）
+  const obs=[];
+  for(const item of ITEMS){
+    if(!owned.has(item.id)||item.id.startsWith('rug'))continue;
+    const bb=itemBox(item.id); if(bb.isEmpty())continue;
+    const c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
+    obs.push({x:c.x,z:c.z,r:Math.max(sz.x,sz.z)/2+0.12});
+  }
+  return obs;
+}
+function petPickTarget(){
+  const obs=petObstacles();
+  for(let k=0;k<24;k++){
+    const x=(Math.random()*2-1)*1.55,z=(Math.random()*2-1)*1.55;
+    if(obs.every(o=>Math.hypot(x-o.x,z-o.z)>o.r+0.22)){petTarget.set(x,z);return true;}
+  }
+  return false;
+}
+async function loadPet(name){
+  const seq=++petLoadSeq;
+  const info=window.TanoData.petOf(name);
+  petHungry=info.hungry; petDead=info.dead;
+  petStage=PET_STAGES.find(s=>info.cum>=s.min);
+  const label=document.getElementById('petlabel');
+  const dispName=info.petName?('「'+info.petName+'」'):(name+'の相棒');
+  label.innerHTML='';
+  const main=document.createElement('span');
+  main.textContent='🐾 '+dispName;
+  const sub=document.createElement('span'); sub.className='sub';
+  sub.textContent=petStage.label+(petDead?'（卵から再開）':petHungry?'・お腹すいた…':'');
+  label.append(main,sub); label.style.display='block';
+  if(petInner){petGroup.remove(petInner);petInner=null;}
+  petMixer=null; petActions={}; petCurrent=null; petDanceT=0; petMode='idle'; petModeT=1;
+  petGroup.position.set(0.8,0.05,0.8); petGroup.rotation.y=0;
+  if(!petStage.model){ // 卵は自作の球体
+    const egg=new THREE.Mesh(new THREE.SphereGeometry(0.5,24,18),
+      new THREE.MeshStandardMaterial({color:0xfff6e0,roughness:0.6}));
+    egg.scale.set(0.72,0.95,0.72); egg.position.y=0.48; egg.castShadow=true;
+    petInner=new THREE.Group(); petInner.add(egg); petInner.scale.setScalar(petStage.h);
+    petGroup.add(petInner); return;
+  }
+  try{
+    const gltf=await loader.loadAsync('room-pet-assets/animal-'+petStage.model+'.glb');
+    if(seq!==petLoadSeq)return; // 部屋を切り替え済みなら捨てる
+    petInner=gltf.scene;
+    petInner.traverse(m=>{
+      if(m.isMesh){m.castShadow=true;m.receiveShadow=true;
+        if(petStage.tint){m.material=m.material.clone();m.material.color=new THREE.Color(petStage.tint);}}
+    });
+    const bb=new THREE.Box3().setFromObject(petInner),size=bb.getSize(new THREE.Vector3());
+    const s=petStage.h/Math.max(size.y,0.001);
+    petInner.scale.setScalar(s);
+    petInner.position.y=-bb.min.y*s;
+    petGroup.add(petInner);
+    petMixer=new THREE.AnimationMixer(petInner);
+    for(const clip of gltf.animations)petActions[clip.name]=petMixer.clipAction(clip);
+    petApplyAnim();
+  }catch(e){/* モデルが読めなくても部屋は使える */}
+}
+function petTap(e){
+  if(!petInner)return false;
+  raycaster.setFromCamera(pointerNDC(e),camera);
+  if(!raycaster.intersectObject(petInner,true).length)return false;
+  if(petActions.dance){petPlay('dance');petDanceT=2.2;}
+  else{ // 卵など踊れない段階は跳ねる
+    petGroup.position.y=0.22;
+    setTimeout(()=>{petGroup.position.y=0.05;},200);
+  }
+  return true;
+}
+function petTick(){
+  const dt=Math.min(petClock.getDelta(),0.05);
+  if(petMixer)petMixer.update(dt);
+  if(!petStage)return;
+  petGroup.position.y=petStage.hover?0.35+Math.sin(performance.now()/600)*0.06:petGroup.position.y;
+  if(!petStage.hover&&petDanceT<=0)petGroup.position.y=0.05;
+  if(petDanceT>0){petDanceT-=dt;if(petDanceT<=0)petApplyAnim();return;}
+  if(!petStage.model)return; // 卵は動かない
+  petModeT-=dt;
+  if(petMode==='walk'){
+    const dx=petTarget.x-petGroup.position.x,dz=petTarget.y-petGroup.position.z;
+    const dist=Math.hypot(dx,dz);
+    if(dist<0.08||petModeT<=0){petMode='idle';petModeT=1.5+Math.random()*2.5;petApplyAnim();}
+    else{
+      const speed=petHungry?0.22:0.45;
+      petGroup.position.x+=dx/dist*speed*dt;
+      petGroup.position.z+=dz/dist*speed*dt;
+      const want=Math.atan2(dx,dz);
+      let diff=want-petGroup.rotation.y;
+      while(diff>Math.PI)diff-=Math.PI*2;
+      while(diff<-Math.PI)diff+=Math.PI*2;
+      petGroup.rotation.y+=diff*Math.min(1,dt*6);
+    }
+  }else if(petModeT<=0){
+    if(petPickTarget()){petMode='walk';petModeT=6+Math.random()*5;petApplyAnim();}
+    else petModeT=2;
+  }
+}
+
 // ---- 部屋の読み込み・名前選択・PIN・みんなの部屋 ----
 function roomTotalOf(name){
   const ids=new Set(ITEMS.filter(i=>i.basic).map(i=>i.id));
@@ -1151,6 +1321,7 @@ function loadRoom(name){
     });
   }
   balance=window.TanoData.cashOf(name);
+  loadPet(name);
   select(null);
   applyWall(wallIdx); applyFloor(floorIdx);
   applyLayout(); renderShop(); renderRoomList();
@@ -1183,7 +1354,7 @@ function renderRoomList(){
   loadRoom(window.TanoData.MEMBERS.includes(q)?q:(window.TanoData.MEMBERS.includes(saved)?saved:'大塚'));
 })();
 resize();
-renderer.setAnimationLoop(()=>renderer.render(scene,camera));
+renderer.setAnimationLoop(()=>{petTick();renderer.render(scene,camera);});
 </script>
 <script>
 (function(){var el=document.getElementById('clock');
