@@ -332,7 +332,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-22-2221";
+const APP_VERSION="2026-12-22-2230";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
@@ -996,8 +996,12 @@ function render() {
     : st >= 2 ? 'background:linear-gradient(160deg,#fffdf8,#f7ecd2);border:1px solid #e5ddcb' : '';
   const evoComment = st => st >= 30 ? "恐竜。もはや伝説そのもの" : st >= 21 ? "クジラ級の存在感" : st >= 14 ? "ドラゴンになったね" : st >= 10 ? "ユニコーン。幻の存在" : st >= 8 ? "クマみたいにどっしり" : st >= 7 ? "トラの貫禄が出てきた" : st >= 6 ? "すっかり立派になったね" : st >= 5 ? "頼もしくなってきた" : st >= 4 ? "元気に育ってるね" : st >= 3 ? "よちよち歩き、かわいい" : st >= 2 ? "生まれたて。明日も会いに来てね" : "これから育ててね。明日生まれるよ";
   const evoEmoji = st => st >= 30 ? "🦖" : st >= 21 ? "🐋" : st >= 14 ? "🐉" : st >= 10 ? "🦄" : st >= 8 ? "🐻" : st >= 7 ? "🐯" : st >= 6 ? "🦁" : st >= 5 ? "🐺" : st >= 4 ? "🦊" : st >= 3 ? "🐥" : st >= 2 ? "🐣" : "🥚";
-  const evoTiers = [[1,"🥚"],[2,"🐣"],[3,"🐥"],[4,"🦊"],[5,"🐺"],[6,"🦁"],[7,"🐯"],[8,"🐻"],[10,"🦄"],[14,"🐉"],[21,"🐋"],[30,"🦖"]];
+  const evoTiers = [[1,"🥚","egg"],[2,"🐣","chick"],[3,"🐥","bird"],[4,"🦊","fox"],[5,"🐺","wolf"],[6,"🦁","lion"],[7,"🐯","tiger"],[8,"🐻","bear"],[10,"🦄","unicorn"],[14,"🐉","dragon"],[21,"🐋","whale"],[30,"🦖","dino"]];
   const nextEvo = st => evoTiers.find(([d]) => d > st);
+  const petImg = (st, px) => {
+    const t = [...evoTiers].reverse().find(([d]) => st >= d) || evoTiers[0];
+    return '<img src="./room-pet-assets/png/pet-' + t[2] + '.png" alt="' + t[1] + '" width="' + px + '" height="' + px + '" style="display:inline-block;vertical-align:middle" onerror="this.outerHTML=\'<span>' + t[1] + '</span>\'">';
+  };
   const daysSince = name => {
     const days = attendDays[name];
     if (!days || !days.size) return 99;
@@ -1015,14 +1019,14 @@ function render() {
       '<div style="font-size:11px;color:#8a8474;line-height:1.6;margin-top:6px">あなたの相棒は死にました。<br>またタマゴから育てましょう 🥚</div>' +
       '<div class="streak-pay">' + Math.floor(r.pay).toLocaleString() + ' タノ</div></div>'
     :
-      '<div class="streak-card" data-name="' + esc(r.name) + '" style="cursor:pointer;' + cardStyle(r.cum) + (donorStamp(r.name)?';min-width:210px;padding:22px 18px;border:2px solid #c0392b;box-shadow:0 8px 22px rgba(192,57,43,.25)':'') + '"><div class="streak-emoji">' + evoEmoji(r.cum) + '</div>' +
+      '<div class="streak-card" data-name="' + esc(r.name) + '" style="cursor:pointer;' + cardStyle(r.cum) + (donorStamp(r.name)?';min-width:210px;padding:22px 18px;border:2px solid #c0392b;box-shadow:0 8px 22px rgba(192,57,43,.25)':'') + '"><div class="streak-emoji">' + petImg(r.cum, 44) + '</div>' +
       '<div class="streak-name">' + (r.working ? '<span class="dot"></span>' : '') + esc(r.name) + '</div>' + donorBadges(r.name) +
       (petNames[r.name] && petSetAt[r.name] && r.since && petSetAt[r.name] >= new Date(r.since.getTime() - 2 * 86400000) ? '<div style="font-size:11px;color:#8a6d2f;font-weight:700">「' + esc(petNames[r.name]) + '」</div>' : '') +
       '<div class="streak-days">' + r.st + '連勤目</div>' +
       '<div style="font-size:11px;color:#8a8474">累計 ' + r.cum + '日</div>' +
       '<div style="font-size:11px;color:#8a8474;line-height:1.5;margin-top:2px">' + (r.hungry ? 'お腹すいた…' : evoComment(r.cum)) + '</div>' +
       '<div class="streak-pay">' + Math.floor(r.pay).toLocaleString() + ' タノ</div>' +
-      (nextEvo(r.cum) ? '<div class="streak-next">あと' + (nextEvo(r.cum)[0] - r.cum) + '日で <span class="silhouette">' + nextEvo(r.cum)[1] + '</span></div>' : '<div class="streak-next">最終進化</div>') + '</div>'
+      (nextEvo(r.cum) ? '<div class="streak-next">あと' + (nextEvo(r.cum)[0] - r.cum) + '日で <span class="silhouette">' + petImg(nextEvo(r.cum)[0], 15) + '</span></div>' : '<div class="streak-next">最終進化</div>') + '</div>'
     ).join("");
 
   const maxPay = rows.length ? rows[0].pay : 1;
