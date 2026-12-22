@@ -332,7 +332,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-22-1850";
+const APP_VERSION="2026-12-22-2155";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
@@ -1092,6 +1092,7 @@ async function loadIdeas() {
   }
 }
 const UPDATES = [
+  "（12月22日21時55分）🏛 卒制応援税を徴税しました。今週の税収は合計103,048タノで、卒制基金に積み立てます。基金残高は158,041タノになりました。次回は12月28日（月）に徴税します",
   "（12月19日5時3分 システムアップデート）🏠 タノルームが開業しました。家具を買って自分の部屋を作ろう。家具はドラッグで配置でき、色や壁紙も変えられます。みんなの部屋も見に行けます",
   "（12月16日9時14分 システムアップデート）💪 タノジムがオープンしました。目標を決めた人が自分の筋肉を上場でき、みんなが100筋単位で換筋できます。筋肉だけでなく、早起きや学習など他の継続目標も名前を付けて上場できます（1人で複数OK）。報告をした日は22時に価格が跳ね上がり、しなかった日は下がります。買ってから7日間は売れません",
   "（12月15日18時54分 システムアップデート）ゼミ発表手当が始まります。ゼミの日だけランキングにボタンが出て、発表者には3,000タノがつきます。ニュース欄もボタンで開く形になりました",
