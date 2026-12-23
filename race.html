@@ -46,7 +46,7 @@ button.start:disabled{opacity:.5}
 <input name="entry.1868926729" id="bfname"><input name="entry.1626875731" id="bfnet"><input name="entry.1570598213" id="bfdesc"></form>
 <iframe name="frame" hidden></iframe>
 <script>
-const APP_VERSION="2026-12-23-2314";
+const APP_VERSION="2026-12-23-2324";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const MEMBERS=["大塚","Maxon","榊原","野島","才川","吉岡","中村い","中村あ","佐藤","加治屋","川中","廣田","植村","池田","長嶺","鬼丸"];
@@ -431,7 +431,7 @@ const saved=localStorage.getItem("tanoue-lab-attendance-name");
 if(saved&&MEMBERS.includes(saved))sel.value=saved;
 const myname=document.getElementById("myname");
 if(myname){MEMBERS.forEach(n=>{const o=document.createElement("option");o.value=o.textContent=n;myname.appendChild(o);});if(saved&&MEMBERS.includes(saved))myname.value=saved;myname.onchange=()=>showMyBets();}
-let pins={},casinoNet={},earned={},bankRows=[],bankCash={},bankInfo={},horses=[],selected=0,racing=false;
+let pins={},casinoNet={},casinoOnlyNet={},earned={},bankRows=[],bankCash={},bankInfo={},horses=[],selected=0,racing=false;
 function orderFor(start,probs){
   const rand=rng(Math.floor(start.getTime()/60000)+999999);
   const idx=probs.map((_,i)=>i),order=[];
@@ -675,7 +675,7 @@ function renderHorses(){
   renderBetTypes();
 }
 async function loadAll(){
-  casinoNet={};bankRows=[];earned={};
+  casinoNet={};casinoOnlyNet={};bankRows=[];earned={};
   const pets={};
   try{const r=await fetch(PET_CSV+"&t="+Date.now());(await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1])pets[c[1]]=c[2];});}catch(e){}
   makeRace(pets);
@@ -692,7 +692,7 @@ async function loadAll(){
     }
   })();
   try{const r=await fetch(PIN_CSV+"&t="+Date.now());(await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1])pins[c[1]]=c[2];});}catch(e){}
-  try{const r=await fetch(BET_CSV+"&t="+Date.now());(await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1]){if((c[3]||"").startsWith("BANK|"))bankRows.push({t:parseTime(c[0]),name:c[1],net:+c[2]||0,desc:c[3]||""});else casinoNet[c[1]]=(casinoNet[c[1]]||0)+(+c[2]||0)+keibaPayout(c[3]||"");}});}catch(e){}
+  try{const r=await fetch(BET_CSV+"&t="+Date.now());(await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1]){if((c[3]||"").startsWith("BANK|"))bankRows.push({t:parseTime(c[0]),name:c[1],net:+c[2]||0,desc:c[3]||""});else{const _amt=(+c[2]||0)+keibaPayout(c[3]||"");casinoNet[c[1]]=(casinoNet[c[1]]||0)+_amt;if(!(c[3]||"").startsWith("TAX|"))casinoOnlyNet[c[1]]=(casinoOnlyNet[c[1]]||0)+_amt;}}});}catch(e){}
   const res=await fetch(CSV_URL+"&t="+Date.now());
   const events=withCorrections((await res.text()).trim().split(/\r?\n/).slice(1).map(l=>l.split(","))
     .map(c=>({t:parseTime(c[0]),name:(c[1]||"").trim().replace(/（代理：.*）$/,""),type:(c[2]||"").trim()}))
@@ -743,7 +743,7 @@ const balanceOf=n=>(earned[n]||0)+(casinoNet[n]||0)+(bankCash[n]||0);
 function showBalance(){
   MEMBERS.forEach(m=>{bankInfo[m]=bankState(m,bankRows);bankCash[m]=bankInfo[m].cashFlow;});
   const n=sel.value;
-  $("balance").textContent=n+"さん：使える残高（手元） "+balanceOf(n).toLocaleString()+"タノ（カジノ収支 "+((casinoNet[n]||0)>=0?"+":"")+(casinoNet[n]||0).toLocaleString()+"）";
+  $("balance").textContent=n+"さん：使える残高（手元） "+balanceOf(n).toLocaleString()+"タノ（カジノ収支 "+((casinoOnlyNet[n]||0)>=0?"+":"")+(casinoOnlyNet[n]||0).toLocaleString()+"）";
 }
 sel.onchange=showBalance;
 async function hashPin(n,pin){
@@ -760,7 +760,7 @@ $("start").onclick=async()=>{
   if(Date.now()>currentStart.getTime()-60000){$("result").textContent="投票締め切りを過ぎました";makeRaceKeep();return;}
   if(picks.length<BET_TYPES[betType].need){$("result").textContent="馬を"+BET_TYPES[betType].need+"頭選んでね";return;}
   const odds=currentOdds(),myPicks=[...picks],myType=betType;
-  casinoNet[n]=(casinoNet[n]||0)-amount;
+  casinoNet[n]=(casinoNet[n]||0)-amount;casinoOnlyNet[n]=(casinoOnlyNet[n]||0)-amount;
   $("bfname").value=n;$("bfnet").value=-amount;
   $("bfdesc").value="KEIBA2|"+currentStart.toISOString()+"|"+myType+"|"+myPicks.join(" ")+"|"+odds+"|"+amount+"|"+horses.map(x=>x.prob.toFixed(4)).join(" ");
   $("betform").submit();
@@ -862,7 +862,7 @@ function runRace(pick,amount,myType,myPicks,odds){
     else if(myType==="sanrentan")win=top3.join()===myPicks.join();
     else if(myType==="sanrenpuku")win=[...top3].sort().join()===[...myPicks].sort().join();
     const payout=win?Math.floor(amount*odds):0;
-    casinoNet[sel.value]=(casinoNet[sel.value]||0)+payout;
+    casinoNet[sel.value]=(casinoNet[sel.value]||0)+payout;casinoOnlyNet[sel.value]=(casinoOnlyNet[sel.value]||0)+payout;
     localStorage.setItem("tano-last-result",JSON.stringify({t:currentStart.getTime(),label:raceLabel(currentStart),text:"1着 "+horses[order[0]].name+"　2着 "+horses[order[1]].name+"　3着 "+horses[order[2]].name}));
     $("result").textContent="1着 "+horses[order[0]].name+"　2着 "+horses[order[1]].name+"　3着 "+horses[order[2]].name+"　"+(win?"🎉 +"+(payout-amount).toLocaleString()+"タノ":"💸 -"+amount.toLocaleString()+"タノ");
     if(win)celebrate(payout);
