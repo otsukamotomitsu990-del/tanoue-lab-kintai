@@ -261,6 +261,7 @@
     <button id="cityOpenBtn" style="width:100%;background:#1b2334;color:#e8c96a;border:1px solid #b8912f;border-radius:12px;padding:12px;font-weight:900;font-family:inherit;cursor:pointer;margin-bottom:10px">🗺 カジノシティの完成図を見る</button>
     <a href="./casino.html" style="display:block;text-align:center;background:#10261c;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none">🎰 TANOルーレット（24時間）→</a>
     <a href="./tanokoro.html?v=5" style="display:block;text-align:center;background:#3a2c08;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-top:10px">🎲 たのころ（24時間）→</a>
+    <a href="./slot.html" style="display:block;text-align:center;background:#2a1a4a;color:#e8c96a;border-radius:12px;padding:14px;font-weight:900;text-decoration:none;margin-top:10px">🎰 タノスロット（24時間）→</a>
     <button id="tano-keiba-btn" onclick="const el=document.getElementById('tano-keiba');const open=el.style.display!=='none';el.style.display=open?'none':'block';this.textContent=open?'🐎 タノ競馬 ▼':'🐎 タノ競馬 ▲'" style="width:100%;background:#123524;color:#e8c96a;border:none;border-radius:12px;padding:14px;font-weight:900;font-size:16px;font-family:inherit;cursor:pointer;margin-top:10px">🐎 タノ競馬 ▼</button>
     <div id="tano-keiba" style="display:none;background:#fffdf8;border:1px solid #e3d9bd;border-radius:14px;padding:14px;margin-top:10px">
       <div style="font-weight:900;font-size:17px;margin-bottom:8px"><img src="./tra-logo.svg" alt="TRA" style="height:26px;vertical-align:middle;margin-right:8px">田上競馬場</div>
@@ -332,7 +333,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-23-1841";
+const APP_VERSION="2026-12-23-2015";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";

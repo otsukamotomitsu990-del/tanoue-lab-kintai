@@ -51,7 +51,7 @@ button{width:100%;margin-top:10px;background:#1b2334;color:#e8c96a;border:0;bord
 <input name="entry.134923565" id="petfieldname"><input name="entry.930406519" id="petfieldpet">
 </form><iframe name="petframe" hidden></iframe>
 <script>
-const APP_VERSION="2026-12-23-1841";
+const APP_VERSION="2026-12-23-2015";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 checkVersion();setInterval(checkVersion,60000);
 

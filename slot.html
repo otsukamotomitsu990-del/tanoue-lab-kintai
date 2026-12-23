@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="ja"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>タノスロット | 田上研究室</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#160f24;color:#f3e9c8;font-family:'Zen Kaku Gothic New',sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 60px;text-align:center}
+a{color:#cbbd8f;text-decoration:none;font-size:13px}
+h1{letter-spacing:2px;margin:10px 0 4px}
+.note{font-size:12px;color:#cbbd8f;margin-top:8px;line-height:1.6}
+.machine{background:linear-gradient(180deg,#2a1a4a,#1b1233);border:2px solid #b8912f;border-radius:20px;padding:18px 14px;margin-top:16px;transition:background .3s}
+.machine.gold{background:linear-gradient(180deg,#8a6a14,#5c450a);border-color:#ffe9a8;box-shadow:0 0 32px rgba(232,201,106,.65)}
+#machine-label{font-weight:900;color:#e8c96a;min-height:1.5em}
+.reels{display:flex;gap:12px;justify-content:center;margin:14px 0}
+.reel{width:88px;height:104px;background:#fffdf8;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900;box-shadow:inset 0 0 0 3px #e3d9bd;overflow:hidden}
+.reel .seven{color:#d21f2c;font-style:italic;font-family:Georgia,serif}
+.stoprow{display:flex;gap:12px;justify-content:center}
+.stoprow button{width:88px;padding:14px 0;border:0;border-radius:12px;background:#b8912f;color:#fff;font-weight:900;font-size:16px;font-family:inherit;cursor:pointer}
+.stoprow button:disabled{opacity:.35}
+#result{font-size:20px;font-weight:900;min-height:1.4em;margin-top:14px}
+.card{background:rgba(255,253,248,.08);border:1px solid rgba(232,201,106,.35);border-radius:16px;padding:16px;margin-top:14px;text-align:left}
+select,input{width:100%;box-sizing:border-box;border:1px solid rgba(232,201,106,.4);border-radius:12px;padding:12px;font-size:15px;font-family:inherit;background:#100a1e;color:#f3e9c8;margin-top:8px}
+button.spin{width:100%;margin-top:14px;background:#d21f2c;color:#fff;border:0;border-radius:12px;padding:16px;font-weight:900;font-size:18px;font-family:inherit;cursor:pointer}
+button.spin:disabled{opacity:.5}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:7px 4px;border-bottom:1px solid rgba(232,201,106,.2)}
+td:last-child{text-align:right;font-weight:900;color:#e8c96a}
+</style></head><body><main>
+<a href="./ranking.html">← ランキングに戻る</a>
+<h1>🎰 タノスロット</h1>
+<div class="note">3回に1回、目押しできる台が回ってきます（リールがゆっくり）。それ以外は運の台です。約12%で金色リールになり配当が上がります。タノは研究室内だけの架空のポイントです。現金や景品との交換はできません。</div>
+<div class="machine" id="machine">
+<div id="machine-label">台を選んで回してね</div>
+<div class="reels"><div class="reel" id="r0">?</div><div class="reel" id="r1">?</div><div class="reel" id="r2">?</div></div>
+<div class="stoprow"><button id="s0" disabled>止める</button><button id="s1" disabled>止める</button><button id="s2" disabled>止める</button></div>
+<div id="result"></div>
+</div>
+<div class="card">
+<label>名前</label><select id="name"></select>
+<label style="display:block;margin-top:12px">PIN（4桁・配布された初期PIN）</label>
+<input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+<div class="note" id="balance">残高を確認中…</div>
+<label style="display:block;margin-top:12px">賭け金（タノ・上限500）</label>
+<input id="amount" type="number" min="10" max="500" step="10" value="100">
+<button class="spin" id="spin">回す</button>
+</div>
+<div class="card">
+<b>配当（3つ揃い）</b>
+<table>
+<tr><td><span style="color:#d21f2c;font-style:italic;font-weight:900">7</span> 7 7</td><td>20倍（金色 50倍）</td></tr>
+<tr><td>★ ★ ★</td><td>12倍（金色 30倍）</td></tr>
+<tr><td>◆ ◆ ◆</td><td>10倍（金色 25倍）</td></tr>
+<tr><td>● ● ●</td><td>10倍（金色 25倍）</td></tr>
+<tr><td>▲ ▲ ▲</td><td>8倍（金色 15倍）</td></tr>
+<tr><td>■ ■ ■</td><td>8倍（金色 15倍）</td></tr>
+<tr><td>♥ ♥ ♥</td><td>6倍（金色 12倍）</td></tr>
+<tr><td>同じ絵柄2つ</td><td>賭け金返金</td></tr>
+</table>
+<div class="note">目押し台では止めた瞬間の絵柄で決まります（滑りなし）。運の台では止めるタイミングによらず抽選で決まります。</div>
+</div>
+<form id="betform" method="post" target="frame" action="https://docs.google.com/forms/d/e/1FAIpQLSeKYSnwnjFUfA92M_gQnMpvno0vPwOIG3LM_WJM5xjbVo-Wkw/formResponse" hidden>
+<input name="entry.1868926729" id="bfname"><input name="entry.1626875731" id="bfnet"><input name="entry.1570598213" id="bfdesc"></form>
+<iframe name="frame" hidden></iframe>
+<script>
+const APP_VERSION="2026-12-23-2015";
+async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
+checkVersion();setInterval(checkVersion,60000);
+
+const MEMBERS=["大塚","Maxon","榊原","野島","才川","吉岡","中村い","中村あ","佐藤","加治屋","川中","廣田","植村","池田","長嶺","鬼丸"];
+const CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
+// 運営承認済みの打刻修正（申請→運営確認→ここへ追加。台帳のCORRECTION記録は自動では効かない）
+const APPROVED_CORRECTIONS=[{t:"2026/12/21 15:30",name:"川中",type:"入室"},{t:"2026/12/21 19:00",name:"中村い",type:"入室"},{t:"2026/12/21 23:59",name:"中村い",type:"退室"},{t:"2026/12/23 00:30",name:"池田",type:"退室"},{t:"2026/12/23 00:30",name:"野島",type:"退室"},{t:"2026/12/23 13:30",name:"野島",type:"入室"}];
+function withCorrections(evs){const seen=new Set(evs.map(e=>e.name+"|"+e.type+"|"+e.t.getTime()));const add=APPROVED_CORRECTIONS.map(c=>({t:parseTime(c.t),name:c.name,type:c.type})).filter(e=>e.t&&!seen.has(e.name+"|"+e.type+"|"+e.t.getTime()));return evs.concat(add).sort((a,b)=>a.t-b.t);}
+const PIN_CSV="https://docs.google.com/spreadsheets/d/1U8Si0gilKME1zqbo7T-ig6AW0xTtstZx6dzpLPhwBbk/gviz/tq?tqx=out:csv&gid=208984811", BET_CSV="https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591";
+const REDS=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const $=id=>document.getElementById(id);
+const sel=$("name");
+MEMBERS.forEach(n=>{const o=document.createElement("option");o.value=o.textContent=n;sel.appendChild(o);});
+const saved=localStorage.getItem("tanoue-lab-attendance-name");
+if(saved&&MEMBERS.includes(saved))sel.value=saved;
+let pins={}, casinoNet={}, earned={}, bankRows=[], bankCash={}, bankInfo={};
+function keibaPayout(desc){
+  const parts=(desc||"").split("|");
+  if(parts[0]!=="KEIBA"&&parts[0]!=="KEIBA2")return 0;
+  const start=new Date(parts[1]);
+  if(Date.now()<start.getTime())return 0;
+  let seed=Math.floor(start.getTime()/60000)+999999;
+  const rand=function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  const probs=(parts[0]==="KEIBA"?parts[5]:parts[6]).split(" ").map(Number);
+  const idx=probs.map((_,i)=>i),order=[];
+  while(idx.length){
+    const total=idx.reduce((a,i)=>a+Math.pow(probs[i],0.9),0);
+    let r=rand()*total,pick=idx[idx.length-1];
+    for(const i of idx){r-=Math.pow(probs[i],0.9);if(r<=0){pick=i;break;}}
+    order.push(pick);idx.splice(idx.indexOf(pick),1);
+  }
+  if(parts[0]==="KEIBA")return order[0]===+parts[2]?Math.floor(+parts[4]*+parts[3]):0;
+  const type=parts[2],pk=parts[3].split(" ").map(Number),top3=order.slice(0,3);
+  let win=false;
+  if(type==="tan")win=order[0]===pk[0];
+  else if(type==="fuku")win=top3.includes(pk[0]);
+  else if(type==="wide")win=pk.every(x=>top3.includes(x));
+  else if(type==="umaren")win=top3.slice(0,2).sort().join()===[...pk].sort().join();
+  else if(type==="umatan")win=order[0]===pk[0]&&order[1]===pk[1];
+  else if(type==="sanrentan")win=top3.join()===pk.join();
+  else if(type==="sanrenpuku")win=[...top3].sort().join()===[...pk].sort().join();
+  else if(type==="wakuren")win=top3.slice(0,2).map(x=>Math.floor(x/2)).sort().join()===[...pk].sort().join();
+  return win?Math.floor(+parts[5]*+parts[4]):0;
+}
+
+// === タノ銀行（共有計算） ===
+// 台帳desc: BANK|DEP|額 / BANK|WDR|元本|利息 / BANK|SEND|相手|額 / BANK|RECV|相手|額
+//           BANK|LOAN|額 / BANK|REPAY|額 / BANK|BUY|銘柄|額|価格|口数 / BANK|SELL|銘柄|額|価格|口数
+//           BANK|ORDER|注文ID|BUY/SELL|銘柄|数量|指値|期限ISO（net=0、集計対象外） / BANK|CANCEL|注文ID（net=0）
+//           指値約定は BANK|BUY/SELL|...|ORDER:注文ID / BANK|DIV|HIBANK|額|対象年月（配当、net=+額で手元に入る）
+// 手元(使える残高)=稼いだ分+カジノ収支+銀行現金収支 / 総資産=手元+預金(利息込)+投資評価額-借金(利息込)
+const BANK_DEP_RATE=0.005, BANK_LOAN_RATE=0.01, BANK_LOAN_LIMIT=10000;
+const BANK_SYMS={SP:{label:"タノS&P500",drift:0.0003,vol:0.011},GOLD:{label:"タノゴールド",drift:0.0002,vol:0.008},BTC:{label:"タノビットコイン",drift:0.0005,vol:0.04},NIKKEI:{label:"タノ日経平均",drift:0.00025,vol:0.013},SPACE:{label:"タノ宇宙開発",drift:0.002,vol:0.36},HIBANK:{label:"廣田避難所バンク",drift:0.0005,vol:0.06}};
+window._btcReal=+localStorage.getItem('tano-btc-real')||0;
+fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd').then(r=>r.json()).then(d=>{
+  const v=d&&d.bitcoin&&d.bitcoin.usd;if(v){window._btcReal=v;localStorage.setItem('tano-btc-real',v);
+  if(typeof showAll==='function')showAll();}
+}).catch(()=>{});
+const PRICE_SWITCH=new Date(2026,11,16,7);
+const _priceCache={};
+function _seededZ(key){
+  let seed=0;for(let j=0;j<key.length;j++)seed=(seed*31+key.charCodeAt(j))>>>0;
+  const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  return (rnd()+rnd()+rnd()-1.5)/1.5;
+}
+function _hourlyPrice(sym,when){
+  const epoch=(sym==='SPACE'||sym==='HIBANK')?new Date(2026,11,15,20):new Date(2026,11,14);
+  const hours=Math.max(0,Math.floor((when-epoch)/3600000));
+  const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[sym==='HIBANK'?35:100],minute:null});
+  while(cache.hourly.length<=hours){
+    const i=cache.hourly.length;
+    const vol=(sym==='BTC'&&i>24)?0.12:BANK_SYMS[sym].vol;
+    cache.hourly.push(cache.hourly[i-1]*(1+BANK_SYMS[sym].drift/24+_seededZ(sym+":"+i)*vol/Math.sqrt(24)));
+  }
+  return cache.hourly[hours];
+}
+const PRICE_LIMITS={SPACE:0.15,HIBANK:0.03};
+const _prevCloseCache={};
+const GAP_SWITCH=new Date(2026,11,16,9);
+function isTradingTime(when){const h=when.getHours();return h>=9&&h<22;}
+const ALGO_SWITCH_MIN=1560; // 2026-12-17 09:00（PRICE_SWITCH=12/16 07:00から1560分後）。これ以前の価格は従来通り
+const _symHash={};
+function _jumpU(sym,i){
+  if(_symHash[sym]===undefined){let h=0;for(let j=0;j<sym.length;j++)h=(h*31+sym.charCodeAt(j))>>>0;_symHash[sym]=h;}
+  let seed=(Math.imul(i,2654435761)^_symHash[sym])>>>0;
+  seed^=seed>>>15;seed=Math.imul(seed,2246822519);seed^=seed>>>13;
+  return (seed>>>0)/4294967296;
+}
+function _volMult(sym,dayOffset){
+  // 荒さの日替わり：対数倍率が前日の65%を引き継ぐ（荒れた日は数日続く）。倍率は0.6〜1.8に制限
+  if(dayOffset<1)return 1;
+  const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[sym==='HIBANK'?35:100],minute:null});
+  if(cache.volDay===dayOffset)return cache.volMultCache;
+  if(!cache.volLog)cache.volLog=[0];
+  while(cache.volLog.length<=dayOffset){
+    const d=cache.volLog.length;
+    let v=0.65*cache.volLog[d-1]+0.64*_seededZ(sym+":vol:"+d)-0.04;
+    cache.volLog.push(Math.min(Math.log(1.8),Math.max(Math.log(0.6),v)));
+  }
+  cache.volDay=dayOffset;cache.volMultCache=Math.exp(cache.volLog[dayOffset]);
+  return cache.volMultCache;
+}
+function _minuteReturn(sym,i,vol){
+  const z=_seededZ(sym+":m"+i);
+  if(sym==='BTC'||i<=ALGO_SWITCH_MIN)return BANK_SYMS[sym].drift/1440+z*vol/Math.sqrt(1440);
+  // 2026-12-17 09:00以降：大ジャンプ・荒さの日替わり・時間帯の差（U字）を入れる
+  const hour=(7+Math.floor(i/60))%24;
+  const dayOffset=Math.floor((420+i)/1440); // 12/16を0とする日付オフセット
+  let u=(hour>=9&&hour<10)||(hour>=20&&hour<22)?1.4:(hour>=12&&hour<15)?0.7:(hour>=9&&hour<22)?1.0:0.7;
+  u/=0.907; // 1日の平均的な荒さが従来と大きく変わらないよう正規化
+  let ret=BANK_SYMS[sym].drift/1440+z*vol/Math.sqrt(1440)*0.85*u*_volMult(sym,dayOffset);
+  if(_jumpU(sym,i)<1/(5*1440)){
+    const jz=_seededZ(sym+":js"+i);
+    ret+=(jz>=0?1:-1)*(vol/3)*(0.7+0.9*Math.abs(jz)); // 数日に1回程度の大きなジャンプ（銘柄の荒さに比例）
+  }
+  return ret;
+}
+function _rawPrice(sym,when){
+  // BTC以外は9:00〜22:00だけ価格が動く。時間外は前日22:00の価格で止まり、翌9:00に夜の変動分がギャップとして出る
+  if(sym!=='BTC'&&when>=GAP_SWITCH&&!isTradingTime(when)){
+    const close=new Date(when.getFullYear(),when.getMonth(),when.getDate(),22);
+    if(when.getHours()<9)close.setDate(close.getDate()-1);
+    when=close;
+  }
+  if(when<=PRICE_SWITCH)return _hourlyPrice(sym,when);
+  const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[sym==='HIBANK'?35:100],minute:null});
+  if(!cache.minute)cache.minute=[_hourlyPrice(sym,PRICE_SWITCH)];
+  const minutes=Math.floor((when-PRICE_SWITCH)/60000);
+  const vol=sym==='BTC'?0.12:BANK_SYMS[sym].vol;
+  while(cache.minute.length<=minutes){
+    const i=cache.minute.length;
+    cache.minute.push(cache.minute[i-1]*(1+_minuteReturn(sym,i,vol)));
+  }
+  return cache.minute[minutes];
+}
+function bankPrice(sym,when){
+  if(sym==='BTC'&&window._btcReal&&Math.abs(Date.now()-when.getTime())<7200000)return window._btcReal/482.27;
+  const raw=_rawPrice(sym,when);
+  const lim=PRICE_LIMITS[sym];
+  if(!lim||when<new Date(2026,11,16))return raw;
+  const dayStart=new Date(when.getFullYear(),when.getMonth(),when.getDate());
+  const key=sym+":"+dayStart.getTime();
+  if(_prevCloseCache[key]===undefined)_prevCloseCache[key]=dayStart<=new Date(2026,11,16)?_rawPrice(sym,dayStart):bankPrice(sym,new Date(dayStart.getTime()-2*3600000));
+  const prev=_prevCloseCache[key];
+  return Math.min(prev*(1+lim),Math.max(prev*(1-lim),raw));
+}
+function priceLimitState(sym,when){
+  const lim=PRICE_LIMITS[sym];
+  if(!lim||when<new Date(2026,11,16))return null;
+  const dayStart=new Date(when.getFullYear(),when.getMonth(),when.getDate());
+  const key=sym+":"+dayStart.getTime();
+  if(_prevCloseCache[key]===undefined)_prevCloseCache[key]=dayStart<=new Date(2026,11,16)?_rawPrice(sym,dayStart):bankPrice(sym,new Date(dayStart.getTime()-2*3600000));
+  const prev=_prevCloseCache[key],raw=_rawPrice(sym,when);
+  if(raw>=prev*(1+lim))return "high";
+  if(raw<=prev*(1-lim))return "low";
+  return null;
+}
+// タノジム: 継続目標の銘柄（1人で複数上場可）。desc BANK|GYM|LIST|週目標|銘柄名|報告時間帯（例 6-8、省略可） / BANK|GYM|REPORT|YYYY-MM-DD|銘柄名 / BANK|GYM|BUY|持ち主|金額|価格|筋数|銘柄名 / BANK|GYM|SELL|...
+// 銘柄名なしの旧形式は「持ち主の筋肉」として扱う。銘柄の識別子は「持ち主|銘柄名|世代」。
+// 14日間報告がない銘柄は自動で上場廃止（台帳に記録は書かず、時刻と既存記録だけで判定）。
+// 自動廃止後は同名で再上場でき、新しい世代として価格・保有を分ける。運営廃止は同名再上場不可。
+// 売買停止ルール（結果確定後は22:00まで停止）の導入時刻。これより前の正規の売買記録は
+// 停止チェックで遡って無効化しない（大塚の筋肉 2026-12-16 10:11・10:12の買いが消えたため）。
+const GYM_HALT_RULE_FROM=new Date(2026,11,16,10,33,0);
+function gymDateStr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function gymKey(owner,symName){return owner+"|"+(symName||owner+"の筋肉");}
+function gymGenKey(owner,symName,gen){return gymKey(owner,symName)+"\u0001"+gen;}
+function gymLastReportDate(inf){
+  const dates=inf?Object.keys(inf.reports||{}).sort():[];
+  return dates.length?dates[dates.length-1]:null;
+}
+function gymAutoDelistTime(inf){
+  // 最後の有効な報告日（報告が一度もなければ上場日）の14日後22:00。
+  // 例：12/16に報告して以降なしなら、12/17〜12/30の14日間報告なしで12/30 22:00に自動廃止。
+  if(!inf)return null;
+  const base=gymLastReportDate(inf)||inf.listDate;
+  const t=new Date(base+"T22:00:00");
+  t.setDate(t.getDate()+14);
+  return t;
+}
+function gymRefreshAutoDelist(inf,when){
+  if(!inf||inf.delistKind==="operator")return false;
+  const t=gymAutoDelistTime(inf);
+  inf.autoDelistTime=t;
+  if(when&&t&&when>=t){inf.delisted=true;inf.delistKind="auto";inf.delistTime=t;return true;}
+  return false;
+}
+function gymIsDelisted(inf,now){
+  if(!inf)return false;
+  now=now||new Date();
+  if(inf.delisted&&inf.delistTime&&now>=inf.delistTime)return true;
+  const t=inf.delistKind==="operator"?null:gymAutoDelistTime(inf);
+  return !!(t&&now>=t);
+}
+function gymDaysUntilAutoDelist(inf,now){
+  if(!inf||gymIsDelisted(inf,now))return null;
+  now=now||new Date();
+  const t=gymAutoDelistTime(inf);
+  const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const d1=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+  return Math.round((d1-d0)/86400000);
+}
+function gymFindListing(info,owner,symName,when){
+  // 売買・報告の記録時刻に有効だった世代を返す（再上場後は新しい世代、廃止後・再上場前は古い世代）
+  let best=null;
+  for(const key in (info||{})){
+    const inf=info[key];
+    if(inf.owner===owner&&inf.name===(symName||owner+"の筋肉")&&inf.listTime<=when
+      &&(!best||inf.listTime>best.listTime||(inf.listTime.getTime()===best.listTime.getTime()&&inf.gen>best.gen)))best=inf;
+  }
+  return best;
+}
+function gymLatestListing(info,owner,symName){
+  let best=null;
+  for(const key in (info||{})){
+    const inf=info[key];
+    if(inf.owner===owner&&inf.name===(symName||owner+"の筋肉")
+      &&(!best||inf.listTime>best.listTime||(inf.listTime.getTime()===best.listTime.getTime()&&inf.gen>best.gen)))best=inf;
+  }
+  return best;
+}
+function gymListings(rows,asOf){
+  asOf=asOf||new Date();
+  const info={},latest={},counts={};
+  const sorted=rows.filter(r=>r.t&&r.t<=asOf&&(r.desc||"").startsWith("BANK|GYM|")).slice().sort((a,b)=>a.t-b.t);
+  for(const r of sorted){
+    const p=r.desc.split("|");
+    if(p[2]==="LIST"){
+      const symName=p[4]||r.name+"の筋肉",baseKey=gymKey(r.name,symName),prev=latest[baseKey];
+      if(prev){
+        gymRefreshAutoDelist(prev,r.t);
+        // 上場中・同名再上場不可（運営廃止）の銘柄は二重上場として無視。自動廃止後だけ同名再上場できる
+        if(!prev.delisted||prev.delistKind!=="auto")continue;
+      }
+      // 報告できる時間帯（任意）: "開始時-終了時"（例 6-8 = 6:00〜7:59に報告可。22-2 のような深夜またぎも可）。なし・不正な値は時間帯なし
+      let winStart=null,winEnd=null;
+      const wm=/^(\d{1,2})-(\d{1,2})$/.exec(p[5]||"");
+      if(wm){const a=+wm[1],b=+wm[2];if(a>=0&&a<=23&&b>=1&&b<=24&&a!==b){winStart=a;winEnd=b;}}
+      const gen=(counts[baseKey]=(counts[baseKey]||0)+1),key=gymGenKey(r.name,symName,gen);
+      const inf={key,baseKey,gen,owner:r.name,name:symName,goal:+p[3]||0,listDate:gymDateStr(r.t),listTime:r.t,reports:{},reportTimes:{},winStart,winEnd,delisted:false,delistTime:null,delistKind:null,autoDelistTime:null,operatorDelistTime:null};
+      info[key]=inf;latest[baseKey]=inf;
+      gymRefreshAutoDelist(inf,r.t);
+    }else if(p[2]==="REPORT"&&p[3]){
+      // 整合性チェック: 上場済み・持ち主本人の銘柄のみ。報告日は記録時刻から決まる有効日と一致するものだけ有効
+      // （過去日・未来日の付け足し、時間帯外の報告、22:00以降の報告の遡り反映、自動廃止後の報告を無効化）
+      const inf=latest[gymKey(r.name,p[4])];
+      if(inf){
+        gymRefreshAutoDelist(inf,r.t);
+        if(!inf.delisted){
+          const eff=gymReportEffDate(inf,r.t);
+          if(eff&&p[3]===eff&&!inf.reports[eff]){inf.reports[eff]=true;inf.reportTimes[eff]=r.t;gymRefreshAutoDelist(inf,r.t);}
+        }
+      }
+    }else if(p[2]==="DELIST"){
+      // 上場廃止: BANK|GYM|DELIST|持ち主|銘柄名（運営PINを通った画面から記録される前提）
+      // 再上場後は新しい世代に効く。自動廃止済みの銘柄への運営廃止は、同名再上場不可への切り替えになる
+      const inf=latest[gymKey(p[3],p[4])];
+      if(inf&&inf.delistKind!=="operator"){
+        gymRefreshAutoDelist(inf,r.t);
+        const wasAuto=inf.delisted&&inf.delistKind==="auto";
+        inf.delisted=true;inf.delistKind="operator";inf.operatorDelistTime=r.t;
+        if(!wasAuto)inf.delistTime=r.t;
+      }
+    }
+  }
+  for(const key in info)gymRefreshAutoDelist(info[key],asOf);
+  return info;
+}
+function gymWindowLabel(inf){
+  return (inf&&inf.winStart!==null&&inf.winStart!==undefined)?inf.winStart+"時〜"+inf.winEnd+"時":null;
+}
+function gymCanReport(inf,now){
+  // 時間帯なしはいつでも報告可。時間帯ありは開始時ちょうど〜終了時の直前まで（深夜またぎ対応）
+  if(!inf||inf.winStart===null||inf.winStart===undefined)return true;
+  const h=(now||new Date()).getHours();
+  return inf.winStart<inf.winEnd?(h>=inf.winStart&&h<inf.winEnd):(h>=inf.winStart||h<inf.winEnd);
+}
+function gymCrosses22(inf){
+  // 22:00以降も報告できる時間帯か（例 20-23、22-2、23-2）
+  return !!(inf&&inf.winStart!==null&&inf.winStart!==undefined&&(inf.winStart>=inf.winEnd||inf.winEnd>22));
+}
+function gymReportEffDate(inf,t){
+  // 報告が何日分として数えられるか。22:00より前の報告はその日分。
+  // 22:00以降の報告は、その日の価格がすでに確定しているためその日分には数えない。
+  // ただし22時をまたぐ時間帯の銘柄では翌日分として数える（価格は翌日22:00に跳ね、翌日は売買停止）。
+  // 時間帯なし・22時までに終わる時間帯では、22:00以降の報告は無効（null）。
+  if(!inf||!t||!gymCanReport(inf,t))return null;
+  const mins=t.getHours()*60+t.getMinutes()+t.getSeconds()/60;
+  if(mins<22*60)return gymDateStr(t);
+  if(!gymCrosses22(inf))return null;
+  return gymDateStr(new Date(t.getFullYear(),t.getMonth(),t.getDate()+1));
+}
+function gymHaltReason(inf,now){
+  // その日の結果が確定した銘柄は、その日の22:00（価格反映）まで売買停止。
+  // 報告済みなら値上がり確定、22:00までに報告できる機会がもう無ければ報告なし（-4%）確定。
+  // 22:00以降は価格に反映済みなので停止しない。ただし22時をまたぐ時間帯で翌日分の報告が
+  // すでに出ている場合は、翌日の値上がりが確定しているため翌日22:00まで停止する。
+  if(!inf)return null;
+  now=now||new Date();
+  if(gymIsDelisted(inf,now))return inf.delistKind==="operator"?"上場廃止のため売買できません":"14日間報告がなかったため上場廃止となり売買できません";
+  const mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+  if(mins>=22*60){
+    const nx=gymDateStr(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1));
+    const rt=inf.reportTimes&&inf.reportTimes[nx];
+    if(inf.reports[nx]&&rt&&rt<=now)return "明日分の報告が出ているため明日の22:00まで売買停止";
+    return null;
+  }
+  const rt=inf.reportTimes&&inf.reportTimes[gymDateStr(now)];
+  if(inf.reports[gymDateStr(now)]&&(!rt||rt<=now))return "本日報告済みのため22:00まで売買停止";
+  // 今日22:00までにまだ報告できる時間があるか（時間帯なしは常にある）
+  let intervals;
+  if(inf.winStart===null||inf.winStart===undefined)intervals=[[0,1440]];
+  else if(inf.winStart<inf.winEnd)intervals=[[inf.winStart*60,inf.winEnd*60]];
+  else intervals=[[0,inf.winEnd*60],[inf.winStart*60,1440]]; // 深夜またぎ
+  const canStillReport=intervals.some(([a,b])=>Math.max(a,mins)<Math.min(b,22*60));
+  return canStillReport?null:"本日は報告なしが確定したため22:00まで売買停止";
+}
+function gymPrice(key,info,asOf){
+  asOf=asOf||new Date();
+  const inf=info&&info[key];
+  if(!inf)return 10;
+  // 上場廃止後は下限1タノに落とす（不正銘柄の益を残さない）。廃止前の時点では従来価格
+  if(gymIsDelisted(inf,asOf))return 1;
+  let price=10;
+  const start=new Date(inf.listDate+"T00:00:00");
+  for(let d=new Date(start);;d=new Date(d.getTime()+86400000)){
+    const boundary=new Date(d.getFullYear(),d.getMonth(),d.getDate(),22,0,0);
+    if(boundary>asOf)break;
+    if(boundary<=inf.listTime)continue; // 22:00以降に上場した銘柄は開始値10タノから始まる
+    const goal=Math.min(7,Math.max(1,inf.goal||3));
+    const up=Math.pow(1.05/Math.pow(0.96,7-goal),1/goal);
+    price*=inf.reports[gymDateStr(d)]?up:0.96;
+    if(price<1)price=1;
+  }
+  return price;
+}
+function bankState(name,rows,asOf){
+  asOf=asOf||new Date();
+  const depLots=[],loanLots=[],hold={SP:{units:0,cost:0},GOLD:{units:0,cost:0},BTC:{units:0,cost:0},NIKKEI:{units:0,cost:0},SPACE:{units:0,cost:0},HIBANK:{units:0,cost:0}};
+  let cashFlow=0;
+  const gymHold={},gymLotsState={},gymInfo=gymListings(rows,asOf);
+  const sorted=rows.filter(r=>r.name===name&&r.t&&r.t<=asOf&&(r.desc||"").startsWith("BANK|")).slice().sort((a,b)=>a.t-b.t);
+  for(const r of sorted){
+    const p=r.desc.split("|"),kind=p[1];
+    if(kind==="GYM"){
+      // タノジムの整合性チェック: 正しい形の売買記録だけを現金・保有に反映する。
+      // LIST/REPORT/DELIST等のnetは現金に影響させない（net改ざんを無効化）。
+      if(p[2]==="BUY"||p[2]==="SELL"){
+        const owner=p[3],symName=p[7]||(owner?owner+"の筋肉":"");
+        const inf=owner?gymFindListing(gymInfo,owner,symName,r.t):null;
+        const key=inf?inf.key:null;
+        const amt=+p[4],qty=+p[6];
+        let ok=!!inf&&r.t>=inf.listTime&&!gymIsDelisted(inf,r.t)
+          &&Number.isInteger(qty)&&qty>0&&qty%100===0&&Number.isInteger(amt)&&amt>0
+          &&(p[2]==="BUY"?r.net===-amt:r.net===amt)
+          &&(r.t<GYM_HALT_RULE_FROM||!gymHaltReason(inf,r.t));
+        if(ok){
+          const price=gymPrice(key,gymInfo,r.t);
+          const expect=p[2]==="BUY"?Math.ceil(qty*price):Math.floor(qty*price);
+          if(Math.abs(amt-expect)>1)ok=false;
+        }
+        if(ok&&p[2]==="SELL"){
+          const lots=gymLotsState[key]||[];
+          const sellable=lots.reduce((a,l)=>a+(l.t.getTime()+7*86400000<=r.t.getTime()?l.units:0),0);
+          if(qty>sellable)ok=false; // 保有数量と最低保有7日（FIFOロット）の範囲内のみ
+        }
+        if(ok){
+          cashFlow+=r.net;
+          if(!gymHold[key])gymHold[key]={units:0,cost:0,owner,name:symName,gen:inf.gen,listDate:inf.listDate};
+          const h=gymHold[key];
+          if(p[2]==="BUY"){
+            h.units+=qty;h.cost+=amt;
+            (gymLotsState[key]=gymLotsState[key]||[]).push({t:r.t,units:qty});
+          }else{
+            if(h.units>0)h.cost*=Math.max(0,(h.units-qty)/h.units);
+            h.units-=qty;if(h.units<0.5){h.units=0;h.cost=0;}
+            let u=qty;const lots=gymLotsState[key]||[];
+            while(u>0&&lots.length){const take=Math.min(u,lots[0].units);lots[0].units-=take;u-=take;if(lots[0].units<=0)lots.shift();}
+          }
+        }
+      }
+      continue;
+    }
+    cashFlow+=r.net||0;
+    if(kind==="DEP")depLots.push({t:r.t,principal:+p[2]||0});
+    else if(kind==="WDR"){let amt=+p[2]||0;while(amt>0&&depLots.length){const take=Math.min(amt,depLots[0].principal);depLots[0].principal-=take;amt-=take;if(depLots[0].principal<=0.0001)depLots.shift();}}
+    else if(kind==="LOAN")loanLots.push({t:r.t,principal:+p[2]||0});
+    else if(kind==="REPAY"){let amt=+p[2]||0;while(amt>0.0001&&loanLots.length){const lot=loanLots[0];const age=(r.t-lot.t)/86400000;const val=lot.principal*(1+BANK_LOAN_RATE*Math.max(0,age));if(amt>=val){amt-=val;loanLots.shift();}else{lot.principal-=amt/(1+BANK_LOAN_RATE*Math.max(0,age));amt=0;}}}
+    else if(kind==="BUY"&&hold[p[2]]){hold[p[2]].units+=+p[5]||0;hold[p[2]].cost+=+p[3]||0;}
+    else if(kind==="SELL"&&hold[p[2]]){const u=+p[5]||0;const h=hold[p[2]];if(h.units>0)h.cost*=Math.max(0,(h.units-u)/h.units);h.units=Math.max(0,h.units-u);if(h.units<0.000001){h.units=0;h.cost=0;}}
+  }
+  const depPrincipal=depLots.reduce((a,l)=>a+l.principal,0);
+  const dep=depLots.reduce((a,l)=>a+l.principal*(1+BANK_DEP_RATE*Math.max(0,(asOf-l.t)/86400000)),0);
+  const debt=loanLots.reduce((a,l)=>a+l.principal*(1+BANK_LOAN_RATE*Math.max(0,(asOf-l.t)/86400000)),0);
+  let inv=0;for(const s in hold)inv+=hold[s].units*bankPrice(s,asOf);
+  let gym=0;for(const o in gymHold)gym+=gymHold[o].units*gymPrice(o,gymInfo,asOf);
+  return {cashFlow,dep,depPrincipal,depInterest:dep-depPrincipal,debt,inv,hold,depLots,loanLots,gym,gymHold,gymInfo,gymLots:gymLotsState};
+}
+function bankWithdrawInterest(state,principal,when){
+  let amt=principal,interest=0;
+  for(const lot of state.depLots){if(amt<=0)break;const take=Math.min(amt,lot.principal);interest+=take*BANK_DEP_RATE*Math.max(0,(when-lot.t)/86400000);amt-=take;}
+  return Math.floor(interest);
+}
+// === タノ銀行ここまで ===
+const parseTime=s=>{const m=s.match(/(\d+)\/(\d+)\/(\d+)\s+(\d+):(\d+)(?::(\d+))?/);return m?new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)):null};
+const clean=line=>line.split(",").map(x=>x.replace(/^"|"$/g,"").trim());
+async function loadAll(){
+  casinoNet={};bankRows=[];earned={};
+  try{
+    const r=await fetch(PIN_CSV+"&t="+Date.now());
+    (await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1])pins[c[1]]=c[2];});
+  }catch(e){}
+  try{
+    const r=await fetch(BET_CSV+"&t="+Date.now());
+    (await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1]){if((c[3]||"").startsWith("BANK|"))bankRows.push({t:parseTime(c[0]),name:c[1],net:+c[2]||0,desc:c[3]||""});else casinoNet[c[1]]=(casinoNet[c[1]]||0)+(+c[2]||0)+keibaPayout(c[3]||"");}});
+  }catch(e){}
+  const res=await fetch(CSV_URL+"&t="+Date.now());
+  const events=withCorrections((await res.text()).trim().split(/\r?\n/).slice(1).map(l=>l.split(","))
+    .map(c=>({t:parseTime(c[0]),name:(c[1]||"").trim().replace(/（代理：.*）$/,""),type:(c[2]||"").trim()}))
+    .filter(e=>e.t&&e.name).sort((a,b)=>a.t-b.t));
+  const now=new Date(),open={},sessions={};
+  for(const e of events){
+    if(e.type==="入室"){if(e.name in open&&e.t-open[e.name]>16*3600000){(sessions[e.name]=sessions[e.name]||[]).push([open[e.name],new Date(open[e.name].getTime()+16*3600000)]);delete open[e.name];}if(!(e.name in open))open[e.name]=e.t;}
+    else if(e.name in open){(sessions[e.name]=sessions[e.name]||[]).push([open[e.name],e.t]);delete open[e.name];}
+  }
+  for(const n in open)(sessions[n]=sessions[n]||[]).push([open[n],now]);
+  for(const n in sessions){
+    let pay=0;const byDay={};
+    for(const [s,e0] of sessions[n]){
+      const e=new Date(Math.min(e0,s.getTime()+16*3600000));let cur=new Date(s);
+      while(cur<e){
+        const bounds=[6,10,24].map(h=>new Date(cur.getFullYear(),cur.getMonth(),cur.getDate(),h));
+        let segEnd=e;for(const b of bounds)if(b>cur&&b<segEnd)segEnd=b;
+        const day=cur.getFullYear()+"/"+(cur.getMonth()+1)+"/"+cur.getDate(),segH=(segEnd-cur)/3600000,before=byDay[day]||0;
+        const otH=Math.max(before+segH-8,0)-Math.max(before-8,0);
+        const morning=cur.getHours()>=6&&cur.getHours()<10;
+        pay+=(segH-otH)*1200*(morning?1.25:1)+otH*1200*1.5;
+        byDay[day]=before+segH;cur=segEnd;
+      }
+    }
+    earned[n]=Math.floor(pay);
+  }
+  showBalance();
+}
+function balanceOf(n){return (earned[n]||0)+(casinoNet[n]||0)+(bankCash[n]||0);}
+function showBalance(){
+  MEMBERS.forEach(m=>{bankInfo[m]=bankState(m,bankRows);bankCash[m]=bankInfo[m].cashFlow;});
+  const n=sel.value;
+  $("balance").textContent=n+"さん：稼いだ分 "+(earned[n]||0).toLocaleString()+"タノ ／ カジノ収支 "+((casinoNet[n]||0)>=0?"+":"")+(casinoNet[n]||0).toLocaleString()+"タノ ／ 使える残高 "+balanceOf(n).toLocaleString()+"タノ";
+}
+sel.onchange=showBalance;
+// === タノスロット ===
+// リール1本20コマ: 7×1 ★×3 ◆×3 ●×3 ▲×3 ■×3 ♥×4。並びは回すたびランダム。
+// 3回に1回が目押し台（90ms/コマ、滑りなし即止まり）。運の台は45ms/コマで結果は抽選済み。
+// 約12%で金色リール。配当は通常20/12/10/10/8/8/6倍、金色50/30/25/25/15/15/12倍、2つ揃いは返金。
+// 還元率: 運の台63.4%。目押し台で1リールあたり30%の確率で7を狙い当てられる腕前なら全体88.7%、
+// 33%で97.0%（検算済み）。上手い人でも100%を超えにくい設計。
+const SYMS=[
+ {ch:'7',cls:'seven',count:1,pay:20,gold:50,color:'#d21f2c'},
+ {ch:'★',count:3,pay:12,gold:30,color:'#e8a812'},
+ {ch:'◆',count:3,pay:10,gold:25,color:'#2a7fd2'},
+ {ch:'●',count:3,pay:10,gold:25,color:'#2aa84f'},
+ {ch:'▲',count:3,pay:8,gold:15,color:'#8a4fd2'},
+ {ch:'■',count:3,pay:8,gold:15,color:'#555f6e'},
+ {ch:'♥',count:4,pay:6,gold:12,color:'#e04a7a'}
+];
+function makeStrip(){
+  const a=[];SYMS.forEach((s,i)=>{for(let k=0;k<s.count;k++)a.push(i);});
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function drawSym(){ // コマ数に比例した抽選（運の台の結果）
+  let r=Math.floor(Math.random()*20);
+  for(let i=0;i<SYMS.length;i++){if(r<SYMS[i].count)return i;r-=SYMS[i].count;}
+  return SYMS.length-1;
+}
+let spinCount=+localStorage.getItem('tano-slot-count')||0;
+let spinning=false,strips=null,pos=[0,0,0],timers=[null,null,null],stopped=[true,true,true],results=[null,null,null],eyeMachine=false,goldMachine=false,betAmount=0;
+function showSym(reel,symIdx){
+  const s=SYMS[symIdx];
+  $('r'+reel).innerHTML='<span class="'+(s.cls||'')+'" style="color:'+s.color+'">'+s.ch+'</span>';
+}
+async function hashPin(n,pin){
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("tano-casino:"+n+":"+pin));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+$('spin').onclick=async()=>{
+  if(spinning)return;
+  const n=sel.value,pin=$('pin').value.trim(),amount=+$('amount').value;
+  if(!/^\d{4}$/.test(pin)){$('result').textContent='PINは4桁の数字で入力してね';return;}
+  const pinHash=await hashPin(n,pin);
+  if(pins[n]&&pins[n]!==pinHash){$('result').textContent='PINが違います';return;}
+  if(!(amount>=10&&amount<=500)){$('result').textContent='賭け金は10〜500タノで';return;}
+  if(amount>balanceOf(n)){$('result').textContent='残高が足りません';return;}
+  spinning=true;betAmount=amount;
+  spinCount++;localStorage.setItem('tano-slot-count',spinCount);
+  eyeMachine=(spinCount%3===0);
+  goldMachine=Math.random()<0.12;
+  $('machine').classList.toggle('gold',goldMachine);
+  $('machine-label').textContent=(goldMachine?'✨ 金色リール！ ':'')+(eyeMachine?'👀 目押し台！7を狙って止めてね':'運の台…止めるタイミングは関係なし');
+  $('result').textContent='';
+  $('spin').disabled=true;
+  strips=[makeStrip(),makeStrip(),makeStrip()];
+  pos=[Math.floor(Math.random()*20),Math.floor(Math.random()*20),Math.floor(Math.random()*20)];
+  stopped=[false,false,false];results=[null,null,null];
+  const interval=eyeMachine?90:45;
+  for(let i=0;i<3;i++){
+    $('s'+i).disabled=false;
+    showSym(i,strips[i][pos[i]%20]);
+    timers[i]=setInterval(()=>{pos[i]++;showSym(i,strips[i][pos[i]%20]);},interval);
+  }
+};
+for(let i=0;i<3;i++){
+  $('s'+i).onclick=()=>{
+    if(!spinning||stopped[i])return;
+    clearInterval(timers[i]);stopped[i]=true;$('s'+i).disabled=true;
+    if(eyeMachine){
+      results[i]=strips[i][pos[i]%20]; // 滑りなし、その瞬間の絵柄
+    }else{
+      results[i]=drawSym(); // 運の台は抽選結果を表示
+      showSym(i,results[i]);
+    }
+    if(stopped.every(x=>x))finishSlot();
+  };
+}
+function finishSlot(){
+  const n=sel.value;
+  let mult=0,label='';
+  if(results[0]===results[1]&&results[1]===results[2]){
+    mult=goldMachine?SYMS[results[0]].gold:SYMS[results[0]].pay;
+    label=SYMS[results[0]].ch+' 3つ揃い！'+mult+'倍';
+  }else if(results[0]===results[1]||results[1]===results[2]||results[0]===results[2]){
+    mult=1;label='2つ揃い、返金';
+  }
+  const net=Math.floor(betAmount*mult)-betAmount;
+  casinoNet[n]=(casinoNet[n]||0)+net;
+  $('bfname').value=n;$('bfnet').value=net;
+  $('bfdesc').value='スロット '+(eyeMachine?'目押し台':'運の台')+(goldMachine?'・金色':'')+' '+results.map(i=>SYMS[i].ch).join('')+' '+betAmount+'タノ';
+  $('betform').submit();
+  $('result').textContent=label?(label+'　'+(net>0?'🎉 +'+net.toLocaleString():net<0?net.toLocaleString():'±0')+'タノ'):'はずれ　'+net.toLocaleString()+'タノ';
+  if(net>0&&window.celebrate)celebrate(net);
+  showBalance();
+  spinning=false;$('spin').disabled=false;
+  $('machine-label').textContent='あと'+(3-(spinCount%3))+'回で目押し台';
+}
+loadAll().catch(()=>{const b=document.getElementById("balance");if(b)b.textContent="残高の読み込みに失敗しました。再読み込みしてください";});
+</script>
+<style>
+@keyframes tanoFall{0%{transform:translateY(-30px) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(360deg);opacity:0}}
+.tano-coin{position:fixed;top:-24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a8,#e8c96a 60%,#b8912f);animation:tanoFall linear forwards;pointer-events:none;z-index:999}
+</style>
+<script>
+window.celebrate=function(amount){
+  amount=amount||0;
+  const n=amount<1000?8:amount<5000?20:amount<10000?45:70;
+  const size=amount<1000?10:amount<5000?13:amount<10000?16:19;
+  for(let i=0;i<n;i++){
+    const c=document.createElement("div");c.className="tano-coin";
+    const s=size*(0.7+Math.random()*0.6);
+    c.style.width=s+"px";c.style.height=s+"px";
+    c.style.left=(Math.random()*96)+"vw";
+    c.style.animationDuration=(1.4+Math.random())+"s";
+    c.style.animationDelay=(Math.random()*0.5)+"s";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3200);
+  }
+};
+</script>
+</main>
+</body></html>
