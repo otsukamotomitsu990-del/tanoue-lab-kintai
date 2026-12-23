@@ -51,7 +51,7 @@ button{width:100%;margin-top:10px;background:#1b2334;color:#e8c96a;border:0;bord
 <input name="entry.134923565" id="petfieldname"><input name="entry.930406519" id="petfieldpet">
 </form><iframe name="petframe" hidden></iframe>
 <script>
-const APP_VERSION="2026-12-23-2324";
+const APP_VERSION="2026-12-23-2328";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 checkVersion();setInterval(checkVersion,60000);
 
@@ -519,10 +519,10 @@ async function main(){
   }
   document.getElementById("emoji").textContent=evoEmoji(cum);
   window._cum=cum;
-  let casino=0,casinoOnly=0;const ledger=[];
+  let casino=0,casinoOnly=0,taxPaid=0;const ledger=[];
   try{
     const cr=await fetch("https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591&t="+Date.now());
-    (await cr.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=l.split(",").map(x=>x.replace(/^"|"$/g,"").trim());if(c[1]===name){const payout=keibaPayout(c[3]||"");if(!(c[3]||"").startsWith("BANK|")){casino+=(+c[2]||0)+payout;if(!(c[3]||"").startsWith("TAX|"))casinoOnly+=(+c[2]||0)+payout;}ledger.push({t:parseTime(c[0]),net:+c[2]||0,desc:c[3]||"",payout});}});
+    (await cr.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=l.split(",").map(x=>x.replace(/^"|"$/g,"").trim());if(c[1]===name){const payout=keibaPayout(c[3]||"");if(!(c[3]||"").startsWith("BANK|")){casino+=(+c[2]||0)+payout;if((c[3]||"").startsWith("TAX|"))taxPaid-=(+c[2]||0)+payout;else casinoOnly+=(+c[2]||0)+payout;}ledger.push({t:parseTime(c[0]),net:+c[2]||0,desc:c[3]||"",payout});}});
   }catch(e){}
   const cutoff=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);
   const fmtT=d=>(d.getMonth()+1)+"/"+d.getDate()+" "+d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");
@@ -548,7 +548,7 @@ async function main(){
   const cash=pay+casino+bk.cashFlow;
   const totalAssets=cash+bk.dep+bk.inv+bk.gym-bk.debt;
   document.getElementById("pay").innerHTML=Math.floor(totalAssets).toLocaleString()+' <span style="font-size:15px">タノ</span>';
-  document.getElementById("breakdown").textContent="稼いだ分 "+Math.floor(pay).toLocaleString()+"タノ ／ カジノ収支 "+(casinoOnly>=0?"+":"")+casinoOnly.toLocaleString()+"タノ ／ 手元 "+Math.floor(cash).toLocaleString()+"タノ"+((bk.dep>0||bk.inv>0||bk.debt>0)?" ／ 🏦預金 "+Math.floor(bk.dep).toLocaleString()+"・投資 "+Math.floor(bk.inv).toLocaleString()+"・借金 "+Math.floor(bk.debt).toLocaleString():"");
+  document.getElementById("breakdown").textContent="稼いだ分 "+Math.floor(pay).toLocaleString()+"タノ ／ カジノ収支 "+(casinoOnly>=0?"+":"")+casinoOnly.toLocaleString()+"タノ ／ 手元 "+Math.floor(cash).toLocaleString()+"タノ"+((bk.dep>0||bk.inv>0||bk.debt>0)?" ／ 🏦預金 "+Math.floor(bk.dep).toLocaleString()+"・投資 "+Math.floor(bk.inv).toLocaleString()+"・借金 "+Math.floor(bk.debt).toLocaleString():"")+(taxPaid>0?" ／ 🏫納税額 "+Math.floor(taxPaid).toLocaleString()+"タノ":"");
   document.getElementById("days").textContent=attend.size+"日";
   document.getElementById("hours").textContent=hours.toFixed(1)+"時間";
   document.getElementById("maxstreak").textContent=maxStreak+"日";

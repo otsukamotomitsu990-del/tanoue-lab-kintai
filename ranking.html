@@ -333,7 +333,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-23-2324";
+const APP_VERSION="2026-12-23-2328";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
@@ -342,7 +342,7 @@ const APPROVED_CORRECTIONS=[{t:"2026/12/21 15:30",name:"川中",type:"入室"},{
 function withCorrections(evs){const seen=new Set(evs.map(e=>e.name+"|"+e.type+"|"+e.t.getTime()));const add=APPROVED_CORRECTIONS.map(c=>({t:parseTime(c.t),name:c.name,type:c.type})).filter(e=>e.t&&!seen.has(e.name+"|"+e.type+"|"+e.t.getTime()));return evs.concat(add).sort((a,b)=>a.t-b.t);}
 const IDEAS_CSV = "https://docs.google.com/spreadsheets/d/1CqEWQVp0Wx7icRksft0QNOD06DFmD5dY-S2oqPFsnbc/gviz/tq?tqx=out:csv&gid=1856421336";
 const HOURLY = 1200;
-let events = []; let petNames = {}; let petSetAt = {}; let casinoNet = {}; let casinoOnlyNet = {}; let daycareDays = {}; let bankRows = []; let casinoByDay = {}; let casinoByHour = {};
+let events = []; let petNames = {}; let petSetAt = {}; let casinoNet = {}; let casinoOnlyNet = {}; let taxPaid = {}; let daycareDays = {}; let bankRows = []; let casinoByDay = {}; let casinoByHour = {};
 function keibaPayout(desc){
   const parts=(desc||"").split("|");
   if(parts[0]!=="KEIBA"&&parts[0]!=="KEIBA2")return 0;
@@ -785,11 +785,11 @@ async function load() {
     } catch (e) {}
     try {
       const cr = await fetch("https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591&t=" + Date.now());
-      casinoNet = {}; casinoOnlyNet = {}; daycareDays = {}; bankRows = []; casinoByDay = {}; casinoByHour = {};
+      casinoNet = {}; casinoOnlyNet = {}; taxPaid = {}; daycareDays = {}; bankRows = []; casinoByDay = {}; casinoByHour = {};
       (await cr.text()).trim().split(/\r?\n/).slice(1).forEach(line => {
         const c = line.split(",").map(x => x.replace(/^"|"$/g, "").trim());
         if (c[1] && (c[3] || "").startsWith("BANK|")) bankRows.push({t:parseTime(c[0]),name:c[1],net:+c[2]||0,desc:c[3]||""});
-        else if (c[1]) { const amt=(+c[2] || 0) + keibaPayout(c[3] || ""); casinoNet[c[1]] = (casinoNet[c[1]] || 0) + amt; if (!(c[3] || "").startsWith("TAX|")) casinoOnlyNet[c[1]] = (casinoOnlyNet[c[1]] || 0) + amt; const lt=parseTime(c[0]); if(lt){const dk=lt.getFullYear()+"/"+(lt.getMonth()+1)+"/"+lt.getDate(); (casinoByDay[c[1]]=casinoByDay[c[1]]||{})[dk]=((casinoByDay[c[1]]||{})[dk]||0)+amt;const hk=Math.floor(lt.getTime()/3600000);(casinoByHour[c[1]]=casinoByHour[c[1]]||{})[hk]=((casinoByHour[c[1]]||{})[hk]||0)+amt;} }
+        else if (c[1]) { const amt=(+c[2] || 0) + keibaPayout(c[3] || ""); casinoNet[c[1]] = (casinoNet[c[1]] || 0) + amt; if ((c[3] || "").startsWith("TAX|")) taxPaid[c[1]] = (taxPaid[c[1]] || 0) - amt; else casinoOnlyNet[c[1]] = (casinoOnlyNet[c[1]] || 0) + amt; const lt=parseTime(c[0]); if(lt){const dk=lt.getFullYear()+"/"+(lt.getMonth()+1)+"/"+lt.getDate(); (casinoByDay[c[1]]=casinoByDay[c[1]]||{})[dk]=((casinoByDay[c[1]]||{})[dk]||0)+amt;const hk=Math.floor(lt.getTime()/3600000);(casinoByHour[c[1]]=casinoByHour[c[1]]||{})[hk]=((casinoByHour[c[1]]||{})[hk]||0)+amt;} }
         if (c[1] && (c[3] || "").startsWith("DAYCARE|")) (daycareDays[c[1]] = daycareDays[c[1]] || new Set()).add(c[3].split("|")[1]);
       });
     } catch (e) {}
@@ -805,11 +805,11 @@ async function load() {
     } catch (e) {}
     try {
       const cr = await fetch("https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591&t=" + Date.now());
-      casinoNet = {}; casinoOnlyNet = {}; daycareDays = {}; bankRows = []; casinoByDay = {}; casinoByHour = {};
+      casinoNet = {}; casinoOnlyNet = {}; taxPaid = {}; daycareDays = {}; bankRows = []; casinoByDay = {}; casinoByHour = {};
       (await cr.text()).trim().split(/\r?\n/).slice(1).forEach(line => {
         const c = line.split(",").map(x => x.replace(/^"|"$/g, "").trim());
         if (c[1] && (c[3] || "").startsWith("BANK|")) bankRows.push({t:parseTime(c[0]),name:c[1],net:+c[2]||0,desc:c[3]||""});
-        else if (c[1]) { const amt=(+c[2] || 0) + keibaPayout(c[3] || ""); casinoNet[c[1]] = (casinoNet[c[1]] || 0) + amt; if (!(c[3] || "").startsWith("TAX|")) casinoOnlyNet[c[1]] = (casinoOnlyNet[c[1]] || 0) + amt; const lt=parseTime(c[0]); if(lt){const dk=lt.getFullYear()+"/"+(lt.getMonth()+1)+"/"+lt.getDate(); (casinoByDay[c[1]]=casinoByDay[c[1]]||{})[dk]=((casinoByDay[c[1]]||{})[dk]||0)+amt;const hk=Math.floor(lt.getTime()/3600000);(casinoByHour[c[1]]=casinoByHour[c[1]]||{})[hk]=((casinoByHour[c[1]]||{})[hk]||0)+amt;} }
+        else if (c[1]) { const amt=(+c[2] || 0) + keibaPayout(c[3] || ""); casinoNet[c[1]] = (casinoNet[c[1]] || 0) + amt; if ((c[3] || "").startsWith("TAX|")) taxPaid[c[1]] = (taxPaid[c[1]] || 0) - amt; else casinoOnlyNet[c[1]] = (casinoOnlyNet[c[1]] || 0) + amt; const lt=parseTime(c[0]); if(lt){const dk=lt.getFullYear()+"/"+(lt.getMonth()+1)+"/"+lt.getDate(); (casinoByDay[c[1]]=casinoByDay[c[1]]||{})[dk]=((casinoByDay[c[1]]||{})[dk]||0)+amt;const hk=Math.floor(lt.getTime()/3600000);(casinoByHour[c[1]]=casinoByHour[c[1]]||{})[hk]=((casinoByHour[c[1]]||{})[hk]||0)+amt;} }
         if (c[1] && (c[3] || "").startsWith("DAYCARE|")) (daycareDays[c[1]] = daycareDays[c[1]] || new Set()).add(c[3].split("|")[1]);
       });
     } catch (e) {}
@@ -893,7 +893,7 @@ function render() {
     const todayKey = now.getFullYear() + "/" + (now.getMonth()+1) + "/" + now.getDate();
     if (working && (byDay[todayKey] || 0) > 8) overtime = true;
     const night = working && (now.getHours() >= 6 && now.getHours() < 10);
-    const bk=bankState(name,bankRows,now); const cash=pay+(casinoNet[name]||0)+bk.cashFlow; return { name, hours, pay, casino: casinoOnlyNet[name] || 0, bank:bk, cash, total: cash+bk.dep+bk.inv+bk.gym-bk.debt, count: ss.length, working, overtime, night, missed, payByDay, payByHour };
+    const bk=bankState(name,bankRows,now); const cash=pay+(casinoNet[name]||0)+bk.cashFlow; return { name, hours, pay, casino: casinoOnlyNet[name] || 0, tax: taxPaid[name] || 0, bank:bk, cash, total: cash+bk.dep+bk.inv+bk.gym-bk.debt, count: ss.length, working, overtime, night, missed, payByDay, payByHour };
   }).sort((a,b) => b.total - a.total);
 
   document.getElementById("rows").innerHTML = rows.length ? rows.map((r, i) =>
@@ -901,7 +901,7 @@ function render() {
     '<td class="name">' + (i===0 ? '<span class="crown">♛</span>' : '') + esc(r.name) + donorStamp(r.name,5000) +
       ((r.missed ? '<span class="badge missed">退勤漏れ？</span>' : '') + (r.overtime && !r.missed ? '<span class="badge over">残業中</span>' : '') + (r.night && !r.missed ? '<span class="badge night">🌅 早朝1.25倍</span>' : '') + (!r.overtime && !r.night && !r.missed && r.working ? '<span class="badge work">勤務中</span>' : '')) + '</td>' +
     '<td class="num">' + r.hours.toFixed(1) + 'h</td><td class="num">' + r.count + '回</td>' +
-    '<td class="pay">' + odoHTML(r.name, r.total) + '<small>タノ</small>' + (r.casino ? '<div style="font-size:11px;font-weight:700;color:' + (r.casino > 0 ? '#1e7d46' : '#c0392b') + '">カジノ ' + (r.casino > 0 ? '+' : '') + r.casino.toLocaleString() + '</div>' : '') + ((r.bank.dep>0||r.bank.inv>0||r.bank.debt>0||r.bank.gym>0) ? '<div><button type="button" class="detail-btn" onclick="toggleDetail(decodeURIComponent(\'' + encodeURIComponent(r.name) + '\'))">詳細 ' + (openDetails.has(r.name) ? '▲' : '▼') + '</button></div>' : '') + '</td></tr>' + ((openDetails.has(r.name) && (r.bank.dep>0||r.bank.inv>0||r.bank.debt>0||r.bank.gym>0)) ? '<tr class="detail-row"><td colspan="5"><div class="detail-box">' + '<div class="detail-line"><span>🏦 預金</span><b>' + Math.floor(r.bank.dep).toLocaleString() + ' タノ</b></div>' + '<div class="detail-line"><span>📈 投資</span><b>' + Math.floor(r.bank.inv).toLocaleString() + ' タノ</b></div>' + '<div class="detail-line"><span>💪 筋肉</span><b>' + Math.floor(r.bank.gym).toLocaleString() + ' タノ</b></div>' + '<div class="detail-line"><span>借金</span><b>' + Math.floor(r.bank.debt).toLocaleString() + ' タノ</b></div>' + '</div></td></tr>' : '')
+    '<td class="pay">' + odoHTML(r.name, r.total) + '<small>タノ</small>' + (r.casino ? '<div style="font-size:11px;font-weight:700;color:' + (r.casino > 0 ? '#1e7d46' : '#c0392b') + '">カジノ ' + (r.casino > 0 ? '+' : '') + r.casino.toLocaleString() + '</div>' : '') + ((r.bank.dep>0||r.bank.inv>0||r.bank.debt>0||r.bank.gym>0||r.tax>0) ? '<div><button type="button" class="detail-btn" onclick="toggleDetail(decodeURIComponent(\'' + encodeURIComponent(r.name) + '\'))">詳細 ' + (openDetails.has(r.name) ? '▲' : '▼') + '</button></div>' : '') + '</td></tr>' + ((openDetails.has(r.name) && (r.bank.dep>0||r.bank.inv>0||r.bank.debt>0||r.bank.gym>0||r.tax>0)) ? '<tr class="detail-row"><td colspan="5"><div class="detail-box">' + '<div class="detail-line"><span>🏦 預金</span><b>' + Math.floor(r.bank.dep).toLocaleString() + ' タノ</b></div>' + '<div class="detail-line"><span>📈 投資</span><b>' + Math.floor(r.bank.inv).toLocaleString() + ' タノ</b></div>' + '<div class="detail-line"><span>💪 筋肉</span><b>' + Math.floor(r.bank.gym).toLocaleString() + ' タノ</b></div>' + '<div class="detail-line"><span>借金</span><b>' + Math.floor(r.bank.debt).toLocaleString() + ' タノ</b></div>' + '<div class="detail-line"><span>🏫 納税額</span><b>' + Math.floor(r.tax).toLocaleString() + ' タノ</b></div>' + '</div></td></tr>' : '')
   ).join("") + '<tr style="border-top:2px solid var(--gold)"><td colspan="4" style="font-weight:900;padding-top:14px">💵 研究室全体の合計タノ</td><td class="pay" style="padding-top:14px">' + odoHTML('__total', rows.reduce((a,r)=>a+r.total,0)) + '<small>タノ</small></td></tr>' : '<tr><td colspan="5" class="empty">まだ記録がありません</td></tr>';
 
   animateOdo();
