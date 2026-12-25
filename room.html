@@ -180,7 +180,10 @@ function keibaPayout(desc){
 //           指値約定は BANK|BUY/SELL|...|ORDER:注文ID / BANK|DIV|HIBANK|額|対象年月（配当、net=+額で手元に入る）
 // 手元(使える残高)=稼いだ分+カジノ収支+銀行現金収支 / 総資産=手元+預金(利息込)+投資評価額-借金(利息込)
 const BANK_DEP_RATE=0.005, BANK_LOAN_RATE=0.01, BANK_LOAN_LIMIT=10000;
-const BANK_SYMS={SP:{label:"タノS&P500",drift:0.0003,vol:0.011},GOLD:{label:"タノゴールド",drift:0.0002,vol:0.008},BTC:{label:"タノビットコイン",drift:0.0005,vol:0.04},NIKKEI:{label:"タノ日経平均",drift:0.00025,vol:0.013},SPACE:{label:"タノ宇宙開発",drift:0.002,vol:0.36},HIBANK:{label:"廣田避難所バンク",drift:0.0005,vol:0.06}};
+const BANK_SYMS={SP:{label:"タノS&P500",drift:0.0003,vol:0.011},GOLD:{label:"タノゴールド",drift:0.0002,vol:0.008},BTC:{label:"タノビットコイン",drift:0.0005,vol:0.04},NIKKEI:{label:"タノ日経平均",drift:0.00025,vol:0.013},SPACE:{label:"タノ宇宙開発",drift:0.002,vol:0.36,share:true},HIBANK:{label:"廣田避難所バンク",drift:0.0005,vol:0.06,share:true},AINASHI:{label:"あいなしキャリアアップセンター",drift:0.0005,vol:0.06,share:true,base:180,list:[2026,11,25,14]},ISSEI:{label:"一成不動産",drift:0.0005,vol:0.06,share:true,base:2300,list:[2026,11,25,14]},SAKAKI:{label:"榊ゴルフクラブ",drift:0.0005,vol:0.06,share:true,base:200,list:[2026,11,25,14]}};
+const isShareSym=sym=>!!(BANK_SYMS[sym]&&BANK_SYMS[sym].share);
+const _symEpoch=sym=>{const s=BANK_SYMS[sym];if(s&&s.list)return new Date(s.list[0],s.list[1],s.list[2],s.list[3]||0,s.list[4]||0);return (sym==='SPACE'||sym==='HIBANK')?new Date(2026,11,15,20):new Date(2026,11,14);};
+const _symBase=sym=>{const s=BANK_SYMS[sym];return s&&s.base?s.base:(sym==='HIBANK'?35:100);};
 window._btcReal=+localStorage.getItem('tano-btc-real')||0;
 fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd').then(r=>r.json()).then(d=>{
   const v=d&&d.bitcoin&&d.bitcoin.usd;if(v){window._btcReal=v;localStorage.setItem('tano-btc-real',v);
@@ -194,9 +197,9 @@ function _seededZ(key){
   return (rnd()+rnd()+rnd()-1.5)/1.5;
 }
 function _hourlyPrice(sym,when){
-  const epoch=(sym==='SPACE'||sym==='HIBANK')?new Date(2026,11,15,20):new Date(2026,11,14);
+  const epoch=_symEpoch(sym);
   const hours=Math.max(0,Math.floor((when-epoch)/3600000));
-  const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[sym==='HIBANK'?35:100],minute:null});
+  const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[_symBase(sym)],minute:null});
   while(cache.hourly.length<=hours){
     const i=cache.hourly.length;
     const vol=(sym==='BTC'&&i>24)?0.12:BANK_SYMS[sym].vol;
@@ -204,7 +207,7 @@ function _hourlyPrice(sym,when){
   }
   return cache.hourly[hours];
 }
-const PRICE_LIMITS={SPACE:0.15,HIBANK:0.03};
+const PRICE_LIMITS={SPACE:0.15,HIBANK:0.03,AINASHI:0.03,ISSEI:0.03,SAKAKI:0.03};
 const _prevCloseCache={};
 const GAP_SWITCH=new Date(2026,11,16,9);
 function isTradingTime(when){const h=when.getHours();return h>=9&&h<22;}
@@ -219,7 +222,7 @@ function _jumpU(sym,i){
 function _volMult(sym,dayOffset){
   // 荒さの日替わり：対数倍率が前日の65%を引き継ぐ（荒れた日は数日続く）。倍率は0.6〜1.8に制限
   if(dayOffset<1)return 1;
-  const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[sym==='HIBANK'?35:100],minute:null});
+  const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[_symBase(sym)],minute:null});
   if(cache.volDay===dayOffset)return cache.volMultCache;
   if(!cache.volLog)cache.volLog=[0];
   while(cache.volLog.length<=dayOffset){
@@ -246,6 +249,28 @@ function _minuteReturn(sym,i,vol){
   return ret;
 }
 function _rawPrice(sym,when){
+  const meta=BANK_SYMS[sym];
+  if(meta&&meta.list){
+    // 新規上場銘柄：上場時刻の初値（base）から分足で動き始める。上場前は初値のまま
+    const epoch=_symEpoch(sym);
+    if(when<=epoch)return meta.base;
+    let w=when;
+    if(!isTradingTime(w)){
+      const close=new Date(w.getFullYear(),w.getMonth(),w.getDate(),22);
+      if(w.getHours()<9)close.setDate(close.getDate()-1);
+      w=close;
+      if(w<=epoch)return meta.base;
+    }
+    const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[_symBase(sym)],minute:null});
+    if(!cache.listMinute)cache.listMinute=[meta.base];
+    const i0=Math.floor((epoch-PRICE_SWITCH)/60000);
+    const minutes=Math.floor((w-epoch)/60000);
+    while(cache.listMinute.length<=minutes){
+      const k=cache.listMinute.length;
+      cache.listMinute.push(cache.listMinute[k-1]*(1+_minuteReturn(sym,i0+k,meta.vol)));
+    }
+    return cache.listMinute[minutes];
+  }
   // BTC以外は9:00〜22:00だけ価格が動く。時間外は前日22:00の価格で止まり、翌9:00に夜の変動分がギャップとして出る
   if(sym!=='BTC'&&when>=GAP_SWITCH&&!isTradingTime(when)){
     const close=new Date(when.getFullYear(),when.getMonth(),when.getDate(),22);
@@ -253,7 +278,7 @@ function _rawPrice(sym,when){
     when=close;
   }
   if(when<=PRICE_SWITCH)return _hourlyPrice(sym,when);
-  const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[sym==='HIBANK'?35:100],minute:null});
+  const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[_symBase(sym)],minute:null});
   if(!cache.minute)cache.minute=[_hourlyPrice(sym,PRICE_SWITCH)];
   const minutes=Math.floor((when-PRICE_SWITCH)/60000);
   const vol=sym==='BTC'?0.12:BANK_SYMS[sym].vol;
@@ -466,7 +491,7 @@ function gymPrice(key,info,asOf){
 }
 function bankState(name,rows,asOf){
   asOf=asOf||new Date();
-  const depLots=[],loanLots=[],hold={SP:{units:0,cost:0},GOLD:{units:0,cost:0},BTC:{units:0,cost:0},NIKKEI:{units:0,cost:0},SPACE:{units:0,cost:0},HIBANK:{units:0,cost:0}};
+  const depLots=[],loanLots=[],hold={SP:{units:0,cost:0},GOLD:{units:0,cost:0},BTC:{units:0,cost:0},NIKKEI:{units:0,cost:0},SPACE:{units:0,cost:0},HIBANK:{units:0,cost:0},AINASHI:{units:0,cost:0},ISSEI:{units:0,cost:0},SAKAKI:{units:0,cost:0}};
   let cashFlow=0;
   const gymHold={},gymLotsState={},gymInfo=gymListings(rows,asOf);
   const sorted=rows.filter(r=>r.name===name&&r.t&&r.t<=asOf&&(r.desc||"").startsWith("BANK|")).slice().sort((a,b)=>a.t-b.t);
@@ -630,7 +655,7 @@ return {MEMBERS,load,ready,cashOf,verifyPin,record,petOf,
 })();
 </script>
 <script>
-const APP_VERSION="2026-12-23-2328";
+const APP_VERSION="2026-12-25-1358";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 </script>

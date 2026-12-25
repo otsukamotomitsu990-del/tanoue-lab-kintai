@@ -684,7 +684,7 @@
       style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0;"></iframe>
 
     <script>
-const APP_VERSION="2026-12-23-2328";
+const APP_VERSION="2026-12-25-1358";
 // 運営承認済みの打刻修正（ranking.html等と同期。入室中判定にも反映する）
 var APPROVED_CORRECTIONS=[{t:"2026/12/21 15:30",name:"川中",type:"入室"},{t:"2026/12/21 19:00",name:"中村い",type:"入室"},{t:"2026/12/21 23:59",name:"中村い",type:"退室"},{t:"2026/12/23 00:30",name:"池田",type:"退室"},{t:"2026/12/23 00:30",name:"野島",type:"退室"},{t:"2026/12/23 13:30",name:"野島",type:"入室"},{t:"2026/12/23 07:45",name:"鬼丸",type:"入室"},{t:"2026/12/23 12:30",name:"池田",type:"入室"},{t:"2026/12/23 20:30",name:"池田",type:"退室"}];
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
