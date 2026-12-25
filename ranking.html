@@ -117,9 +117,32 @@
   .back-float:active{transform:scale(.96)}
 .facility-head{position:relative;cursor:pointer}
 .facility-arrow{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:rgba(27,35,52,.75);color:#e8c96a;border-radius:999px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:900}
+/* 🎄 クリスマス仕様（2026-12-27 23:59まで自動適用） */
+#xmas-banner{display:none}
+body.xmas{--paper:#0e2a1c;--card:#fffaf0;--line:#d9b45b;--gold:#b4232a;--navy:#14532d;--ink:#1d2419;--muted:#6b6250;
+  background:#0e2a1c;background-image:radial-gradient(circle at 50% -10%,#1d5c3a 0%,transparent 55%),radial-gradient(circle at 10% 20%,rgba(232,201,106,.18) 0%,transparent 30%),radial-gradient(circle at 90% 30%,rgba(180,35,42,.22) 0%,transparent 32%)}
+body.xmas header h1{color:#fff8e6}
+body.xmas .eyebrow{color:#e8c96a}
+body.xmas .sub{color:#f3e9cf}
+body.xmas .rate{color:#cfe3d4}
+body.xmas .rule{background:linear-gradient(90deg,#b4232a,#e8c96a,#1d7a4a);height:3px;width:84px}
+body.xmas .coin{border-color:#e8c96a;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 6px rgba(232,201,106,.18)}
+body.xmas section{border:2px solid #d9b45b;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+body.xmas section h2{color:#14532d}
+body.xmas #updates{color:#e8c96a!important}
+body.xmas main>p.cap,body.xmas .updated{color:#d8e8dc}
+body.xmas #xmas-banner{display:block;text-align:center;text-decoration:none;color:#fff;
+  background:linear-gradient(135deg,#b4232a,#8f1a20 55%,#14532d);border:2px solid #e8c96a;border-radius:16px;
+  padding:18px 16px;margin:0 0 20px;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+body.xmas #xmas-banner b{display:block;font-size:18px;font-weight:900;letter-spacing:.03em;line-height:1.6}
+body.xmas #xmas-banner span{display:block;font-size:13px;font-weight:700;color:#ffe9b8;margin-top:6px;line-height:1.7}
 </style>
 </head>
 <body>
+<script>
+// 🎄 2026-12-27 23:59までクリスマス仕様（それ以降は自動で通常色）
+(function(){var now=new Date();if(now>=new Date(2026,11,25,0,0,0)&&now<=new Date(2026,11,27,23,59,59))document.body.classList.add("xmas");})();
+</script>
 <header>
   <img class="coin" src="tano-coin.jpg" alt="TANO COIN">
   <p class="eyebrow">LABORATORY</p>
@@ -129,6 +152,7 @@
   <p class="rate">時給 1,200 タノ ／ 1日合計8時間超は 1.5倍 ／ 早朝（6時〜10時）は 1.25倍 ／ 連続16時間で自動退勤</p>
 </header>
 <main>
+  <a id="xmas-banner" href="./bank.html"><b>🎄🎅 サンタノクロースからプレゼントが届いています 🎁</b><span>タノ銀行の履歴で確認できます →</span></a>
   <div id="updates" style="text-align:center;font-size:12px;color:#8a8474;margin:0 0 14px;min-height:1.4em;transition:opacity .6s"></div>
   <section>
     <button id="news-toggle" style="width:100%;background:#1b2334;color:#e8c96a;border:none;border-radius:12px;padding:14px;font-weight:900;font-size:16px;font-family:inherit;cursor:pointer">📰 ニュース <span id="news-badge" style="display:none;background:#e63946;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;vertical-align:2px">NEW</span> ▼</button>
@@ -333,7 +357,7 @@
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-25-1507";
+const APP_VERSION="2026-12-25-1942";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
@@ -1122,6 +1146,7 @@ async function loadIdeas() {
   }
 }
 const UPDATES = [
+  "（12月25日19時41分）🎅 サンタノクロースからみんなにプレゼントが届きました。タノ銀行の履歴で確認できます。メリークリスマス！🎄",
   "（12月25日14時00分 システムアップデート）📈 タノ証券に新しい株が3銘柄上場しました。あいなしキャリアアップセンター（初値180タノ）、一成不動産（初値2,300タノ）、榊ゴルフクラブ（初値200タノ）。いずれも1株単位で売買できます",
   "（12月23日20時23分 システムアップデート）🎰 タノカジノシティにタノスロットがオープンしました。3回に1回は目押し台で、止めた瞬間の絵柄がそのまま確定します。金色リールが出ると配当アップ。賭け金は10〜500タノです",
   "（12月22日22時21分 システムアップデート）🐾 タノルームに相棒が住むようになりました。進化段階に応じて姿が変わり、部屋の中を歩き回ります。タップすると踊ります",
