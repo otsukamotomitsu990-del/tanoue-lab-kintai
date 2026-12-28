@@ -11,11 +11,12 @@ main{max-width:600px;margin:0 auto;padding:18px 14px 70px}
 a{color:#f0dfae;text-decoration:none;font-size:13px;font-weight:700}
 h1{font-family:'Shippori Mincho',serif;color:#fff8ea;text-align:center;letter-spacing:.35em;text-indent:.35em;font-size:34px;margin:14px 0 2px;text-shadow:0 2px 10px rgba(0,0,0,.5)}
 .sub{color:#d8e2ea;text-align:center;font-size:12.5px;margin:0 0 14px;line-height:1.7}
-.scene{position:relative;background:linear-gradient(180deg,#24384c,#3c5a72 55%,#d9cfb2 56%,#e6dbc0);border:2px solid #8a6d3b;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(30,20,5,.35)}
-.scene svg{display:block;width:100%;height:auto}
-#bell{cursor:pointer;transform-origin:300px 118px}
-#bell.swing{animation:bellswing 1.6s ease-in-out}
-@keyframes bellswing{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}35%{transform:rotate(-11deg)}55%{transform:rotate(7deg)}75%{transform:rotate(-4deg)}}
+.scene{position:relative;border:2px solid #8a6d3b;border-radius:20px;overflow:hidden;box-shadow:0 14px 36px rgba(30,20,5,.4);aspect-ratio:16/9;background:#87b5d9}
+.scene img.scene-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.07);transition:transform .25s ease-out;will-change:transform}
+#bell{position:absolute;left:50%;top:57%;width:17%;height:24%;transform:translate(-50%,-50%);cursor:pointer;border-radius:50%}
+#bell .bell-hint{position:absolute;left:50%;top:108%;transform:translateX(-50%);white-space:nowrap;background:rgba(43,25,10,.72);color:#ffe9b8;font-size:12px;font-weight:900;padding:4px 12px;border-radius:999px;pointer-events:none}
+#bell.swing{animation:bellpulse 1.2s ease-in-out}
+@keyframes bellpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,220,120,0)}30%{box-shadow:0 0 44px 14px rgba(255,220,120,.75)}60%{box-shadow:0 0 24px 6px rgba(255,220,120,.45)}}
 .lantern{transform-origin:top center;animation:sway 3.4s ease-in-out infinite alternate}
 .lantern.r{animation-delay:-1.7s}
 @keyframes sway{from{transform:rotate(2.5deg)}to{transform:rotate(-2.5deg)}}
@@ -92,6 +93,8 @@ button{font-family:inherit;cursor:pointer}
 .place-nav a{flex:1;text-align:center;padding:14px 6px;border-radius:12px;font-size:15px;font-weight:900;background:rgba(255,248,234,.14);color:#d8e2ea;border:1.5px solid rgba(240,223,174,.45)}
 .place-nav a.on{background:linear-gradient(135deg,#b5342a,#7e2019);color:#ffe9b8;border-color:#c9a227}
 .place-nav a.locked{filter:grayscale(1);opacity:.55}
+#cylinder.shake-pop{animation:shakepop .28s ease}
+@keyframes shakepop{0%{rotate:0deg}30%{rotate:-4deg}65%{rotate:3.5deg}100%{rotate:0deg}}
 #test-banner{display:none;background:#ffe9a8;color:#5d4300;border:2px dashed #c9a227;border-radius:12px;padding:11px;margin-top:12px;font-weight:900;text-align:center;font-size:13.5px;line-height:1.6}
 #lock-panel{display:none;background:#3d3a36;color:#e8e2d4;border-radius:14px;padding:18px 14px;margin-top:12px;text-align:center;line-height:1.8}
 #lock-panel .big{font-family:'Shippori Mincho',serif;font-size:21px;letter-spacing:.14em}
@@ -132,65 +135,8 @@ button{font-family:inherit;cursor:pointer}
 <div id="test-banner">🧪 テストプレイ中です。お賽銭も御神籤も記録されず、タノも減りません。</div>
 
 <div class="scene" id="scene">
-<svg viewBox="0 0 600 400" role="img" aria-label="タノ神社の拝殿">
-  <rect x="0" y="0" width="600" height="400" fill="none"/>
-  <circle cx="520" cy="52" r="26" fill="#f6ead0" opacity=".9"/>
-  <!-- 松 -->
-  <g fill="#2f4a3a"><path d="M40 300 L78 150 L116 300 Z"/><path d="M18 320 L78 190 L138 320 Z" opacity=".85"/>
-  <path d="M486 300 L522 165 L558 300 Z"/><path d="M464 322 L522 205 L580 322 Z" opacity=".85"/></g>
-  <rect x="72" y="296" width="12" height="34" fill="#4a3421"/><rect x="516" y="296" width="12" height="34" fill="#4a3421"/>
-  <!-- 屋根 -->
-  <path d="M110 150 L300 74 L490 150 L462 166 L300 100 L138 166 Z" fill="#3c3a44"/>
-  <path d="M138 166 L300 100 L462 166 L446 178 L300 118 L154 178 Z" fill="#57545f"/>
-  <rect x="286" y="62" width="28" height="20" rx="3" fill="#3c3a44"/>
-  <!-- 拝殿 -->
-  <rect x="168" y="178" width="264" height="132" fill="#6e4a2f"/>
-  <rect x="184" y="192" width="232" height="104" fill="#4a2f1d"/>
-  <rect x="196" y="204" width="208" height="80" fill="#2e1d12"/>
-  <rect x="168" y="178" width="264" height="14" fill="#8a5a38"/>
-  <g fill="#a5342a"><rect x="168" y="178" width="16" height="132"/><rect x="416" y="178" width="16" height="132"/><rect x="292" y="178" width="16" height="60"/></g>
-  <!-- しめ縄 -->
-  <path d="M196 196 Q300 224 404 196" stroke="#d9b96a" stroke-width="9" fill="none" stroke-linecap="round"/>
-  <g fill="#fff8ea"><path d="M238 206 l7 20 l7-20 l-7 6 Z"/><path d="M293 212 l7 20 l7-20 l-7 6 Z"/><path d="M348 206 l7 20 l7-20 l-7 6 Z"/></g>
-  <!-- 鈴と綱（タップで鳴る） -->
-  <g id="bell">
-    <rect x="296" y="118" width="8" height="86" fill="#b5342a"/>
-    <rect x="288" y="200" width="24" height="10" rx="3" fill="#8a6d1f"/>
-    <path d="M300 210 m-17 0 a17 15 0 1 0 34 0 a17 15 0 1 0 -34 0" fill="#d9a92e" stroke="#8a6d1f" stroke-width="2"/>
-    <circle cx="294" cy="204" r="4" fill="#ffe9a8"/>
-    <path d="M286 222 q14 8 28 0" stroke="#8a6d1f" stroke-width="3" fill="none"/>
-  </g>
-  <text x="300" y="262" text-anchor="middle" font-size="12" fill="#f0dfae" font-weight="bold">鈴をタップ</text>
-  <!-- 提灯 -->
-  <g class="lantern" style="transform-origin:150px 176px"><rect x="148" y="176" width="4" height="16" fill="#333"/><ellipse cx="150" cy="214" rx="19" ry="24" fill="#f6e3b8" stroke="#b5342a" stroke-width="2"/><text x="150" y="221" text-anchor="middle" font-size="17" fill="#b5342a" font-weight="bold">タ</text></g>
-  <g class="lantern r" style="transform-origin:450px 176px"><rect x="448" y="176" width="4" height="16" fill="#333"/><ellipse cx="450" cy="214" rx="19" ry="24" fill="#f6e3b8" stroke="#b5342a" stroke-width="2"/><text x="450" y="221" text-anchor="middle" font-size="17" fill="#b5342a" font-weight="bold">ノ</text></g>
-  <!-- 賽銭箱 -->
-  <g id="saisenbox">
-    <rect x="238" y="312" width="124" height="52" rx="5" fill="#7a5230" stroke="#4a2f1d" stroke-width="3"/>
-    <g stroke="#4a2f1d" stroke-width="5"><path d="M258 314 v48"/><path d="M282 314 v48"/><path d="M306 314 v48"/><path d="M330 314 v48"/></g>
-    <rect x="230" y="302" width="140" height="14" rx="4" fill="#8a5a38" stroke="#4a2f1d" stroke-width="2"/>
-  </g>
-  <!-- 巫女さん -->
-  <g id="miko">
-    <path d="M436 392 L446 306 L478 306 L488 392 Z" fill="#b5342a"/>
-    <path d="M446 306 L478 306 L484 392 L440 392 Z" fill="#a02c24" opacity=".55"/>
-    <path d="M444 262 Q462 250 480 262 L478 308 L446 308 Z" fill="#fffdf6"/>
-    <path d="M452 258 L462 272 L472 258 L466 254 L462 262 L458 254 Z" fill="#b5342a"/>
-    <g id="miko-arm"><path d="M476 268 Q496 258 500 240" stroke="#fffdf6" stroke-width="13" fill="none" stroke-linecap="round"/>
-      <circle cx="501" cy="236" r="6" fill="#f2c9a4"/>
-      <g stroke="#c9a227" stroke-width="2"><path d="M501 232 l-8-14"/><path d="M501 232 l0-17"/><path d="M501 232 l8-14"/></g>
-      <circle cx="493" cy="216" r="4.5" fill="#d9a92e"/><circle cx="501" cy="212" r="4.5" fill="#d9a92e"/><circle cx="509" cy="216" r="4.5" fill="#d9a92e"/></g>
-    <path d="M448 268 Q434 284 438 300" stroke="#fffdf6" stroke-width="13" fill="none" stroke-linecap="round"/>
-    <circle cx="462" cy="238" r="19" fill="#f7d3ae"/>
-    <path d="M443 238 a19 19 0 0 1 38 0 l3 26 l-9 0 l-2-20 a12 10 0 0 0-22 0 l-2 20 l-9 0 Z" fill="#2b2118"/>
-    <rect x="452" y="212" width="20" height="7" rx="3" fill="#b5342a"/>
-    <g class="eye"><circle cx="455" cy="240" r="2.2" fill="#2b2118"/><circle cx="469" cy="240" r="2.2" fill="#2b2118"/></g>
-    <path d="M457 249 q5 4 10 0" stroke="#b5342a" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <circle cx="448" cy="247" r="3.4" fill="#f2a49a" opacity=".8"/><circle cx="476" cy="247" r="3.4" fill="#f2a49a" opacity=".8"/>
-  </g>
-  <rect x="0" y="362" width="600" height="38" fill="#d9cfb2"/>
-  <path d="M250 400 L282 364 L318 364 L350 400 Z" fill="#c4b48d"/>
-</svg>
+<img class="scene-bg" id="scene-bg" src="./shrine-scene.jpg" alt="鳥居越しに見えるタノ神社の拝殿と参道">
+<div id="bell" title="鈴を鳴らす"><span class="bell-hint">拝殿の鈴をタップ</span></div>
 <div id="coin">タ</div>
 </div>
 
@@ -249,7 +195,7 @@ button{font-family:inherit;cursor:pointer}
 </svg>
 </div>
 <div id="shake-meter"><div id="shake-fill"></div></div>
-<div class="note">筒を掴んで振ろう。スマホは「スマホを振る」を押してから、本体を振っても引けます。</div>
+<div class="note">筒を掴んで何回か振ろう。スマホは「スマホを振る」を押してから、本体を何回か振っても引けます。止めるとゲージが下がります。</div>
 <button class="btn gold" id="motion-btn">📱 スマホを振って引く</button>
 <button class="btn" id="draw-btn">みくじを振る（300タノ）</button>
 <div id="draw-msg"></div>
@@ -309,7 +255,7 @@ button{font-family:inherit;cursor:pointer}
 <input name="entry.1868926729" id="bfname"><input name="entry.1626875731" id="bfnet"><input name="entry.1570598213" id="bfdesc"></form>
 <iframe name="frame" id="frame" hidden></iframe>
 <script>
-const APP_VERSION="2026-12-29-0450";
+const APP_VERSION="2026-12-29-0453";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 checkVersion();setInterval(checkVersion,60000);
 
@@ -921,7 +867,13 @@ const coinSound=(amount=50)=>{
   if(amount>=500)bellSound(); // 500タノ以上は鈴の音
   if(amount>=1000){tone(880,0.7,"triangle",0.2,0.25);tone(1175,0.9,"triangle",0.2,0.45);tone(1568,1.2,"triangle",0.18,0.65);} // 1000タノは特別な響き
 };
-const rattleSound=()=>{for(let i=0;i<5;i++)noiseBurst(0.05,900+Math.random()*700,0.22,i*0.07);};
+const rattleSound=(power=0)=>{ // 筒の中で番号棒がカラカラ鳴る音。溜まるほど高く速くなる
+  const n=3+Math.round(power/22);
+  for(let i=0;i<n;i++){
+    noiseBurst(0.045,800+power*9+Math.random()*650,0.24,i*(0.085-power*0.00035));
+    tone(1500+power*11+Math.random()*500,0.07,"triangle",0.1,i*(0.085-power*0.00035));
+  }
+};
 const paperSound=()=>noiseBurst(0.35,3200,0.14,0);
 const fanfareSound=()=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,0.55,"triangle",0.24,i*0.14));bellSound();};
 
@@ -952,7 +904,7 @@ function confirmPopup(title,amt){
 }
 $("cf-go").onclick=()=>{$("cf-overlay").style.display="none";if(cfResolve)cfResolve(true);};
 $("cf-cancel").onclick=()=>{$("cf-overlay").style.display="none";if(cfResolve)cfResolve(false);};
-function mikoBow(){const m=$("miko");m.classList.remove("bow");void m.getBBox;requestAnimationFrame(()=>m.classList.add("bow"));setTimeout(()=>m.classList.remove("bow"),1300);}
+function mikoBow(){const b=$("bell");if(!b)return;b.classList.remove("swing");void b.getBoundingClientRect();b.classList.add("swing");setTimeout(()=>b.classList.remove("swing"),1300);}
 
 // === 鈴 ===
 $("bell").addEventListener("click",()=>{
@@ -980,10 +932,10 @@ $("saisen-btn").onclick=async()=>{
   saisenBusy=true;$("saisen-btn").disabled=true;msg.textContent="お賽銭を投げています…";
   // コインを賽銭箱へ飛ばす
   const scene=$("scene"),coin=$("coin"),sr=scene.getBoundingClientRect();
-  coin.style.display="flex";coin.style.left=(sr.width*0.72)+"px";coin.style.top=(sr.height*0.62)+"px";
-  coin.style.setProperty("--dx",(-sr.width*0.16)+"px");
-  coin.style.setProperty("--dx2",(-sr.width*0.22)+"px");
-  coin.style.setProperty("--dy",(sr.height*0.16)+"px");
+  coin.style.display="flex";coin.style.left=(sr.width*0.5)+"px";coin.style.top=(sr.height*0.94)+"px";
+  coin.style.setProperty("--dx","0px");
+  coin.style.setProperty("--dx2","0px");
+  coin.style.setProperty("--dy",(-sr.height*0.3)+"px");
   coin.classList.remove("throw");void coin.offsetWidth;coin.classList.add("throw");
   coinSound(saisenAmount);if(navigator.vibrate)navigator.vibrate(saisenAmount>=500?[30,50,30,50,60]:[20,40,20]);
   if(!TEST_MODE){
@@ -994,7 +946,7 @@ $("saisen-btn").onclick=async()=>{
   setTimeout(()=>{coin.style.display="none";},900);
   bellSound();mikoBow();
   msg.textContent=(TEST_MODE?"（テスト）":"")+saisenAmount.toLocaleString()+"タノのお賽銭、ありがとうございます。"+
-    (saisenAmount>=1000?"鈴の音が長く響き、巫女さんが深くお辞儀しています。":saisenAmount>=500?"鈴が鳴って、巫女さんが丁寧にお辞儀しています。":"巫女さんがお辞儀しています。");
+    (saisenAmount>=1000?"鈴の音が長く響き、鈴の音が長く響いています。":saisenAmount>=500?"鈴が鳴って、境内によく響いています。":"鈴が鳴りました。");
   showBalance();
   saisenBusy=false;$("saisen-btn").disabled=false;
 };
@@ -1051,30 +1003,32 @@ function setShake(p){
   $("shake-fill").style.width=shakePower+"%";
   $("cylinder").classList.toggle("shaking",shakePower>0&&shakePower<100);
 }
+let shakeCount=0;
 function addShake(amount){
   if(drawing||pendingReveal)return;
   if(!omikujiUnlocked()){$("draw-msg").textContent="タノ神籤は2027年1月1日解禁です";return;}
   if(!TEST_MODE&&!/^\d{4}$/.test($("pin").value.trim())){$("draw-msg").textContent="先にPIN（4桁）を入れてね";return;}
-  if(shakePower===0)rattleSound();
+  shakeCount++;
   setShake(shakePower+amount);
-  if(navigator.vibrate)navigator.vibrate(15);
-  clearTimeout(shakeTimer);
-  shakeTimer=setTimeout(()=>{if(!drawing)setShake(0);},1600);
-  if(shakePower>=100)drawOmikuji();
+  rattleSound(shakePower);
+  if(navigator.vibrate)navigator.vibrate(18);
+  const cyl=$("cylinder");
+  cyl.classList.remove("shake-pop");void cyl.offsetWidth;cyl.classList.add("shake-pop");
+  $("draw-msg").textContent=shakePower>=82?"もう少し…！番号棒が出そうです":shakePower>=52?"カラカラ…あと少し振って":shakePower>=24?"その調子、何回か振ってね":"筒を振って、番号棒を出そう";
+  if(shakePower>=100){shakeCount=0;drawOmikuji();}
 }
-$("draw-btn").onclick=()=>{ // ボタンは一気に振る
-  if(drawing)return;
-  let p=0;const iv=setInterval(()=>{p+=16;addShake(16);if(p>=112||drawing)clearInterval(iv);},110);
-};
+// 振るのを止めるとゲージが少しずつ下がる（何回か振らないと出ない）
+setInterval(()=>{if(!drawing&&!pendingReveal&&shakePower>0)setShake(shakePower-2.2);},120);
+$("draw-btn").onclick=()=>{addShake(17);}; // ボタンも1回押すごとに1回振る
 (()=>{ // 筒を掴んでパンする（PCはカーソル、スマホは指）。振る速さでゲージが溜まる
   const cyl=$("cylinder");let last=null,holdIv=null;
   cyl.addEventListener("pointerdown",e=>{last={x:e.clientX,y:e.clientY,t:performance.now()};
     cyl.setPointerCapture(e.pointerId);cyl.style.cursor="grabbing";
-    holdIv=setInterval(()=>addShake(5),140);});
+    holdIv=setInterval(()=>addShake(4),170);});
   cyl.addEventListener("pointermove",e=>{if(!last)return;
     const dx=e.clientX-last.x,dy=e.clientY-last.y,dist=Math.hypot(dx,dy);
     cyl.style.transform="translate("+Math.max(-46,Math.min(46,dx*0.55))+"px,"+Math.max(-18,Math.min(18,dy*0.3))+"px) rotate("+Math.max(-16,Math.min(16,dx*0.22))+"deg)";
-    if(dist>16){addShake(Math.min(26,dist*0.55));rattleSound();last={x:e.clientX,y:e.clientY,t:performance.now()};}});
+    if(dist>20){addShake(Math.min(15,dist*0.34));last={x:e.clientX,y:e.clientY,t:performance.now()};}});
   const end=()=>{last=null;clearInterval(holdIv);cyl.style.cursor="grab";
     cyl.style.transition="transform .35s ease";cyl.style.transform="";
     setTimeout(()=>cyl.style.transition="",380);};
@@ -1098,7 +1052,7 @@ $("motion-btn").onclick=async()=>{
     const a=e.accelerationIncludingGravity;if(!a||a.x===null)return;
     if(lastAcc){
       const d=Math.abs(a.x-lastAcc.x)+Math.abs(a.y-lastAcc.y)+Math.abs(a.z-lastAcc.z);
-      if(d>14)addShake(Math.min(30,d*0.9));
+      if(d>14)addShake(Math.min(17,d*0.55));
     }
     lastAcc={x:a.x,y:a.y,z:a.z};
   });
@@ -1116,7 +1070,7 @@ async function drawOmikuji(){
   drawing=true;$("draw-btn").disabled=true;
   $("result").classList.remove("show");$("result-closed").classList.remove("show");
   msg.textContent="みくじを引いています…";
-  rattleSound();if(navigator.vibrate)navigator.vibrate([40,60,40,60,80]);
+  rattleSound(100);if(navigator.vibrate)navigator.vibrate([40,60,40,60,80]);
   if(!TEST_MODE){try{await fetchLedger();}catch(e){}} // 欠番を最新化（同時引きの衝突を減らす）
   const remaining=[];
   for(let no=1;no<=OMIKUJI_TOTAL;no++)if(!drawn[no])remaining.push(no);
@@ -1213,7 +1167,7 @@ function renderPlace(){
   $("omikuji-card").classList.toggle("locked-area",locked);
   document.querySelectorAll("#juyosho .card").forEach(c=>{if(c.id!=="omikuji-card")c.classList.toggle("locked-area",locked);});
   $("draw-btn").disabled=locked;
-  $("draw-btn").textContent=locked?"タノ神籤は1月1日解禁":(TEST_MODE?"みくじを振る（テスト）":"みくじを振る（300タノ）");
+  $("draw-btn").textContent=locked?"タノ神籤は1月1日解禁":(TEST_MODE?"みくじを振る（テスト・何回か押してね）":"みくじを振る（300タノ・何回か押してね）");
   $("motion-btn").disabled=locked;
 }
 function tickLock(){
@@ -1224,15 +1178,14 @@ function tickLock(){
 }
 renderPlace();tickLock();setInterval(tickLock,1000);
 
-// 雪
-(()=>{const scene=$("scene");
-  for(let i=0;i<26;i++){const s=document.createElement("div");s.className="snow";
-    const size=2+Math.random()*3.5;
-    s.style.width=s.style.height=size+"px";
-    s.style.left=(Math.random()*100)+"%";
-    s.style.animationDuration=(5+Math.random()*6)+"s";
-    s.style.animationDelay=(-Math.random()*8)+"s";
-    scene.appendChild(s);}
+// シーンの視差（カーソル／タッチで少し動いて奥行きを出す）
+(()=>{const scene=$("scene"),bg=$("scene-bg");if(!scene||!bg)return;
+  scene.addEventListener("pointermove",e=>{
+    const r=scene.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-0.5, y=(e.clientY-r.top)/r.height-0.5;
+    bg.style.transform="scale(1.07) translate("+(-x*14)+"px,"+(-y*9)+"px)";
+  });
+  scene.addEventListener("pointerleave",()=>{bg.style.transform="scale(1.07)";});
 })();
 
 loadAll().catch(()=>{const b=$("balance");if(b)b.textContent="残高の読み込みに失敗しました。再読み込みしてください";});
