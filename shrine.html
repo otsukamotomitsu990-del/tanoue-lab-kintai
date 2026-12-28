@@ -258,7 +258,7 @@ button{font-family:inherit;cursor:pointer}
 <input name="entry.1868926729" id="bfname"><input name="entry.1626875731" id="bfnet"><input name="entry.1570598213" id="bfdesc"></form>
 <iframe name="frame" id="frame" hidden></iframe>
 <script>
-const APP_VERSION="2026-12-29-0508";
+const APP_VERSION="2026-12-29-0624";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 checkVersion();setInterval(checkVersion,60000);
 
@@ -962,7 +962,7 @@ function renderShrine(){
   }
   const statueMax=tanoLeft+(remaining>tanoLeft?1:0); // タノ吉＋ラストワン（大タノ吉）
   const [ey,em]=EDITION.split("-");
-  $("remaining").innerHTML=ey+"年"+(+em)+"月号：残り <b>"+remaining+"</b> 本 ／ 引かれた "+(OMIKUJI_TOTAL-remaining)+" 本（欠番） ／ 銅像チャンス（タノ吉＋ラストワンの大タノ吉）最大 <b>"+statueMax+"</b> 本";
+  $("remaining").innerHTML=ey+"年"+(+em)+"月号：残り <b>"+remaining+"</b> 本 ／ 引かれた "+(OMIKUJI_TOTAL-remaining)+" 本（欠番） <span style=\"opacity:.65;font-size:.92em\">🦊 "+tanoLeft+"/4</span>";
   const n=sel.value;
   const label=r=>(pendingReveal&&r.no===pendingReveal.no&&r.edition===EDITION&&r.name===pendingReveal.name)
     ?"第"+r.no+"番 <b>開封待ち</b>"
