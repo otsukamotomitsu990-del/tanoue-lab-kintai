@@ -1,61 +1,69 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>狐の銅像 3D試作</title>
+<title>狐の銅像 テストルーム</title>
 <style>body{margin:0;font-family:sans-serif;background:#f3ead8;color:#2b2118}
 h1{font-size:18px;text-align:center;margin:14px 0 4px}
 p{text-align:center;font-size:13px;margin:0 0 8px;opacity:.75}
-#view{width:100%;height:72vh;touch-action:none}
-.labels{display:flex;justify-content:center;gap:48px;font-weight:700;font-size:14px}
+#view{width:100%;height:74vh;touch-action:none}
+.labels{display:flex;justify-content:center;gap:56px;font-weight:700;font-size:14px}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
-<h1>タノ神社 狐の銅像（試作）</h1>
-<p>ドラッグで回せます。左がタノ吉、右が大タノ吉（金色・1.35倍）です。</p>
+<h1>タノ神社 狐の銅像 テストルーム</h1>
+<p>ドラッグで回せます。左がタノ吉、右が大タノ吉（金色・大きめ）です。</p>
 <div id="view"></div>
 <div class="labels"><span>タノ吉</span><span>大タノ吉</span></div>
 <script type="module">
 import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 const view=document.getElementById('view');
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0xf3ead8);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xe8dcc4);
 const camera=new THREE.PerspectiveCamera(42,view.clientWidth/view.clientHeight,0.1,100);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(view.clientWidth,view.clientHeight);
-renderer.shadowMap.enabled=true;
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.1;
 view.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xfff6e0,0x8a7a5f,1.1));
-const sun=new THREE.DirectionalLight(0xffffff,2.2);
-sun.position.set(3,5,4); sun.castShadow=true; scene.add(sun);
-const floor=new THREE.Mesh(new THREE.CircleGeometry(2.4,40),
-  new THREE.MeshStandardMaterial({color:0xd9c9a8,roughness:1}));
+scene.add(new THREE.HemisphereLight(0xfff6e0,0x8a7a5f,1.15));
+const sun=new THREE.DirectionalLight(0xffffff,2.4);
+sun.position.set(3,5,4); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048); scene.add(sun);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(7,7),
+  new THREE.MeshStandardMaterial({color:0xb98d5e,roughness:0.9}));
 floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
-function buildStatue(big){
-  const g=new THREE.Group();
-  const bronze=new THREE.MeshStandardMaterial({color:big?0xc9a227:0x8a5a2b,metalness:0.85,roughness:0.35});
-  const stone=new THREE.MeshStandardMaterial({color:0x6b6259,roughness:0.9});
-  const ped=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.22,0.34),stone); ped.position.y=0.11; g.add(ped);
-  const body=new THREE.Mesh(new THREE.CapsuleGeometry(0.11,0.22,6,14),bronze); body.position.y=0.48; g.add(body);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(0.105,20,16),bronze); head.position.y=0.76; g.add(head);
-  const earL=new THREE.Mesh(new THREE.ConeGeometry(0.045,0.13,10),bronze); earL.position.set(-0.07,0.88,0); earL.rotation.z=0.25; g.add(earL);
-  const earR=earL.clone(); earR.position.x=0.07; earR.rotation.z=-0.25; g.add(earR);
-  const armL=new THREE.Mesh(new THREE.CapsuleGeometry(0.035,0.16,4,10),bronze);
-  armL.position.set(-0.16,0.55,0.03); armL.rotation.z=0.7; g.add(armL);
-  const armR=armL.clone(); armR.position.x=0.16; armR.rotation.z=-0.7; g.add(armR);
-  const apron=new THREE.Mesh(new THREE.ConeGeometry(0.105,0.2,4),new THREE.MeshStandardMaterial({color:0xb5342a,roughness:0.7}));
-  apron.rotation.y=Math.PI/4; apron.scale.set(1,1,0.45); apron.position.set(0,0.52,0.1); g.add(apron);
-  const coin=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.025,24),bronze);
-  coin.rotation.x=Math.PI/2; coin.position.set(0,0.42,0.14); g.add(coin);
-  g.traverse(m=>{if(m.isMesh)m.castShadow=true;});
-  if(big)g.scale.setScalar(1.35);
-  return g;
-}
-
-const normal=buildStatue(false); normal.position.x=-0.55; scene.add(normal);
-const gold=buildStatue(true); gold.position.x=0.55; scene.add(gold);
-let theta=0.5,phi=1.15,dist=3.4,dragging=false,lx=0,ly=0;
+const wallMat=new THREE.MeshStandardMaterial({color:0xf1e6cf,roughness:1});
+const back=new THREE.Mesh(new THREE.PlaneGeometry(7,3.2),wallMat);
+back.position.set(0,1.6,-1.6); back.receiveShadow=true; scene.add(back);
+const side=new THREE.Mesh(new THREE.PlaneGeometry(7,3.2),wallMat);
+side.rotation.y=Math.PI/2; side.position.set(-2.4,1.6,0); side.receiveShadow=true; scene.add(side);
+const rug=new THREE.Mesh(new THREE.CircleGeometry(1.5,40),
+  new THREE.MeshStandardMaterial({color:0x9c4a3c,roughness:1}));
+rug.rotation.x=-Math.PI/2; rug.position.y=0.005; rug.receiveShadow=true; scene.add(rug);
+const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+loader.load('shrine-statue-fox.glb?v=1',gltf=>{
+  const base=gltf.scene;
+  base.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});
+  const normal=base.clone(true);
+  normal.scale.setScalar(0.85); normal.position.set(-0.75,0,-0.7);
+  scene.add(normal);
+  const gold=base.clone(true);
+  gold.traverse(m=>{
+    if(m.isMesh){
+      m.material=m.material.clone();
+      m.material.color=new THREE.Color(0xffc94d);
+      m.material.metalness=0.9; m.material.roughness=0.28;
+    }
+  });
+  gold.scale.setScalar(1.15); gold.position.set(0.75,0,-0.7);
+  scene.add(gold);
+},undefined,e=>{document.querySelector('p').textContent='読み込みに失敗しました: '+e.message;});
+let theta=0.35,phi=1.12,dist=4.2,dragging=false,lx=0,ly=0;
 function place(){camera.position.set(
   dist*Math.sin(phi)*Math.sin(theta),dist*Math.cos(phi),dist*Math.sin(phi)*Math.cos(theta));
-  camera.lookAt(0,0.55,0);}
+  camera.lookAt(0,0.55,-0.4);}
 place();
 view.addEventListener('pointerdown',e=>{dragging=true;lx=e.clientX;ly=e.clientY;view.setPointerCapture(e.pointerId);});
 view.addEventListener('pointermove',e=>{if(!dragging)return;
