@@ -276,24 +276,39 @@ body.xmas #xmas-banner span{display:block;font-size:13px;font-weight:700;color:#
   </section>
 
   <section class="facility">
-    <div class="facility-head" data-facility="facility-shrine" role="button" tabindex="0" title="タップで開く" style="cursor:pointer;background:linear-gradient(90deg,rgba(46,16,12,.94) 0%,rgba(90,26,18,.82) 45%,rgba(140,44,32,.55) 100%);border-radius:12px;padding:18px 14px;margin:-6px -6px 14px">
-    <h2 style="color:#ffe9b8">タノ神社 <span style="background:#e63946;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;vertical-align:3px">NEW</span></h2>
-    <p class="cap" style="color:#f3ddc4;margin:0">初詣イベント。タノみくじ全200本、タノ吉で銅像が部屋に届きます</p>
+    <div class="facility-head" data-facility="facility-shrine" role="button" tabindex="0" title="タップで開く" style="cursor:pointer;background:linear-gradient(90deg,rgba(20,16,28,.92) 0%,rgba(46,16,12,.78) 42%,rgba(90,26,18,.25) 75%,rgba(90,26,18,0) 100%),url('./shrine.jpg') center/cover;border-radius:12px;padding:18px 14px;margin:-6px -6px 14px">
+    <h2 style="color:#ffe9b8">⛩ タノ神社 <span style="background:#e63946;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;vertical-align:3px">NEW</span></h2>
+    <p class="cap" id="shrine-cap" style="color:#f3ddc4;margin:0">お参りできます。タノ神籤は1月1日解禁</p>
     <div class="facility-arrow" id="facility-shrine-arrow">▼</div>
     </div>
     <div class="facility-body" id="facility-shrine" style="display:none">
     <p class="cap" id="shrine-remaining" style="margin:0 0 10px">みくじの残りを確認中…</p>
-    <a href="./shrine.html" style="display:block;text-align:center;background:linear-gradient(135deg,#b5342a,#7e2019);color:#ffe9b8;border:1px solid #c9a227;border-radius:12px;padding:16px;font-weight:900;font-size:17px;text-decoration:none">タノ神社へ初詣に行く →</a>
-    <p class="cap" style="margin-top:10px">お賽銭と二礼二拍手一礼もできます。みくじは1回300タノ、何回でも引けますが、引かれた番号は欠番になります。</p>
+    <div style="display:flex;gap:8px">
+      <a href="./shrine.html?place=haiden" style="flex:1;text-align:center;background:linear-gradient(135deg,#b5342a,#7e2019);color:#ffe9b8;border:1px solid #c9a227;border-radius:12px;padding:15px 6px;font-weight:900;font-size:16px;text-decoration:none">拝殿へ<br><small style="font-size:12px">お参りはこちら</small></a>
+      <a id="shrine-juyosho-link" href="./shrine.html?place=juyosho" style="flex:1;text-align:center;background:linear-gradient(135deg,#8a6d1f,#5d4300);color:#ffe9b8;border:1px solid #c9a227;border-radius:12px;padding:15px 6px;font-weight:900;font-size:16px;text-decoration:none">授与所へ<br><small id="shrine-juyosho-sub" style="font-size:12px">タノ神籤はこちら</small></a>
+    </div>
+    <p class="cap" style="margin-top:10px">拝殿ではお賽銭と二礼二拍手一礼ができます。タノ神籤は1回300タノ・毎月全100本で、引かれた番号は欠番、翌月1日に全番号が復活します。最後の1本は大タノ吉（ラストワン賞）、タノ吉・大タノ吉で赤い前掛けの狐の銅像が部屋に届きます。</p>
     </div>
     <script>
     (function(){var el=document.getElementById("shrine-remaining");if(!el)return;
+    var unlock=new Date(2027,0,1),now=new Date(),locked=now<unlock;
+    var edDate=locked?unlock:now;
+    var ed=edDate.getFullYear()+"-"+("0"+(edDate.getMonth()+1)).slice(-2);
+    var cap=document.getElementById("shrine-cap"),link=document.getElementById("shrine-juyosho-link"),sub=document.getElementById("shrine-juyosho-sub");
+    if(locked){
+      if(cap)cap.textContent="お参りできます。タノ神籤は2027年1月1日解禁（全100本）";
+      if(link){link.style.filter="grayscale(1)";link.style.opacity=".55";}
+      if(sub)sub.textContent="タノ神籤は1月1日解禁";
+      el.textContent="タノ神籤 2027年1月号は全100本。解禁まで拝殿でお参りください。";
+      return;
+    }
+    if(cap)cap.textContent="タノ神籤 "+edDate.getFullYear()+"年"+(edDate.getMonth()+1)+"月号、開催中。タノ吉で狐の銅像が部屋に届きます";
     fetch("https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591&t="+Date.now())
     .then(function(r){return r.text();}).then(function(csv){
       var seen={},drawn=0;
-      csv.split(/\r?\n/).forEach(function(l){var m=l.match(/OMIKUJI\|(\d+)\|/);if(m&&!seen[m[1]]){seen[m[1]]=1;drawn++;}});
-      el.textContent="タノみくじ残り "+Math.max(0,200-drawn)+" 本（引かれた "+drawn+" 本は欠番）";
-    }).catch(function(){el.textContent="タノみくじ全200本";});})();
+      csv.split(/\r?\n/).forEach(function(l){var m=l.match(new RegExp("OMIKUJI\\|"+ed+"\\|(\\d+)\\|"));if(m&&!seen[m[1]]){seen[m[1]]=1;drawn++;}});
+      el.textContent="タノ神籤 "+edDate.getFullYear()+"年"+(edDate.getMonth()+1)+"月号 残り "+Math.max(0,100-drawn)+" 本（引かれた "+drawn+" 本は欠番）";
+    }).catch(function(){el.textContent="タノ神籤は毎月全100本";});})();
     </script>
   </section>
 
@@ -379,7 +394,7 @@ body.xmas #xmas-banner span{display:block;font-size:13px;font-weight:700;color:#
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-29-0106";
+const APP_VERSION="2026-12-29-0439";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";

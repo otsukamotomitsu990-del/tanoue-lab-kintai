@@ -656,7 +656,7 @@ return {MEMBERS,load,ready,cashOf,verifyPin,record,petOf,
 })();
 </script>
 <script>
-const APP_VERSION="2026-12-29-0106";
+const APP_VERSION="2026-12-29-0439";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 </script>
@@ -1315,9 +1315,9 @@ function petTick(){
 }
 
 
-// ---- タノ神社の銅像（仮の見た目。最終デザインは大塚さんと相談して差し替え予定） ----
-// 台帳の OMIKUJI|番号|運勢 記録から判定する。タノ吉・大タノ吉の数だけ銅像を並べる。
-// 同じ番号の二重記録は最初の1件だけ数える（同時引きの衝突対策）。
+// ---- タノ神社の銅像（赤い前掛けの狐。2026-12-29 大塚さんが案Bを選択） ----
+// 台帳の OMIKUJI|YYYY-MM|番号|運勢 記録から判定する。タノ吉・大タノ吉の数だけ銅像を並べる。
+// 同じ月・同じ番号の二重記録は最初の1件だけ数える（同時引きの衝突対策）。
 const statueGroup=new THREE.Group(); scene.add(statueGroup);
 function buildStatue(big){
   const g=new THREE.Group();
@@ -1331,6 +1331,8 @@ function buildStatue(big){
   const armL=new THREE.Mesh(new THREE.CapsuleGeometry(0.035,0.16,4,10),bronze);
   armL.position.set(-0.16,0.55,0.03); armL.rotation.z=0.7; g.add(armL);
   const armR=armL.clone(); armR.position.x=0.16; armR.rotation.z=-0.7; g.add(armR);
+  const apron=new THREE.Mesh(new THREE.ConeGeometry(0.105,0.2,4),new THREE.MeshStandardMaterial({color:0xb5342a,roughness:0.7}));
+  apron.rotation.y=Math.PI/4; apron.scale.set(1,1,0.45); apron.position.set(0,0.52,0.1); g.add(apron);
   const coin=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.025,24),bronze);
   coin.rotation.x=Math.PI/2; coin.position.set(0,0.42,0.14); g.add(coin);
   g.traverse(m=>{if(m.isMesh)m.castShadow=true;});
@@ -1342,8 +1344,11 @@ function renderStatues(name){
   const seen=new Set(),wins=[];
   const rows=(window.TanoData.shrineRows||[]).slice().sort((a,b)=>(a.t||0)-(b.t||0));
   for(const r of rows){
-    const p=(r.desc||'').split('|'),no=+p[1],fortune=p[2]||'';
-    if(seen.has(no))continue; seen.add(no);
+    const p=(r.desc||'').split('|');
+    const ed=/^\d{4}-\d{2}$/.test(p[1]||'')?p[1]:'';
+    const no=+(ed?p[2]:p[1]),fortune=(ed?p[3]:p[2])||'';
+    const key=ed+'|'+no;
+    if(seen.has(key))continue; seen.add(key);
     if(r.name===name&&(fortune==='タノ吉'||fortune==='大タノ吉'))wins.push({no,fortune});
   }
   wins.forEach((w,i)=>{
@@ -1355,7 +1360,7 @@ function renderStatues(name){
   const info=document.getElementById('statue-info');
   if(wins.length){
     info.style.display='block';
-    info.textContent='タノ神社の銅像 '+wins.length+'体（'+wins.map(w=>'第'+w.no+'番 '+w.fortune).join('、')+'）。デザインは仮の姿です。';
+    info.textContent='タノ神社の狐の銅像 '+wins.length+'体（'+wins.map(w=>'第'+w.no+'番 '+w.fortune).join('、')+'）。';
   }else info.style.display='none';
 }
 // ---- 部屋の読み込み・名前選択・PIN・みんなの部屋 ----

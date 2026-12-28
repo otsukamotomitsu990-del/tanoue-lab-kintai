@@ -88,11 +88,30 @@ button{font-family:inherit;cursor:pointer}
 #cf-title{font-size:15px;color:#666}#cf-amt{font-size:38px;font-weight:900;margin:8px 0}
 #cf-go{width:100%;background:#e8c96a;color:#3a2c08;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:900;margin-top:14px}
 #cf-cancel{width:100%;background:#eee;color:#333;border:0;border-radius:12px;padding:13px;font-size:15px;margin-top:8px}
+.place-nav{display:flex;gap:8px;margin:14px 0 0}
+.place-nav a{flex:1;text-align:center;padding:14px 6px;border-radius:12px;font-size:15px;font-weight:900;background:rgba(255,248,234,.14);color:#d8e2ea;border:1.5px solid rgba(240,223,174,.45)}
+.place-nav a.on{background:linear-gradient(135deg,#b5342a,#7e2019);color:#ffe9b8;border-color:#c9a227}
+.place-nav a.locked{filter:grayscale(1);opacity:.55}
+#test-banner{display:none;background:#ffe9a8;color:#5d4300;border:2px dashed #c9a227;border-radius:12px;padding:11px;margin-top:12px;font-weight:900;text-align:center;font-size:13.5px;line-height:1.6}
+#lock-panel{display:none;background:#3d3a36;color:#e8e2d4;border-radius:14px;padding:18px 14px;margin-top:12px;text-align:center;line-height:1.8}
+#lock-panel .big{font-family:'Shippori Mincho',serif;font-size:21px;letter-spacing:.14em}
+#lock-count{font-size:24px;font-weight:900;color:#ffe9a8;font-variant-numeric:tabular-nums}
+.locked-area{filter:grayscale(1);opacity:.5;pointer-events:none}
+#result-closed{display:none;background:linear-gradient(180deg,#fffdf4,#f7ead0);border:2px solid var(--gold);border-radius:6px;padding:34px 18px 26px;margin-top:14px;text-align:center;cursor:pointer;box-shadow:0 8px 24px rgba(80,60,20,.25)}
+#result-closed.show{display:block;animation:unfold .6s ease}
+#result-closed .omikuji-word{font-family:'Shippori Mincho',serif;font-size:44px;font-weight:800;letter-spacing:.3em;text-indent:.3em;color:var(--darkred);writing-mode:vertical-rl;margin:0 auto;height:190px}
+#result-closed .tap-note{margin-top:16px;font-weight:900;color:#8a7648;font-size:13px}
+#statue-note img{width:150px;border-radius:12px;display:block;margin:10px auto 4px;border:2px solid #c9a227}
 @media(max-width:480px){.shelf{grid-template-columns:repeat(10,1fr)}h1{font-size:28px}}
 </style></head><body><main>
 <a href="./ranking.html">← ランキングに戻る</a>
 <h1>タノ神社</h1>
-<p class="sub">初詣イベント開催中。鐘を鳴らして、お賽銭を入れて、二礼二拍手一礼。<br>タノみくじは1回300タノ、全200本。引かれた番号は欠番になります。</p>
+<p class="sub" id="sub"></p>
+<nav class="place-nav">
+<a id="nav-haiden" href="./shrine.html?place=haiden">拝殿へ<br><small>お参りはこちら</small></a>
+<a id="nav-juyosho" href="./shrine.html?place=juyosho">授与所へ<br><small id="nav-juyosho-sub">タノ神籤はこちら</small></a>
+</nav>
+<div id="test-banner">🧪 テストプレイ中です。お賽銭も御神籤も記録されず、タノも減りません。</div>
 
 <div class="scene" id="scene">
 <svg viewBox="0 0 600 400" role="img" aria-label="タノ神社の拝殿">
@@ -164,6 +183,7 @@ button{font-family:inherit;cursor:pointer}
 <div class="note" id="balance" style="margin-top:8px">残高を確認中…</div>
 </div>
 
+<section id="haiden">
 <div class="card">
 <h2>お賽銭</h2>
 <div class="note">金額を選んで投げ入れよう。お賽銭は手元タノから引かれます（カジノ収支には入りません）。</div>
@@ -188,9 +208,17 @@ button{font-family:inherit;cursor:pointer}
 <div id="worship-msg">ボタンをタップして参拝しよう</div>
 <button class="btn" id="worship-btn">一礼する</button>
 </div>
+</section>
 
-<div class="card omikuji-wrap">
-<h2 style="text-align:left">タノみくじ（1回300タノ）</h2>
+<section id="juyosho">
+<div id="lock-panel">
+<div class="big">タノ神籤は 2027年1月1日 解禁</div>
+<div>新年0時まで、あと</div>
+<div id="lock-count">--:--:--</div>
+<div style="font-size:13px">拝殿のお参りは今からできます。御神籤は年が明けてからどうぞ。</div>
+</div>
+<div class="card omikuji-wrap" id="omikuji-card">
+<h2 style="text-align:left">タノ神籤（1回300タノ）</h2>
 <div class="note" style="text-align:left" id="remaining">みくじの残りを確認中…</div>
 <div id="cylinder" title="スワイプ／長押しで振る">
 <svg viewBox="0 0 150 190" aria-label="みくじ筒">
@@ -203,9 +231,14 @@ button{font-family:inherit;cursor:pointer}
 </svg>
 </div>
 <div id="shake-meter"><div id="shake-fill"></div></div>
-<div class="note">筒を左右にスワイプ、または長押しで振ろう（ボタンでもOK）</div>
+<div class="note">筒を掴んで振ろう。スマホは「スマホを振る」を押してから、本体を振っても引けます。</div>
+<button class="btn gold" id="motion-btn">📱 スマホを振って引く</button>
 <button class="btn" id="draw-btn">みくじを振る（300タノ）</button>
 <div id="draw-msg"></div>
+<div id="result-closed" title="タップして開く">
+  <div class="omikuji-word">おみくじ</div>
+  <div class="tap-note">タップして開く</div>
+</div>
 <div id="result">
   <div class="no" id="r-no"></div>
   <div class="fortune" id="r-fortune"></div>
@@ -217,7 +250,7 @@ button{font-family:inherit;cursor:pointer}
 
 <div class="card">
 <h2>みくじ棚</h2>
-<div class="note">引かれた番号は欠番になって、もう引けません。残りが減るほど銅像チャンスの確率が上がります。</div>
+<div class="note">引かれた番号は欠番になって、もう引けません。毎月1日に全番号が復活します。最後の1本は大タノ吉（ラストワン賞）です。</div>
 <div class="shelf" id="shelf"></div>
 </div>
 
@@ -226,8 +259,9 @@ button{font-family:inherit;cursor:pointer}
 <div class="hist" id="my-hist">読み込み中…</div>
 <h2 style="margin-top:16px">みんなの最近のみくじ</h2>
 <div class="hist" id="recent">読み込み中…</div>
-<p class="note" style="margin-top:12px">タノは研究室内だけの架空のポイントです。現金や景品との交換はできません。タノ吉・大タノ吉が出ると、銅像があなたのタノルームに届きます。</p>
+<p class="note" style="margin-top:12px">タノは研究室内だけの架空のポイントです。現金や景品との交換はできません。タノ吉・大タノ吉が出ると、赤い前掛けの狐の銅像があなたのタノルームに届きます。</p>
 </div>
+</section>
 
 <div id="cf-overlay"><div id="cf-box"><div id="cf-title"></div><div id="cf-amt"></div>
 <div style="font-size:14px;color:#666">この内容で確定しますか？</div>
@@ -237,7 +271,7 @@ button{font-family:inherit;cursor:pointer}
 <input name="entry.1868926729" id="bfname"><input name="entry.1626875731" id="bfnet"><input name="entry.1570598213" id="bfdesc"></form>
 <iframe name="frame" id="frame" hidden></iframe>
 <script>
-const APP_VERSION="2026-12-29-0106";
+const APP_VERSION="2026-12-29-0439";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 checkVersion();setInterval(checkVersion,60000);
 
@@ -673,73 +707,73 @@ function bankWithdrawInterest(state,principal,when){
 const parseTime=s=>{const m=String(s||"").match(/(\d+)\/(\d+)\/(\d+)\s+(\d+):(\d+)(?::(\d+))?/);return m?new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)):null};
 const clean=line=>line.split(",").map(x=>x.replace(/^"|"$/g,"").trim());
 
-// みくじ総数と運勢配分。番号→運勢は固定シードの決定的シャッフルで全員共通。
-// ★公開後はシード・配分・並びを絶対に変えない（変えると残りの運勢が変わってしまう）
-const OMIKUJI_TOTAL=200, OMIKUJI_PRICE=300;
-const FORTUNE_COUNTS=[["大タノ吉",2],["タノ吉",6],["大吉",24],["吉",48],["中吉",48],["小吉",40],["末吉",32]];
-const FORTUNE_SCORE={"末吉":0,"小吉":1,"中吉":2,"吉":3,"大吉":4,"タノ吉":5,"大タノ吉":6};
+// みくじ総数と運勢配分（2026-12-29 大塚さんの仕様で作り直し）
+// 毎月リセット：その月の番号は引かれると欠番、翌月1日に全番号復活。
+// 配分（全100本）：タノ吉4・大吉30（3割）・中吉32・小吉34（中＋小で約6割強）。
+// 大タノ吉は1本だけ、最後に残った1本を引いた人がラストワン賞として受ける。
+// 番号→運勢は月ごとの固定シードの決定的シャッフルで全員共通。
+// ★その月の途中でシード・配分を変えない（残りの運勢が変わってしまう）
+const OMIKUJI_TOTAL=100, OMIKUJI_PRICE=300;
+const FORTUNE_COUNTS=[["タノ吉",4],["大吉",30],["中吉",32],["小吉",34]];
+const FORTUNE_SCORE={"小吉":0,"中吉":1,"大吉":2,"タノ吉":3,"大タノ吉":4};
+const UNLOCK_AT=new Date(2027,0,1,0,0,0); // 御神籤は2027年1月1日解禁（それまでは灰色）
+const PARAMS=new URLSearchParams(location.search);
+const TEST_MODE=PARAMS.get("test")==="1";
+const PLACE=PARAMS.get("place")==="juyosho"?"juyosho":"haiden";
+function editionOf(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
+const EDITION=editionOf(new Date()<UNLOCK_AT?UNLOCK_AT:new Date()); // 解禁前は1月号を予告表示
+function omikujiUnlocked(){return TEST_MODE||new Date()>=UNLOCK_AT;}
 function mulberry32(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const FORTUNE_OF=(()=>{const arr=[];FORTUNE_COUNTS.forEach(([f,c])=>{for(let i=0;i<c;i++)arr.push(f);});
-  const rnd=mulberry32(20270101); // 固定シード（変更禁止）
+  const rnd=mulberry32(+EDITION.replace("-","")*31+7);
   for(let i=arr.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
-  return arr;})(); // FORTUNE_OF[番号-1]
+  return arr;})(); // FORTUNE_OF[番号-1]（最後の1本だけ大タノ吉に上書き）
 
-// おみくじ文章: 番号をシードに決定的生成。全200本で文章が重ならない（検算済み）。
+// おみくじ文章: 月号＋番号をシードに決定的生成。同じ月の中で文章が重ならない（検算済み）。
 // 運勢スコアが高いほど内容も良くなるよう、項目ごとにスコア帯の文プールから選ぶ。
 const POEMS=[
- ["冬の枝に まだ芽は見えずとも 根は静かに春を待つ","薄雲の向こうに月はあり 焦らず歩めば道は開く","小さな灯を絶やさず守れ やがて朝の光が差す","急がぬことが近道なり 足元を確かめて進め"],
  ["若葉の色は薄くとも 日ごとに濃くなるものなり","風は弱くとも帆は張れる 小さな追い風を逃すな","石段を一段ずつ上れば 頂の景色は近づく","今日の小さな実りが 明日の大きな枝になる"],
  ["川の流れは淀みなく 舟は静かに進みゆく","雲間から差す日の光に 心も部屋も明るくなる","蒔いた種は芽を出し 順調に育つ兆しあり","人との縁が実を結び 笑顔の集まる時なり"],
- ["朝日は山の端を染め 一日の始まりを告げる","追い風を受けて帆は満ち 望む港へ近づく","花は咲き誇り蝶も集う 努力の実る季節なり","澄んだ空に鳥は高く飛び 願いも高く届く"],
  ["満開の桜に春風吹きて 幸運の花びら舞い降りる","金色の稲穂は実り豊かで 収穫の喜びに満ちる","澄み渡る空に虹がかかり 願いごとは叶う兆し","太陽は高く昇り輝き 行く手を明るく照らす"],
- ["タノの神は微笑みて 銅の像を授け給う","千のタノより一つの縁 神社の鈴は高く鳴る","集いし仲間と笑う声に 福の神も寄ってくる","タノ吉の風は暖かく 部屋に銅像がやってくる"],
- ["大タノ吉の光満ちて 神も驚く大幸運","二百本に二つだけの 特別な運が今ここに","銅像は金色に輝き 部屋の主を祝福する","タノの神様大盤振る舞い 一年分の福が来る"]];
+ ["タノの神は微笑みて 狐の銅像を授け給う","千のタノより一つの縁 神社の鈴は高く鳴る","集いし仲間と笑う声に 福の神も寄ってくる","タノ吉の風は暖かく 部屋に銅像がやってくる"],
+ ["大タノ吉の光満ちて 神も驚く大幸運","百本の最後の一本 特別な運が今ここに","銅像は金色に輝き 部屋の主を祝福する","タノの神様大盤振る舞い 一年分の福が来る"]];
+// 項目：学問・相場・健康・恋愛・ゴルフ・お笑い
+// 健康は悪いことを書かない。ゴルフ・お笑いは下位で適度に滑らせて笑いどころにする。
 const ITEM_POOLS={
- "願望":[["焦らず待てば、少しずつ形になる","今は力をためる時。願いは逃げない","小さく始めるのが吉。大きく望むのは後で","人の助けを借りれば、思ったより早く進む"],
-         ["努力の分だけ近づく。あと一押し","条件が整い始めた。準備を進めよ","身近な人の一言が突破口になる","計画を少し直せば、うまくいく"],
-         ["順調に進む。自信を持ってよい","望みは叶う方向へ動いている","良い知らせが近い。油断だけ注意","周りの応援が力になる"],
-         ["願いは叶う。堂々と進め","思いがけない追い風が吹く","望んだ以上の結果になりそう","今の勢いを大切に。一気に進め"],
-         ["大いに叶う。迷わず進め","願いは最高の形で実る","幸運が重なる。感謝を忘れずに","何をしてもうまくいく時期"],
-         ["タノの神様の後押しで叶う","銅像が見守る中、願いは実る","仲間と分け合うほど運が増える","願いは叶い、部屋も賑わう"],
-         ["願いは想像以上に叶う","神様も太鼓判の大幸運","何を願っても追い風が吹く","一年分の願いが一度に実る"]],
- "研究・仕事":[["基礎を固める時期。焦りは禁物","分からない所は早めに聞くが吉","小さな進捗を毎日積むのが近道","体調を整えると集中力が戻る"],
+ "学問":[["基礎を固める時期。焦りは禁物","分からない所は早めに聞くが吉","小さな進捗を毎日積むのが近道","復習を一度挟むと定着する"],
          ["地道な作業が実を結ぶ","先輩の助言が効く。素直に聞け","締切から逆算すると安心できる","道具や環境を整えると捗る"],
          ["集中力が高まる。難しい所に挑め","アイデアが形になる兆し","相談すると良い反応が返る","計画通りに進み、余裕も生まれる"],
-         ["成果が認められる。発表に吉","難題が解ける。勢いに乗れ","良い協力者に恵まれる","挑戦が評価につながる"],
-         ["大きな成果が期待できる","研究も仕事も絶好調","周囲から頼られる存在になる","新しい挑戦が大成功する"],
-         ["タノの加護で作業が捗る","仲間との共同作業が大成功","銅像の前で考えると閃く","努力が思わぬ形で報われる"],
-         ["歴史に残る成果の兆し","何をやってもうまくいく絶好調","神がかった集中力が訪れる","成果も評価も最高クラス"]],
- "金運":[["大きな出費は控えめに。貯めるが吉","衝動買いに注意。よく考えて","小さな節約が後で効く","貸し借りは避けるのが無難"],
-         ["堅実に増える。無理な賭けは避けよ","必要な物への出費は吉","お得な情報が入る。比較して選べ","少しずつ貯金が増える"],
+         ["成果が認められる。発表に吉","難題が解ける。勢いに乗れ","良い協力者に恵まれる","タノの加護で作業が捗る"],
+         ["大きな成果が期待できる","何をやってもうまくいく絶好調","神がかった集中力が訪れる","成果も評価も最高クラス"]],
+ "相場":[["大きな勝負は控えめに。様子見が吉","衝動買いに注意。よく考えて","小さな節約が後で効く","値動きに振り回されず、寝かせるが吉"],
+         ["堅実に増える。無理な賭けは避けよ","必要な物への出費は吉","お得な情報が入る。比較して選べ","少しずつ貯めるのが吉"],
          ["臨時収入の兆しあり","買い物は良い物に巡り会える","お金の巡りが良くなる","投資は勉強してからが吉"],
-         ["金運上昇中。チャンスを逃すな","思わぬ収入がありそう","使うべき所で使うと運が回る","値上がりの恩恵を受ける"],
-         ["大金運。ただし散財に注意","収入も評価も上がる","欲しかった物が手に入る","お金がお金を呼ぶ時期"],
-         ["タノがタノを呼ぶ金運","銅像が金運を呼び込む","仲間との分け合いが福を呼ぶ","お賽銭の御利益が返ってくる"],
-         ["金運は最高潮。神様も驚く","思わぬ大収入の兆し","タノの山が築ける運気","何をしても実りが多い"]],
- "健康":[["睡眠を大事に。無理は禁物","体を冷やさぬよう注意","軽い運動から始めると良い","食事のリズムを整えよ"],
-         ["体調は安定。姿勢に注意","散歩が良い気分転換になる","疲れは早めに取るが吉","筋トレの継続が効いてくる"],
+         ["相場の風向きが味方する","思わぬ収入がありそう","タノがタノを呼ぶ金運","お賽銭の御利益が返ってくる"],
+         ["相場は最高潮。神様も驚く","思わぬ大収入の兆し","タノの山が築ける運気","何をしても実りが多い"]],
+ "健康":[["睡眠を大事にすると元気が戻る","体を温めると調子が整う","軽い運動から始めると良い","食事のリズムを整えると快調"],
+         ["体調は安定。散歩が良い気分転換になる","疲れは早めに取ると回復が早い","筋トレの継続が効いてくる","姿勢を正すと肩が軽くなる"],
          ["体調良好。運動に吉","早起きが運を上げる","食欲も元気も戻ってくる","新しい習慣が身につく"],
-         ["絶好調。体が軽く感じる","運動の成果が出る時期","睡眠の質が上がり元気いっぱい","健康診断も良い結果に"],
-         ["心身ともに最高の状態","何をしても疲れ知らず","周りにも元気を分けられる","長年の不調も改善の兆し"],
-         ["タノの神様が見守る健康運","銅像と一緒に筋トレに吉","笑う門には福と健康が来る","元気いっぱいで一年を過ごせる"],
-         ["健康運は無敵クラス","体も心も神がかった好調","病気知らずの一年になる","元気の源が湧き続ける"]],
- "人間関係":[["聞き役に回ると良い","小さな誤解は早めに解け","感謝を言葉にすると吉","無理に合わせず自分のペースで"],
-         ["新しい出会いが近い","友人との時間が力になる","頼みごとは素直に伝えるが吉","笑顔が人を集める"],
+         ["絶好調。体が軽く感じる","運動の成果が出る時期","睡眠の質が上がり元気いっぱい","笑う門には福と健康が来る"],
+         ["心身ともに最高の状態","何をしても疲れ知らず","周りにも元気を分けられる","元気の源が湧き続ける"]],
+ "恋愛":[["聞き役に回ると良い","小さな誤解は早めに解け","感謝を言葉にすると吉","無理に合わせず自分のペースで"],
+         ["新しい出会いが近い","一緒に笑える時間が力になる","頼みごとは素直に伝えるが吉","笑顔が人を集める"],
          ["良い縁が広がる","相談に乗ると信頼が増す","集まりへの参加が吉","懐かしい人から連絡が来る"],
-         ["人気運上昇。誘いが増える","尊敬できる人と出会う","チームワークが光る","恋愛運も上向き"],
-         ["人望が高まり中心になる","素敵な出会いに恵まれる","誰とでもうまくいく時期","感謝の気持ちが福を呼ぶ"],
-         ["仲間と笑い合う一年になる","銅像が縁結びの神になる","タノの輪が広がっていく","みんなに頼られる存在に"],
-         ["人間関係は最高潮","出会う人すべてが味方になる","神様級の人気運","一生の友と出会う兆し"]],
- "失せ物・旅行":[["身近な所をもう一度探せ","旅行は近場が吉。無理のない計画を","忘れ物に注意。出発前に確認を","探し物は整理整頓のついでに出る"],
-         ["失せ物は意外な場所から出る","旅行の計画を立てるのに吉","持ち物の点検が運を上げる","寄り道で良い発見がある"],
-         ["失せ物は見つかる。慌てずに","旅行は良い思い出になる","行きたい場所への道が開く","道中で嬉しい出会いがある"],
-         ["失せ物はすぐ見つかる","旅行運は上々。遠出も吉","素晴らしい景色に出会える","旅先で幸運が待っている"],
-         ["失せ物は思わぬ形で戻る","最高の旅になる兆し","行きたい所へ行ける運気","旅の思い出が宝物になる"],
-         ["銅像が失せ物を教えてくれる","タノ神社への参拝が旅の始まり","仲間との旅行が大成功","旅先でもタノの加護あり"],
-         ["失せ物も旅行も大吉以上","神様と行くような旅になる","どこへ行っても幸運がついてくる","一生忘れられない旅の兆し"]]};
-function omikujiText(no){
-  const fortune=FORTUNE_OF[no-1], score=FORTUNE_SCORE[fortune];
-  const rnd=mulberry32(no*7919+13);
+         ["人気運上昇。誘いが増える","尊敬できる人と出会う","狐の銅像が縁結びの神になる","恋愛運も上向き"],
+         ["素敵な出会いに恵まれる","誰とでもうまくいく時期","出会う人すべてが味方になる","一生の縁と出会う兆し"]],
+ "ゴルフ":[["ややスライス。力みを抜くが吉","OBの予感。無理に狙わず刻むが吉","パットは強気に打つとカップを舐める","バンカーと仲良くなりそう。砂遊びはほどほどに"],
+         ["フェアウェイキープ率が上がる","アプローチは寄るが、パットで滑る","ドライバーは好調、セカンドで欲が出る","スコアはまずまず。笑顔で回れる"],
+         ["ナイスショットが増える","パットが入る日。ライン読みに吉","同伴者に恵まれ、楽しいラウンドに","ベスト更新の兆しあり"],
+         ["神がかったショットが出る","チップインの予感","榊ゴルフクラブもびっくりの好調","ニアピン賞が近い"],
+         ["ホールインワン級の運気","何を打ってもピンに絡む","コースの神様が味方する","伝説のラウンドになる"]],
+ "お笑い":[["やや滑る。間を置くと救われる","ボケが空回りしそう。ツッコミ待ちが吉","笑いは取れるが、3秒の沈黙が来る","すべっても愛嬌で乗り切れる"],
+         ["小笑いが積み重なる","身内ウケは抜群","ツッコミの切れが良い","オチは弱いが、雰囲気は最高"],
+         ["笑いが取れる日。積極的に話せ","即興の一言が刺さる","周りの笑顔が増える","ボケとツッコミの呼吸が合う"],
+         ["大爆笑の予感","神がかった一言が出る","笑いの神様が降りてくる","場の空気を掴める"],
+         ["伝説の爆笑回になる","何を言ってもウケる無敵状態","笑いの銅像が立つレベル","笑いすぎて腹筋が筋トレになる"]]};
+function omikujiText(no,fortune){
+  fortune=fortune||FORTUNE_OF[no-1];
+  const score=FORTUNE_SCORE[fortune];
+  const rnd=mulberry32((+EDITION.replace("-",""))*100003+no*7919+13);
   const pick=a=>a[Math.floor(rnd()*a.length)];
   const poem=pick(POEMS[score]);
   const items=Object.keys(ITEM_POOLS).map(k=>[k,pick(ITEM_POOLS[k][score])]);
@@ -761,13 +795,15 @@ async function fetchLedger(){
     if(!desc.startsWith("TAX|")&&!isShrine)casinoOnlyNet[c[1]]=(casinoOnlyNet[c[1]]||0)+amt; // カジノ収支には混ぜない
     if(isShrine)shrineSpent[c[1]]=(shrineSpent[c[1]]||0)-net;
     if(desc.startsWith("OMIKUJI|")){
-      const p=desc.split("|"), no=+p[1];
-      if(no>=1&&no<=OMIKUJI_TOTAL&&!(no in drawn))drawn[no]={name:c[1],fortune:p[2]||FORTUNE_OF[no-1],t:parseTime(c[0])};
-      drawRows.push({t:parseTime(c[0]),name:c[1],no,fortune:p[2]||""});
+      const p=desc.split("|");
+      const ed=/^\d{4}-\d{2}$/.test(p[1]||"")?p[1]:null;
+      const no=+(ed?p[2]:p[1]), fortune=(ed?p[3]:p[2])||"";
+      if(ed===EDITION&&no>=1&&no<=OMIKUJI_TOTAL&&!(no in drawn))drawn[no]={name:c[1],fortune:fortune||FORTUNE_OF[no-1],t:parseTime(c[0])};
+      drawRows.push({t:parseTime(c[0]),name:c[1],no,fortune,edition:ed});
     }});
   // CSV反映が遅れていても、直前に引いた番号が復活しないよう欠番は和集合で保持する
   for(const no in prevDrawn)if(!drawn[no])drawn[no]=prevDrawn[no];
-  for(const r0 of prevRows)if(!drawRows.some(r1=>r1.no===r0.no&&r1.name===r0.name))drawRows.push(r0);
+  for(const r0 of prevRows)if(!drawRows.some(r1=>r1.no===r0.no&&r1.name===r0.name&&r1.edition===r0.edition))drawRows.push(r0);
   for(const n0 in prevSpent)shrineSpent[n0]=Math.max(shrineSpent[n0]||0,prevSpent[n0]);
 }
 async function loadAll(){
@@ -885,9 +921,11 @@ SAISEN_AMOUNTS.forEach(a=>{
 $("saisen-btn").onclick=async()=>{
   if(saisenBusy)return;
   const n=sel.value,msg=$("saisen-msg");
-  const err=await verifyPin(n);if(err){msg.textContent=err;return;}
-  if(saisenAmount>balanceOf(n)){msg.textContent="残高が足りません";return;}
-  if(!(await confirmPopup("お賽銭",saisenAmount.toLocaleString()+" タノ")))return;
+  if(!TEST_MODE){
+    const err=await verifyPin(n);if(err){msg.textContent=err;return;}
+    if(saisenAmount>balanceOf(n)){msg.textContent="残高が足りません";return;}
+    if(!(await confirmPopup("お賽銭",saisenAmount.toLocaleString()+" タノ")))return;
+  }
   saisenBusy=true;$("saisen-btn").disabled=true;msg.textContent="お賽銭を投げています…";
   // コインを賽銭箱へ飛ばす
   const scene=$("scene"),coin=$("coin"),sr=scene.getBoundingClientRect();
@@ -897,12 +935,14 @@ $("saisen-btn").onclick=async()=>{
   coin.style.setProperty("--dy",(sr.height*0.16)+"px");
   coin.classList.remove("throw");void coin.offsetWidth;coin.classList.add("throw");
   coinSound();if(navigator.vibrate)navigator.vibrate([20,40,20]);
-  await recordLedger(n,-saisenAmount,"SAISEN|"+saisenAmount);
-  casinoNet[n]=(casinoNet[n]||0)-saisenAmount;
-  shrineSpent[n]=(shrineSpent[n]||0)+saisenAmount;
+  if(!TEST_MODE){
+    await recordLedger(n,-saisenAmount,"SAISEN|"+saisenAmount);
+    casinoNet[n]=(casinoNet[n]||0)-saisenAmount;
+    shrineSpent[n]=(shrineSpent[n]||0)+saisenAmount;
+  }
   setTimeout(()=>{coin.style.display="none";},900);
   bellSound();mikoBow();
-  msg.textContent=saisenAmount.toLocaleString()+"タノのお賽銭、ありがとうございます。巫女さんがお辞儀しています。";
+  msg.textContent=(TEST_MODE?"（テスト）":"")+saisenAmount.toLocaleString()+"タノのお賽銭、ありがとうございます。巫女さんがお辞儀しています。";
   showBalance();
   saisenBusy=false;$("saisen-btn").disabled=false;
 };
@@ -929,21 +969,27 @@ $("worship-btn").onclick=()=>{
 renderWorship();
 
 // === みくじ棚・記録表示 ===
+let pendingReveal=null; // {no,fortune,name} 開封待ち（運勢を先に見せない）
 function renderShrine(){
   const shelf=$("shelf");shelf.innerHTML="";
-  let remaining=0,statueLeft=0;
+  let remaining=0,tanoLeft=0;
   for(let no=1;no<=OMIKUJI_TOTAL;no++){
     const i=document.createElement("i");i.textContent=no;i.id="shelf-"+no;
     if(drawn[no]){i.className="gone";i.title=no+"番は欠番（"+drawn[no].name+"さん）";}
-    else{remaining++;if(FORTUNE_SCORE[FORTUNE_OF[no-1]]>=5)statueLeft++;}
+    else{remaining++;if(FORTUNE_OF[no-1]==="タノ吉")tanoLeft++;}
     shelf.appendChild(i);
   }
-  $("remaining").innerHTML="残り <b>"+remaining+"</b> 本 ／ 引かれた "+(OMIKUJI_TOTAL-remaining)+" 本（欠番） ／ 銅像チャンス（タノ吉・大タノ吉）残り <b>"+statueLeft+"</b> 本";
+  const statueMax=tanoLeft+(remaining>tanoLeft?1:0); // タノ吉＋ラストワン（大タノ吉）
+  const [ey,em]=EDITION.split("-");
+  $("remaining").innerHTML=ey+"年"+(+em)+"月号：残り <b>"+remaining+"</b> 本 ／ 引かれた "+(OMIKUJI_TOTAL-remaining)+" 本（欠番） ／ 銅像チャンス（タノ吉＋ラストワンの大タノ吉）最大 <b>"+statueMax+"</b> 本";
   const n=sel.value;
+  const label=r=>(pendingReveal&&r.no===pendingReveal.no&&r.edition===EDITION&&r.name===pendingReveal.name)
+    ?"第"+r.no+"番 <b>開封待ち</b>"
+    :"第"+r.no+"番 <b>"+r.fortune+"</b>"+(FORTUNE_SCORE[r.fortune]>=3?"（狐の銅像がタノルームに届いています）":"");
   const mine=drawRows.filter(r=>r.name===n);
-  $("my-hist").innerHTML=mine.length?mine.map(r=>"第"+r.no+"番 <b>"+r.fortune+"</b>"+(FORTUNE_SCORE[r.fortune]>=5?"（銅像がタノルームに届いています）":"")).join("<br>"):"まだ引いていません。";
+  $("my-hist").innerHTML=mine.length?mine.map(label).join("<br>"):"まだ引いていません。";
   const recent=drawRows.slice(-10).reverse();
-  $("recent").innerHTML=recent.length?recent.map(r=>r.name+"さん 第"+r.no+"番 <b>"+r.fortune+"</b>").join("<br>"):"まだ誰も引いていません。最初の一本をどうぞ。";
+  $("recent").innerHTML=recent.length?recent.map(r=>r.name+"さん "+label(r)).join("<br>"):"まだ誰も引いていません。最初の一本をどうぞ。";
 }
 
 // === みくじを引く ===
@@ -954,7 +1000,9 @@ function setShake(p){
   $("cylinder").classList.toggle("shaking",shakePower>0&&shakePower<100);
 }
 function addShake(amount){
-  if(drawing)return;
+  if(drawing||pendingReveal)return;
+  if(!omikujiUnlocked()){$("draw-msg").textContent="タノ神籤は2027年1月1日解禁です";return;}
+  if(!TEST_MODE&&!/^\d{4}$/.test($("pin").value.trim())){$("draw-msg").textContent="先にPIN（4桁）を入れてね";return;}
   if(shakePower===0)rattleSound();
   setShake(shakePower+amount);
   if(navigator.vibrate)navigator.vibrate(15);
@@ -966,40 +1014,74 @@ $("draw-btn").onclick=()=>{ // ボタンは一気に振る
   if(drawing)return;
   let p=0;const iv=setInterval(()=>{p+=16;addShake(16);if(p>=112||drawing)clearInterval(iv);},110);
 };
-(()=>{ // 筒のスワイプ／長押し
-  const cyl=$("cylinder");let lastX=null,holdIv=null;
-  cyl.addEventListener("pointerdown",e=>{lastX=e.clientX;cyl.setPointerCapture(e.pointerId);
-    holdIv=setInterval(()=>addShake(7),120);});
-  cyl.addEventListener("pointermove",e=>{if(lastX===null)return;
-    const dx=Math.abs(e.clientX-lastX);if(dx>14){addShake(Math.min(22,dx*0.45));rattleSound();lastX=e.clientX;}});
-  const end=()=>{lastX=null;clearInterval(holdIv);};
+(()=>{ // 筒を掴んでパンする（PCはカーソル、スマホは指）。振る速さでゲージが溜まる
+  const cyl=$("cylinder");let last=null,holdIv=null;
+  cyl.addEventListener("pointerdown",e=>{last={x:e.clientX,y:e.clientY,t:performance.now()};
+    cyl.setPointerCapture(e.pointerId);cyl.style.cursor="grabbing";
+    holdIv=setInterval(()=>addShake(5),140);});
+  cyl.addEventListener("pointermove",e=>{if(!last)return;
+    const dx=e.clientX-last.x,dy=e.clientY-last.y,dist=Math.hypot(dx,dy);
+    cyl.style.transform="translate("+Math.max(-46,Math.min(46,dx*0.55))+"px,"+Math.max(-18,Math.min(18,dy*0.3))+"px) rotate("+Math.max(-16,Math.min(16,dx*0.22))+"deg)";
+    if(dist>16){addShake(Math.min(26,dist*0.55));rattleSound();last={x:e.clientX,y:e.clientY,t:performance.now()};}});
+  const end=()=>{last=null;clearInterval(holdIv);cyl.style.cursor="grab";
+    cyl.style.transition="transform .35s ease";cyl.style.transform="";
+    setTimeout(()=>cyl.style.transition="",380);};
   cyl.addEventListener("pointerup",end);cyl.addEventListener("pointercancel",end);
 })();
+// スマホ本体を振る（DeviceMotion。iOSは許可ボタンが必要）
+let motionOn=false,lastAcc=null;
+$("motion-btn").onclick=async()=>{
+  if(!omikujiUnlocked()){$("draw-msg").textContent="タノ神籤は2027年1月1日解禁です";return;}
+  try{
+    if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function"){
+      const r=await DeviceMotionEvent.requestPermission();
+      if(r!=="granted"){$("draw-msg").textContent="振る許可がありませんでした。筒を掴んで振ってね";return;}
+    }
+  }catch(e){}
+  if(motionOn){$("draw-msg").textContent="スマホを振ると引けます";return;}
+  motionOn=true;
+  $("motion-btn").textContent="📱 スマホを振ってね（受付中）";
+  $("draw-msg").textContent="スマホを振ると、みくじ筒が振れます";
+  window.addEventListener("devicemotion",e=>{
+    const a=e.accelerationIncludingGravity;if(!a||a.x===null)return;
+    if(lastAcc){
+      const d=Math.abs(a.x-lastAcc.x)+Math.abs(a.y-lastAcc.y)+Math.abs(a.z-lastAcc.z);
+      if(d>14)addShake(Math.min(30,d*0.9));
+    }
+    lastAcc={x:a.x,y:a.y,z:a.z};
+  });
+};
 
 async function drawOmikuji(){
-  if(drawing)return;
+  if(drawing||pendingReveal)return;
   const n=sel.value,msg=$("draw-msg");
-  const err=await verifyPin(n);
-  if(err){msg.textContent=err+"（PINを入れてから振ってね）";setShake(0);return;}
-  if(OMIKUJI_PRICE>balanceOf(n)){msg.textContent="残高が足りません（1回300タノ）";setShake(0);return;}
+  if(!omikujiUnlocked()){msg.textContent="タノ神籤は2027年1月1日解禁です";setShake(0);return;}
+  if(!TEST_MODE){
+    const err=await verifyPin(n);
+    if(err){msg.textContent=err+"（PINを入れてから振ってね）";setShake(0);return;}
+    if(OMIKUJI_PRICE>balanceOf(n)){msg.textContent="残高が足りません（1回300タノ）";setShake(0);return;}
+  }
   drawing=true;$("draw-btn").disabled=true;
-  $("result").classList.remove("show");
+  $("result").classList.remove("show");$("result-closed").classList.remove("show");
   msg.textContent="みくじを引いています…";
   rattleSound();if(navigator.vibrate)navigator.vibrate([40,60,40,60,80]);
-  // 直前に台帳を取り直して欠番を最新化（同時引きの衝突を減らす）
-  try{await fetchLedger();}catch(e){}
+  if(!TEST_MODE){try{await fetchLedger();}catch(e){}} // 欠番を最新化（同時引きの衝突を減らす）
   const remaining=[];
   for(let no=1;no<=OMIKUJI_TOTAL;no++)if(!drawn[no])remaining.push(no);
-  if(!remaining.length){msg.textContent="みくじは全部引かれました。完売御礼！";drawing=false;$("draw-btn").disabled=false;setShake(0);renderShrine();return;}
-  if(OMIKUJI_PRICE>balanceOf(n)){msg.textContent="残高が足りません（1回300タノ）";drawing=false;$("draw-btn").disabled=false;setShake(0);return;}
+  if(!remaining.length){msg.textContent="今月のみくじは全部引かれました。完売御礼！来月1日に全番号が復活します。";drawing=false;$("draw-btn").disabled=false;setShake(0);renderShrine();return;}
+  if(!TEST_MODE&&OMIKUJI_PRICE>balanceOf(n)){msg.textContent="残高が足りません（1回300タノ）";drawing=false;$("draw-btn").disabled=false;setShake(0);return;}
   const no=remaining[Math.floor(Math.random()*remaining.length)];
-  const fortune=FORTUNE_OF[no-1];
-  await recordLedger(n,-OMIKUJI_PRICE,"OMIKUJI|"+no+"|"+fortune);
-  casinoNet[n]=(casinoNet[n]||0)-OMIKUJI_PRICE;
-  shrineSpent[n]=(shrineSpent[n]||0)+OMIKUJI_PRICE;
+  const isLastOne=remaining.length===1;
+  const fortune=isLastOne?"大タノ吉":FORTUNE_OF[no-1]; // 最後の1本はラストワン賞
+  if(!TEST_MODE){
+    await recordLedger(n,-OMIKUJI_PRICE,"OMIKUJI|"+EDITION+"|"+no+"|"+fortune);
+    casinoNet[n]=(casinoNet[n]||0)-OMIKUJI_PRICE;
+    shrineSpent[n]=(shrineSpent[n]||0)+OMIKUJI_PRICE;
+  }
   drawn[no]={name:n,fortune,t:new Date()};
-  drawRows.push({t:new Date(),name:n,no,fortune});
-  // 番号棒が飛び出す → 棚が光る → 紙が開く
+  drawRows.push({t:new Date(),name:n,no,fortune,edition:EDITION});
+  pendingReveal={no,fortune,name:n,isLastOne};
+  // 番号棒が飛び出す → 棚が光る → 閉じた御神籤が出る（タップで開く）
   $("stick-no").textContent=no;
   $("stick").style.transform="translateY(-34px)";
   tone(880,0.3,"triangle",0.2,0);tone(1175,0.4,"triangle",0.2,0.12);
@@ -1008,28 +1090,74 @@ async function drawOmikuji(){
   const cell=$("shelf-"+no);
   if(cell){cell.classList.add("hit");cell.scrollIntoView({behavior:"smooth",block:"center"});}
   setTimeout(()=>{
-    const txt=omikujiText(no);
-    $("r-no").textContent="タノ神社 御神籤 第"+no+"番";
-    const f=$("r-fortune");f.textContent=fortune;f.className="fortune"+(txt.score>=5?" tano":"");
-    $("r-poem").textContent=txt.poem;
-    $("r-table").innerHTML=txt.items.map(([k,v])=>"<tr><td>"+k+"</td><td>"+v+"</td></tr>").join("");
-    const sn=$("statue-note");
-    if(txt.score>=5){
-      sn.innerHTML=(fortune==="大タノ吉"?"大タノ吉！二百本に二つだけの特別な運です。":"タノ吉！")+
-        "<br>銅像があなたのタノルームに届きました。部屋を見に行ってみよう。"+
-        '<br><a href="./room.html?name='+encodeURIComponent(n)+'" style="color:#ffe9a8;text-decoration:underline">タノルームへ →</a>';
-      sn.classList.add("show");fanfareSound();
-      if(window.celebrate)celebrate(5000);
-    }else sn.classList.remove("show");
     paperSound();mikoBow();
-    $("result").classList.add("show");
-    $("result").scrollIntoView({behavior:"smooth",block:"center"});
-    msg.textContent=fortune+"でした。"+(txt.score>=5?"おめでとうございます！":"");
+    $("result-closed").classList.add("show");
+    $("result-closed").scrollIntoView({behavior:"smooth",block:"center"});
+    msg.textContent="第"+no+"番の御神籤です。紙をタップして開こう。";
     showBalance();
     setTimeout(()=>{$("stick").style.transform="";$("stick-no").textContent="";},1600);
-    drawing=false;$("draw-btn").disabled=false;setShake(0);
+    drawing=false;setShake(0);
   },1100);
 }
+// 閉じた御神籤をタップして開封
+$("result-closed").onclick=()=>{
+  if(!pendingReveal)return;
+  const {no,fortune,name,isLastOne}=pendingReveal;
+  const txt=omikujiText(no,fortune);
+  const [ey,em]=EDITION.split("-");
+  $("r-no").textContent="タノ神社 御神籤 "+ey+"年"+(+em)+"月号 第"+no+"番";
+  const f=$("r-fortune");f.textContent=fortune;f.className="fortune"+(txt.score>=3?" tano":"");
+  $("r-poem").textContent=txt.poem;
+  $("r-table").innerHTML=txt.items.map(([k,v])=>"<tr><td>"+k+"</td><td>"+v+"</td></tr>").join("");
+  const sn=$("statue-note");
+  if(txt.score>=3){
+    sn.innerHTML=(fortune==="大タノ吉"?"大タノ吉！最後の1本、ラストワン賞です。":"タノ吉！")+
+      '<img src="./shrine-statue.jpg" alt="赤い前掛けの狐の銅像">'+
+      (TEST_MODE?"（テスト）狐の銅像がタノルームに届く演出です。記録はされません。":"赤い前掛けの狐の銅像があなたのタノルームに届きました。部屋を見に行ってみよう。")+
+      (TEST_MODE?"":'<br><a href="./room.html?name='+encodeURIComponent(name)+'" style="color:#ffe9a8;text-decoration:underline">タノルームへ →</a>');
+    sn.classList.add("show");fanfareSound();
+    if(window.celebrate)celebrate(5000);
+  }else sn.classList.remove("show");
+  paperSound();mikoBow();
+  $("result-closed").classList.remove("show");
+  $("result").classList.add("show");
+  $("result").scrollIntoView({behavior:"smooth",block:"center"});
+  $("draw-msg").textContent=fortune+"でした。"+(txt.score>=3?"おめでとうございます！":"");
+  pendingReveal=null;
+  $("draw-btn").disabled=false;
+  renderShrine();
+};
+
+// === 拝殿／授与所の表示と解禁ロック ===
+function renderPlace(){
+  const locked=!omikujiUnlocked();
+  $("haiden").style.display=PLACE==="haiden"?"":"none";
+  $("juyosho").style.display=PLACE==="juyosho"?"":"none";
+  $("nav-haiden").classList.toggle("on",PLACE==="haiden");
+  $("nav-juyosho").classList.toggle("on",PLACE==="juyosho");
+  $("nav-juyosho").classList.toggle("locked",locked);
+  $("nav-juyosho-sub").textContent=locked?"タノ神籤は1月1日解禁":"タノ神籤はこちら";
+  if(TEST_MODE){$("test-banner").style.display="block";
+    $("nav-haiden").href="./shrine.html?place=haiden&test=1";
+    $("nav-juyosho").href="./shrine.html?place=juyosho&test=1";}
+  const [ey,em]=EDITION.split("-");
+  $("sub").innerHTML=PLACE==="haiden"
+    ?"拝殿。鐘を鳴らして、お賽銭を入れて、二礼二拍手一礼。"+(locked?"<br>タノ神籤は2027年1月1日解禁です。":"")
+    :"授与所。タノ神籤は1回300タノ、"+ey+"年"+(+em)+"月号は全100本。<br>引かれた番号は欠番になり、毎月1日に全番号が復活します。最後の1本は大タノ吉です。";
+  $("lock-panel").style.display=locked?"block":"none";
+  $("omikuji-card").classList.toggle("locked-area",locked);
+  document.querySelectorAll("#juyosho .card").forEach(c=>{if(c.id!=="omikuji-card")c.classList.toggle("locked-area",locked);});
+  $("draw-btn").disabled=locked;
+  $("draw-btn").textContent=locked?"タノ神籤は1月1日解禁":(TEST_MODE?"みくじを振る（テスト）":"みくじを振る（300タノ）");
+  $("motion-btn").disabled=locked;
+}
+function tickLock(){
+  if(omikujiUnlocked()){renderPlace();return;}
+  const ms=UNLOCK_AT-new Date();
+  const d=Math.floor(ms/86400000),h=Math.floor(ms/3600000)%24,m=Math.floor(ms/60000)%60,sec=Math.floor(ms/1000)%60;
+  $("lock-count").textContent=(d>0?d+"日 ":"")+String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0");
+}
+renderPlace();tickLock();setInterval(tickLock,1000);
 
 // 雪
 (()=>{const scene=$("scene");
