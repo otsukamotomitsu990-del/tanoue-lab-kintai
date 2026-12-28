@@ -175,22 +175,6 @@ button{font-family:inherit;cursor:pointer}
 <div class="note" id="saisen-msg" style="text-align:center;margin-top:8px"></div>
 </div>
 
-<div class="card">
-<h2>二礼二拍手一礼</h2>
-<div class="steps" id="worship-steps"><span>礼</span><span>礼</span><span>拍手</span><span>拍手</span><span>礼</span></div>
-<div id="worship-stage">
-<svg width="130" height="118" viewBox="0 0 130 118" aria-hidden="true"><g id="worshipper">
-  <circle cx="65" cy="26" r="15" fill="#2b2118"/>
-  <path d="M40 108 L48 48 Q65 38 82 48 L90 108 Z" fill="#33506b"/>
-  <path d="M48 52 Q36 74 52 88" stroke="#33506b" stroke-width="12" fill="none" stroke-linecap="round"/>
-  <path d="M82 52 Q94 74 78 88" stroke="#33506b" stroke-width="12" fill="none" stroke-linecap="round"/>
-  <circle class="hand hand-l" cx="54" cy="89" r="7" fill="#f2c9a4"/>
-  <circle class="hand hand-r" cx="76" cy="89" r="7" fill="#f2c9a4"/>
-</g></svg>
-</div>
-<div id="worship-msg">ボタンをタップして参拝しよう</div>
-<button class="btn" id="worship-btn">一礼する</button>
-</div>
 </section>
 
 <section id="juyosho">
@@ -274,7 +258,7 @@ button{font-family:inherit;cursor:pointer}
 <input name="entry.1868926729" id="bfname"><input name="entry.1626875731" id="bfnet"><input name="entry.1570598213" id="bfdesc"></form>
 <iframe name="frame" id="frame" hidden></iframe>
 <script>
-const APP_VERSION="2026-12-29-0502";
+const APP_VERSION="2026-12-29-0508";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 checkVersion();setInterval(checkVersion,60000);
 
@@ -964,27 +948,6 @@ $("saisen-btn").onclick=async()=>{
   showBalance();
   saisenBusy=false;$("saisen-btn").disabled=false;
 };
-
-// === 二礼二拍手一礼 ===
-const WORSHIP=[["bow","一礼する","深く一礼…"],["bow","もう一礼する","二礼目…"],["clap","拍手する","パン！"],["clap","もう一度拍手する","パン！"],["bow","最後に一礼する","一礼して、参拝完了"]];
-let worshipStep=0;
-function renderWorship(){
-  [...$("worship-steps").children].forEach((s,i)=>{
-    s.className=i<worshipStep?"done":(i===worshipStep?"now":"");});
-  $("worship-btn").textContent=worshipStep>=WORSHIP.length?"もう一度参拝する":WORSHIP[worshipStep][1];
-}
-$("worship-btn").onclick=()=>{
-  if(worshipStep>=WORSHIP.length){worshipStep=0;$("worship-msg").textContent="ボタンをタップして参拝しよう";renderWorship();return;}
-  const [kind,,label]=WORSHIP[worshipStep];
-  const w=$("worshipper");
-  if(kind==="bow"){w.classList.add("bow");tone(392,0.4,"sine",0.08,0);setTimeout(()=>w.classList.remove("bow"),750);}
-  else{w.classList.add("clap");clapSound();if(navigator.vibrate)navigator.vibrate(25);setTimeout(()=>w.classList.remove("clap"),320);}
-  worshipStep++;
-  $("worship-msg").textContent=worshipStep>=WORSHIP.length?"二礼二拍手一礼、参拝完了。良い一年になりますように。":label;
-  if(worshipStep>=WORSHIP.length){bellSound();mikoBow();}
-  renderWorship();
-};
-renderWorship();
 
 // === みくじ棚・記録表示 ===
 let pendingReveal=null; // {no,fortune,name} 開封待ち（運勢を先に見せない）
