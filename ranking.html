@@ -276,6 +276,28 @@ body.xmas #xmas-banner span{display:block;font-size:13px;font-weight:700;color:#
   </section>
 
   <section class="facility">
+    <div class="facility-head" data-facility="facility-shrine" role="button" tabindex="0" title="タップで開く" style="cursor:pointer;background:linear-gradient(90deg,rgba(46,16,12,.94) 0%,rgba(90,26,18,.82) 45%,rgba(140,44,32,.55) 100%);border-radius:12px;padding:18px 14px;margin:-6px -6px 14px">
+    <h2 style="color:#ffe9b8">タノ神社 <span style="background:#e63946;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;vertical-align:3px">NEW</span></h2>
+    <p class="cap" style="color:#f3ddc4;margin:0">初詣イベント。タノみくじ全200本、タノ吉で銅像が部屋に届きます</p>
+    <div class="facility-arrow" id="facility-shrine-arrow">▼</div>
+    </div>
+    <div class="facility-body" id="facility-shrine" style="display:none">
+    <p class="cap" id="shrine-remaining" style="margin:0 0 10px">みくじの残りを確認中…</p>
+    <a href="./shrine.html" style="display:block;text-align:center;background:linear-gradient(135deg,#b5342a,#7e2019);color:#ffe9b8;border:1px solid #c9a227;border-radius:12px;padding:16px;font-weight:900;font-size:17px;text-decoration:none">タノ神社へ初詣に行く →</a>
+    <p class="cap" style="margin-top:10px">お賽銭と二礼二拍手一礼もできます。みくじは1回300タノ、何回でも引けますが、引かれた番号は欠番になります。</p>
+    </div>
+    <script>
+    (function(){var el=document.getElementById("shrine-remaining");if(!el)return;
+    fetch("https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591&t="+Date.now())
+    .then(function(r){return r.text();}).then(function(csv){
+      var seen={},drawn=0;
+      csv.split(/\r?\n/).forEach(function(l){var m=l.match(/OMIKUJI\|(\d+)\|/);if(m&&!seen[m[1]]){seen[m[1]]=1;drawn++;}});
+      el.textContent="タノみくじ残り "+Math.max(0,200-drawn)+" 本（引かれた "+drawn+" 本は欠番）";
+    }).catch(function(){el.textContent="タノみくじ全200本";});})();
+    </script>
+  </section>
+
+  <section class="facility">
     <div class="facility-head" data-facility="facility-casino" role="button" tabindex="0" title="タップで開く" id="casinoCityHead" style="cursor:pointer;background:linear-gradient(90deg,rgba(10,16,28,.88) 0%,rgba(10,16,28,.65) 38%,rgba(10,16,28,.15) 70%,rgba(10,16,28,0) 100%),url('./casino-city.jpg') center/cover;border-radius:12px;padding:18px 14px;margin:-6px -6px 14px">
     <h2 style="color:#e8c96a">🎰 タノカジノシティ</h2>
     <p class="cap" style="color:#e6ddc4;margin:0">タノを賭けて遊べます</p>
@@ -357,7 +379,7 @@ body.xmas #xmas-banner span{display:block;font-size:13px;font-weight:700;color:#
 <iframe name="zemiFrame" id="zemiFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <iframe name="proxyFrame" title="" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script>
-const APP_VERSION="2026-12-28-0942";
+const APP_VERSION="2026-12-29-0106";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 setTimeout(checkVersion,3000);setInterval(checkVersion,60000);
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
@@ -838,7 +860,7 @@ async function load() {
       (await cr.text()).trim().split(/\r?\n/).slice(1).forEach(line => {
         const c = line.split(",").map(x => x.replace(/^"|"$/g, "").trim());
         if (c[1] && (c[3] || "").startsWith("BANK|")) bankRows.push({t:parseTime(c[0]),name:c[1],net:+c[2]||0,desc:c[3]||""});
-        else if (c[1]) { const amt=(+c[2] || 0) + keibaPayout(c[3] || ""); casinoNet[c[1]] = (casinoNet[c[1]] || 0) + amt; if ((c[3] || "").startsWith("TAX|")) taxPaid[c[1]] = (taxPaid[c[1]] || 0) - amt; else casinoOnlyNet[c[1]] = (casinoOnlyNet[c[1]] || 0) + amt; const lt=parseTime(c[0]); if(lt){const dk=lt.getFullYear()+"/"+(lt.getMonth()+1)+"/"+lt.getDate(); (casinoByDay[c[1]]=casinoByDay[c[1]]||{})[dk]=((casinoByDay[c[1]]||{})[dk]||0)+amt;const hk=Math.floor(lt.getTime()/3600000);(casinoByHour[c[1]]=casinoByHour[c[1]]||{})[hk]=((casinoByHour[c[1]]||{})[hk]||0)+amt;} }
+        else if (c[1]) { const amt=(+c[2] || 0) + keibaPayout(c[3] || ""); casinoNet[c[1]] = (casinoNet[c[1]] || 0) + amt; if ((c[3] || "").startsWith("TAX|")) taxPaid[c[1]] = (taxPaid[c[1]] || 0) - amt; else if (!((c[3]||"").startsWith("OMIKUJI|")||(c[3]||"").startsWith("SAISEN|"))) casinoOnlyNet[c[1]] = (casinoOnlyNet[c[1]] || 0) + amt; const lt=parseTime(c[0]); if(lt){const dk=lt.getFullYear()+"/"+(lt.getMonth()+1)+"/"+lt.getDate(); (casinoByDay[c[1]]=casinoByDay[c[1]]||{})[dk]=((casinoByDay[c[1]]||{})[dk]||0)+amt;const hk=Math.floor(lt.getTime()/3600000);(casinoByHour[c[1]]=casinoByHour[c[1]]||{})[hk]=((casinoByHour[c[1]]||{})[hk]||0)+amt;} }
         if (c[1] && (c[3] || "").startsWith("DAYCARE|")) (daycareDays[c[1]] = daycareDays[c[1]] || new Set()).add(c[3].split("|")[1]);
       });
     } catch (e) {}
@@ -858,7 +880,7 @@ async function load() {
       (await cr.text()).trim().split(/\r?\n/).slice(1).forEach(line => {
         const c = line.split(",").map(x => x.replace(/^"|"$/g, "").trim());
         if (c[1] && (c[3] || "").startsWith("BANK|")) bankRows.push({t:parseTime(c[0]),name:c[1],net:+c[2]||0,desc:c[3]||""});
-        else if (c[1]) { const amt=(+c[2] || 0) + keibaPayout(c[3] || ""); casinoNet[c[1]] = (casinoNet[c[1]] || 0) + amt; if ((c[3] || "").startsWith("TAX|")) taxPaid[c[1]] = (taxPaid[c[1]] || 0) - amt; else casinoOnlyNet[c[1]] = (casinoOnlyNet[c[1]] || 0) + amt; const lt=parseTime(c[0]); if(lt){const dk=lt.getFullYear()+"/"+(lt.getMonth()+1)+"/"+lt.getDate(); (casinoByDay[c[1]]=casinoByDay[c[1]]||{})[dk]=((casinoByDay[c[1]]||{})[dk]||0)+amt;const hk=Math.floor(lt.getTime()/3600000);(casinoByHour[c[1]]=casinoByHour[c[1]]||{})[hk]=((casinoByHour[c[1]]||{})[hk]||0)+amt;} }
+        else if (c[1]) { const amt=(+c[2] || 0) + keibaPayout(c[3] || ""); casinoNet[c[1]] = (casinoNet[c[1]] || 0) + amt; if ((c[3] || "").startsWith("TAX|")) taxPaid[c[1]] = (taxPaid[c[1]] || 0) - amt; else if (!((c[3]||"").startsWith("OMIKUJI|")||(c[3]||"").startsWith("SAISEN|"))) casinoOnlyNet[c[1]] = (casinoOnlyNet[c[1]] || 0) + amt; const lt=parseTime(c[0]); if(lt){const dk=lt.getFullYear()+"/"+(lt.getMonth()+1)+"/"+lt.getDate(); (casinoByDay[c[1]]=casinoByDay[c[1]]||{})[dk]=((casinoByDay[c[1]]||{})[dk]||0)+amt;const hk=Math.floor(lt.getTime()/3600000);(casinoByHour[c[1]]=casinoByHour[c[1]]||{})[hk]=((casinoByHour[c[1]]||{})[hk]||0)+amt;} }
         if (c[1] && (c[3] || "").startsWith("DAYCARE|")) (daycareDays[c[1]] = daycareDays[c[1]] || new Set()).add(c[3].split("|")[1]);
       });
     } catch (e) {}

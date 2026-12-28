@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="ja"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>タノ神社 | 田上研究室</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#b5342a;--darkred:#7e2019;--gold:#c9a227;--paper:#fff8ea;--ink:#2b2118}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#1c2b3a 0,#2e4256 220px,#e8dfc9 221px,#f3ecd9 100%);color:var(--ink);font-family:'Zen Kaku Gothic New',sans-serif}
+main{max-width:600px;margin:0 auto;padding:18px 14px 70px}
+a{color:#f0dfae;text-decoration:none;font-size:13px;font-weight:700}
+h1{font-family:'Shippori Mincho',serif;color:#fff8ea;text-align:center;letter-spacing:.35em;text-indent:.35em;font-size:34px;margin:14px 0 2px;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.sub{color:#d8e2ea;text-align:center;font-size:12.5px;margin:0 0 14px;line-height:1.7}
+.scene{position:relative;background:linear-gradient(180deg,#24384c,#3c5a72 55%,#d9cfb2 56%,#e6dbc0);border:2px solid #8a6d3b;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(30,20,5,.35)}
+.scene svg{display:block;width:100%;height:auto}
+#bell{cursor:pointer;transform-origin:300px 118px}
+#bell.swing{animation:bellswing 1.6s ease-in-out}
+@keyframes bellswing{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}35%{transform:rotate(-11deg)}55%{transform:rotate(7deg)}75%{transform:rotate(-4deg)}}
+.lantern{transform-origin:top center;animation:sway 3.4s ease-in-out infinite alternate}
+.lantern.r{animation-delay:-1.7s}
+@keyframes sway{from{transform:rotate(2.5deg)}to{transform:rotate(-2.5deg)}}
+#miko{animation:mikobob 2.6s ease-in-out infinite}
+@keyframes mikobob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+#miko-arm{transform-origin:452px 262px;animation:wave 2.6s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}}
+#miko.bow{animation:mikobow 1.2s ease-in-out}
+@keyframes mikobow{0%,100%{transform:rotate(0)}40%,60%{transform:rotate(7deg) translateY(4px)}}
+.eye{transform-origin:center;animation:blink 4.2s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.snow{position:absolute;top:-8px;border-radius:50%;background:#fff;opacity:.85;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(430px) translateX(24px)}}
+#coin{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a8,#e8c96a 60%,#b8912f);border:2px solid #8a6d1f;color:#7a5c10;font-weight:900;font-size:15px;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:5}
+#coin.throw{animation:cointoss .85s ease-in forwards}
+@keyframes cointoss{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}55%{transform:translate(var(--dx),-90px) rotate(300deg) scale(.92);opacity:1}100%{transform:translate(var(--dx2),var(--dy)) rotate(560deg) scale(.55);opacity:0}}
+.card{background:var(--paper);border:1px solid #d8c69a;border-radius:18px;padding:16px;margin-top:14px;box-shadow:0 4px 14px rgba(80,60,20,.12)}
+.card h2{font-family:'Shippori Mincho',serif;margin:0 0 4px;font-size:19px;letter-spacing:.12em;color:var(--darkred)}
+.note{font-size:12px;color:#7a6a4d;line-height:1.7}
+select,input{width:100%;border:1px solid #cbb98d;border-radius:12px;padding:12px;font-size:15px;font-family:inherit;background:#fffdf6;margin-top:6px}
+label{font-size:13px;font-weight:700}
+button{font-family:inherit;cursor:pointer}
+.btn{width:100%;margin-top:12px;background:var(--red);color:#fff;border:0;border-radius:12px;padding:15px;font-weight:900;font-size:16px;box-shadow:0 4px 0 var(--darkred)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--darkred)}
+.btn:disabled{opacity:.45;box-shadow:none}
+.btn.gold{background:var(--gold);color:#3a2c08;box-shadow:0 4px 0 #8a6d1f}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chips button{flex:1;min-width:62px;padding:11px 4px;border-radius:999px;border:1.5px solid #cbb98d;background:#fffdf6;font-weight:900;font-size:14px}
+.chips button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.steps{display:flex;gap:6px;margin:12px 0 4px}
+.steps span{flex:1;text-align:center;font-size:11.5px;font-weight:900;padding:8px 2px;border-radius:999px;background:#efe4c8;color:#8a7648}
+.steps span.done{background:#7a9a5b;color:#fff}
+.steps span.now{background:var(--red);color:#fff}
+#worship-stage{text-align:center;padding:6px 0 0}
+#worshipper{transition:transform .45s ease;transform-origin:50% 92%}
+#worshipper.bow{transform:rotateX(38deg) translateY(10px)}
+#worshipper .hand{transition:transform .18s ease}
+#worshipper.clap .hand-l{transform:translateX(13px)}
+#worshipper.clap .hand-r{transform:translateX(-13px)}
+#worship-msg{font-weight:900;min-height:1.5em;text-align:center}
+.omikuji-wrap{text-align:center}
+#cylinder{width:150px;margin:8px auto 2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#cylinder.shaking{animation:shake .09s linear infinite}
+@keyframes shake{0%{transform:rotate(-7deg) translateX(-3px)}50%{transform:rotate(7deg) translateX(3px)}100%{transform:rotate(-7deg) translateX(-3px)}}
+#stick{transition:transform .5s ease}
+#shake-meter{height:10px;background:#efe4c8;border-radius:999px;overflow:hidden;margin:10px 6px 2px}
+#shake-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:999px;transition:width .15s}
+#draw-msg{font-weight:900;min-height:1.5em;text-align:center;margin-top:8px}
+.shelf{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin-top:10px}
+.shelf i{font-style:normal;font-size:8.5px;text-align:center;padding:4px 0;border-radius:3px;background:#f3e3ba;color:#7a5c10;font-weight:700;border:1px solid #ddc88f}
+.shelf i.gone{background:#4a4038;color:#9a8d7a;border-color:#4a4038;text-decoration:line-through}
+.shelf i.hit{background:var(--red);color:#fff;border-color:var(--darkred);animation:pulse .6s ease-in-out 4}
+@keyframes pulse{50%{transform:scale(1.45)}}
+#result{display:none;background:linear-gradient(180deg,#fffdf4,#fdf3d8);border:2px solid var(--gold);border-radius:6px;padding:20px 18px;margin-top:14px;text-align:center;box-shadow:0 8px 24px rgba(80,60,20,.25);position:relative}
+#result.show{display:block;animation:unfold .7s ease}
+@keyframes unfold{from{transform:scaleY(.15);opacity:0}to{transform:scaleY(1);opacity:1}}
+#result .no{font-size:12px;letter-spacing:.3em;color:#8a7648;font-weight:900}
+#result .fortune{font-family:'Shippori Mincho',serif;font-size:52px;font-weight:800;color:var(--red);letter-spacing:.14em;text-indent:.14em;line-height:1.25}
+#result .fortune.tano{color:#8a6d1f;text-shadow:0 0 18px rgba(232,201,106,.8)}
+#result .poem{font-family:'Shippori Mincho',serif;font-size:15.5px;line-height:2;margin:8px 0}
+#result table{width:100%;border-collapse:collapse;font-size:13.5px;text-align:left}
+#result td{padding:7px 6px;border-top:1px solid #e6d6ab;line-height:1.6}
+#result td:first-child{font-weight:900;color:var(--darkred);white-space:nowrap;width:74px}
+#statue-note{display:none;margin-top:12px;background:#3a2c08;color:#ffe9a8;border-radius:12px;padding:13px;font-weight:900;line-height:1.7}
+#statue-note.show{display:block}
+.hist{font-size:13px;line-height:1.9}
+.hist b{color:var(--darkred)}
+#cf-overlay{position:fixed;inset:0;background:rgba(20,14,5,.55);display:none;align-items:flex-end;justify-content:center;z-index:200}
+#cf-box{background:#fff;color:var(--ink);border-radius:20px 20px 0 0;padding:24px;width:100%;max-width:480px;text-align:center}
+#cf-title{font-size:15px;color:#666}#cf-amt{font-size:38px;font-weight:900;margin:8px 0}
+#cf-go{width:100%;background:#e8c96a;color:#3a2c08;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:900;margin-top:14px}
+#cf-cancel{width:100%;background:#eee;color:#333;border:0;border-radius:12px;padding:13px;font-size:15px;margin-top:8px}
+@media(max-width:480px){.shelf{grid-template-columns:repeat(10,1fr)}h1{font-size:28px}}
+</style></head><body><main>
+<a href="./ranking.html">← ランキングに戻る</a>
+<h1>タノ神社</h1>
+<p class="sub">初詣イベント開催中。鐘を鳴らして、お賽銭を入れて、二礼二拍手一礼。<br>タノみくじは1回300タノ、全200本。引かれた番号は欠番になります。</p>
+
+<div class="scene" id="scene">
+<svg viewBox="0 0 600 400" role="img" aria-label="タノ神社の拝殿">
+  <rect x="0" y="0" width="600" height="400" fill="none"/>
+  <circle cx="520" cy="52" r="26" fill="#f6ead0" opacity=".9"/>
+  <!-- 松 -->
+  <g fill="#2f4a3a"><path d="M40 300 L78 150 L116 300 Z"/><path d="M18 320 L78 190 L138 320 Z" opacity=".85"/>
+  <path d="M486 300 L522 165 L558 300 Z"/><path d="M464 322 L522 205 L580 322 Z" opacity=".85"/></g>
+  <rect x="72" y="296" width="12" height="34" fill="#4a3421"/><rect x="516" y="296" width="12" height="34" fill="#4a3421"/>
+  <!-- 屋根 -->
+  <path d="M110 150 L300 74 L490 150 L462 166 L300 100 L138 166 Z" fill="#3c3a44"/>
+  <path d="M138 166 L300 100 L462 166 L446 178 L300 118 L154 178 Z" fill="#57545f"/>
+  <rect x="286" y="62" width="28" height="20" rx="3" fill="#3c3a44"/>
+  <!-- 拝殿 -->
+  <rect x="168" y="178" width="264" height="132" fill="#6e4a2f"/>
+  <rect x="184" y="192" width="232" height="104" fill="#4a2f1d"/>
+  <rect x="196" y="204" width="208" height="80" fill="#2e1d12"/>
+  <rect x="168" y="178" width="264" height="14" fill="#8a5a38"/>
+  <g fill="#a5342a"><rect x="168" y="178" width="16" height="132"/><rect x="416" y="178" width="16" height="132"/><rect x="292" y="178" width="16" height="60"/></g>
+  <!-- しめ縄 -->
+  <path d="M196 196 Q300 224 404 196" stroke="#d9b96a" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <g fill="#fff8ea"><path d="M238 206 l7 20 l7-20 l-7 6 Z"/><path d="M293 212 l7 20 l7-20 l-7 6 Z"/><path d="M348 206 l7 20 l7-20 l-7 6 Z"/></g>
+  <!-- 鈴と綱（タップで鳴る） -->
+  <g id="bell">
+    <rect x="296" y="118" width="8" height="86" fill="#b5342a"/>
+    <rect x="288" y="200" width="24" height="10" rx="3" fill="#8a6d1f"/>
+    <path d="M300 210 m-17 0 a17 15 0 1 0 34 0 a17 15 0 1 0 -34 0" fill="#d9a92e" stroke="#8a6d1f" stroke-width="2"/>
+    <circle cx="294" cy="204" r="4" fill="#ffe9a8"/>
+    <path d="M286 222 q14 8 28 0" stroke="#8a6d1f" stroke-width="3" fill="none"/>
+  </g>
+  <text x="300" y="262" text-anchor="middle" font-size="12" fill="#f0dfae" font-weight="bold">鈴をタップ</text>
+  <!-- 提灯 -->
+  <g class="lantern" style="transform-origin:150px 176px"><rect x="148" y="176" width="4" height="16" fill="#333"/><ellipse cx="150" cy="214" rx="19" ry="24" fill="#f6e3b8" stroke="#b5342a" stroke-width="2"/><text x="150" y="221" text-anchor="middle" font-size="17" fill="#b5342a" font-weight="bold">タ</text></g>
+  <g class="lantern r" style="transform-origin:450px 176px"><rect x="448" y="176" width="4" height="16" fill="#333"/><ellipse cx="450" cy="214" rx="19" ry="24" fill="#f6e3b8" stroke="#b5342a" stroke-width="2"/><text x="450" y="221" text-anchor="middle" font-size="17" fill="#b5342a" font-weight="bold">ノ</text></g>
+  <!-- 賽銭箱 -->
+  <g id="saisenbox">
+    <rect x="238" y="312" width="124" height="52" rx="5" fill="#7a5230" stroke="#4a2f1d" stroke-width="3"/>
+    <g stroke="#4a2f1d" stroke-width="5"><path d="M258 314 v48"/><path d="M282 314 v48"/><path d="M306 314 v48"/><path d="M330 314 v48"/></g>
+    <rect x="230" y="302" width="140" height="14" rx="4" fill="#8a5a38" stroke="#4a2f1d" stroke-width="2"/>
+  </g>
+  <!-- 巫女さん -->
+  <g id="miko">
+    <path d="M436 392 L446 306 L478 306 L488 392 Z" fill="#b5342a"/>
+    <path d="M446 306 L478 306 L484 392 L440 392 Z" fill="#a02c24" opacity=".55"/>
+    <path d="M444 262 Q462 250 480 262 L478 308 L446 308 Z" fill="#fffdf6"/>
+    <path d="M452 258 L462 272 L472 258 L466 254 L462 262 L458 254 Z" fill="#b5342a"/>
+    <g id="miko-arm"><path d="M476 268 Q496 258 500 240" stroke="#fffdf6" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <circle cx="501" cy="236" r="6" fill="#f2c9a4"/>
+      <g stroke="#c9a227" stroke-width="2"><path d="M501 232 l-8-14"/><path d="M501 232 l0-17"/><path d="M501 232 l8-14"/></g>
+      <circle cx="493" cy="216" r="4.5" fill="#d9a92e"/><circle cx="501" cy="212" r="4.5" fill="#d9a92e"/><circle cx="509" cy="216" r="4.5" fill="#d9a92e"/></g>
+    <path d="M448 268 Q434 284 438 300" stroke="#fffdf6" stroke-width="13" fill="none" stroke-linecap="round"/>
+    <circle cx="462" cy="238" r="19" fill="#f7d3ae"/>
+    <path d="M443 238 a19 19 0 0 1 38 0 l3 26 l-9 0 l-2-20 a12 10 0 0 0-22 0 l-2 20 l-9 0 Z" fill="#2b2118"/>
+    <rect x="452" y="212" width="20" height="7" rx="3" fill="#b5342a"/>
+    <g class="eye"><circle cx="455" cy="240" r="2.2" fill="#2b2118"/><circle cx="469" cy="240" r="2.2" fill="#2b2118"/></g>
+    <path d="M457 249 q5 4 10 0" stroke="#b5342a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="448" cy="247" r="3.4" fill="#f2a49a" opacity=".8"/><circle cx="476" cy="247" r="3.4" fill="#f2a49a" opacity=".8"/>
+  </g>
+  <rect x="0" y="362" width="600" height="38" fill="#d9cfb2"/>
+  <path d="M250 400 L282 364 L318 364 L350 400 Z" fill="#c4b48d"/>
+</svg>
+<div id="coin">タ</div>
+</div>
+
+<div class="card">
+<label>名前</label><select id="name"></select>
+<label style="display:block;margin-top:10px">PIN（4桁・配布された初期PIN）</label>
+<input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+<div class="note" id="balance" style="margin-top:8px">残高を確認中…</div>
+</div>
+
+<div class="card">
+<h2>お賽銭</h2>
+<div class="note">金額を選んで投げ入れよう。お賽銭は手元タノから引かれます（カジノ収支には入りません）。</div>
+<div class="chips" id="saisen-chips"></div>
+<button class="btn gold" id="saisen-btn">お賽銭を投げる</button>
+<div class="note" id="saisen-msg" style="text-align:center;margin-top:8px"></div>
+</div>
+
+<div class="card">
+<h2>二礼二拍手一礼</h2>
+<div class="steps" id="worship-steps"><span>礼</span><span>礼</span><span>拍手</span><span>拍手</span><span>礼</span></div>
+<div id="worship-stage">
+<svg width="130" height="118" viewBox="0 0 130 118" aria-hidden="true"><g id="worshipper">
+  <circle cx="65" cy="26" r="15" fill="#2b2118"/>
+  <path d="M40 108 L48 48 Q65 38 82 48 L90 108 Z" fill="#33506b"/>
+  <path d="M48 52 Q36 74 52 88" stroke="#33506b" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <path d="M82 52 Q94 74 78 88" stroke="#33506b" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <circle class="hand hand-l" cx="54" cy="89" r="7" fill="#f2c9a4"/>
+  <circle class="hand hand-r" cx="76" cy="89" r="7" fill="#f2c9a4"/>
+</g></svg>
+</div>
+<div id="worship-msg">ボタンをタップして参拝しよう</div>
+<button class="btn" id="worship-btn">一礼する</button>
+</div>
+
+<div class="card omikuji-wrap">
+<h2 style="text-align:left">タノみくじ（1回300タノ）</h2>
+<div class="note" style="text-align:left" id="remaining">みくじの残りを確認中…</div>
+<div id="cylinder" title="スワイプ／長押しで振る">
+<svg viewBox="0 0 150 190" aria-label="みくじ筒">
+  <g id="stick"><rect x="69" y="6" width="12" height="58" rx="3" fill="#e8d29a" stroke="#b89a55"/><text id="stick-no" x="75" y="34" text-anchor="middle" font-size="13" font-weight="bold" fill="#7e2019"></text></g>
+  <path d="M38 58 L112 58 L104 178 Q75 188 46 178 Z" fill="#8a5a38" stroke="#5d3a20" stroke-width="3"/>
+  <ellipse cx="75" cy="58" rx="37" ry="9" fill="#4a2f1d"/>
+  <rect x="40" y="92" width="70" height="34" fill="#fff8ea" stroke="#b89a55"/>
+  <text x="75" y="115" text-anchor="middle" font-size="17" font-weight="bold" fill="#7e2019" letter-spacing="3">御神籤</text>
+  <path d="M44 150 h62" stroke="#5d3a20" stroke-width="4"/>
+</svg>
+</div>
+<div id="shake-meter"><div id="shake-fill"></div></div>
+<div class="note">筒を左右にスワイプ、または長押しで振ろう（ボタンでもOK）</div>
+<button class="btn" id="draw-btn">みくじを振る（300タノ）</button>
+<div id="draw-msg"></div>
+<div id="result">
+  <div class="no" id="r-no"></div>
+  <div class="fortune" id="r-fortune"></div>
+  <div class="poem" id="r-poem"></div>
+  <table id="r-table"></table>
+  <div id="statue-note"></div>
+</div>
+</div>
+
+<div class="card">
+<h2>みくじ棚</h2>
+<div class="note">引かれた番号は欠番になって、もう引けません。残りが減るほど銅像チャンスの確率が上がります。</div>
+<div class="shelf" id="shelf"></div>
+</div>
+
+<div class="card">
+<h2>あなたの記録</h2>
+<div class="hist" id="my-hist">読み込み中…</div>
+<h2 style="margin-top:16px">みんなの最近のみくじ</h2>
+<div class="hist" id="recent">読み込み中…</div>
+<p class="note" style="margin-top:12px">タノは研究室内だけの架空のポイントです。現金や景品との交換はできません。タノ吉・大タノ吉が出ると、銅像があなたのタノルームに届きます。</p>
+</div>
+
+<div id="cf-overlay"><div id="cf-box"><div id="cf-title"></div><div id="cf-amt"></div>
+<div style="font-size:14px;color:#666">この内容で確定しますか？</div>
+<button id="cf-go">確定する</button><button id="cf-cancel">やめる</button></div></div>
+
+<form id="betform" method="post" target="frame" action="https://docs.google.com/forms/d/e/1FAIpQLSeKYSnwnjFUfA92M_gQnMpvno0vPwOIG3LM_WJM5xjbVo-Wkw/formResponse" hidden>
+<input name="entry.1868926729" id="bfname"><input name="entry.1626875731" id="bfnet"><input name="entry.1570598213" id="bfdesc"></form>
+<iframe name="frame" id="frame" hidden></iframe>
+<script>
+const APP_VERSION="2026-12-29-0106";
+async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
+checkVersion();setInterval(checkVersion,60000);
+
+const MEMBERS=["大塚","Maxon","榊原","野島","才川","吉岡","中村い","中村あ","佐藤","加治屋","川中","廣田","植村","池田","長嶺","鬼丸"];
+const CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vSo-KXEpEckcV7BPWwbH15XBcTVnzgEHjne18VOonS0dObcN4s0L3qbZHht-4FL8RSywVvVvNDyRdog/pub?output=csv";
+// 運営承認済みの打刻修正（申請→運営確認→ここへ追加。台帳のCORRECTION記録は自動では効かない）
+const APPROVED_CORRECTIONS=[{t:"2026/12/21 15:30",name:"川中",type:"入室"},{t:"2026/12/21 19:00",name:"中村い",type:"入室"},{t:"2026/12/21 23:59",name:"中村い",type:"退室"},{t:"2026/12/23 00:30",name:"池田",type:"退室"},{t:"2026/12/23 00:30",name:"野島",type:"退室"},{t:"2026/12/23 13:30",name:"野島",type:"入室"},{t:"2026/12/23 07:45",name:"鬼丸",type:"入室"},{t:"2026/12/23 12:30",name:"池田",type:"入室"},{t:"2026/12/23 20:30",name:"池田",type:"退室"}];
+function withCorrections(evs){const seen=new Set(evs.map(e=>e.name+"|"+e.type+"|"+e.t.getTime()));const add=APPROVED_CORRECTIONS.map(c=>({t:parseTime(c.t),name:c.name,type:c.type})).filter(e=>e.t&&!seen.has(e.name+"|"+e.type+"|"+e.t.getTime()));return evs.concat(add).sort((a,b)=>a.t-b.t);}
+const PIN_CSV="https://docs.google.com/spreadsheets/d/1U8Si0gilKME1zqbo7T-ig6AW0xTtstZx6dzpLPhwBbk/gviz/tq?tqx=out:csv&gid=208984811", BET_CSV="https://docs.google.com/spreadsheets/d/1GK2pqqwXXiNYwcm0l8wzyTIfxeWQsUOXJvHp9aOChTc/gviz/tq?tqx=out:csv&gid=1535403591";
+const REDS=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const $=id=>document.getElementById(id);
+const sel=$("name");
+MEMBERS.forEach(n=>{const o=document.createElement("option");o.value=o.textContent=n;sel.appendChild(o);});
+const saved=localStorage.getItem("tanoue-lab-attendance-name");
+if(saved&&MEMBERS.includes(saved))sel.value=saved;
+let pins={}, casinoNet={},casinoOnlyNet={}, earned={}, bankRows=[], bankCash={}, bankInfo={};
+function keibaPayout(desc){
+  const parts=(desc||"").split("|");
+  if(parts[0]!=="KEIBA"&&parts[0]!=="KEIBA2")return 0;
+  const start=new Date(parts[1]);
+  if(Date.now()<start.getTime())return 0;
+  let seed=Math.floor(start.getTime()/60000)+999999;
+  const rand=function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  const probs=(parts[0]==="KEIBA"?parts[5]:parts[6]).split(" ").map(Number);
+  const idx=probs.map((_,i)=>i),order=[];
+  while(idx.length){
+    const total=idx.reduce((a,i)=>a+Math.pow(probs[i],0.9),0);
+    let r=rand()*total,pick=idx[idx.length-1];
+    for(const i of idx){r-=Math.pow(probs[i],0.9);if(r<=0){pick=i;break;}}
+    order.push(pick);idx.splice(idx.indexOf(pick),1);
+  }
+  if(parts[0]==="KEIBA")return order[0]===+parts[2]?Math.floor(+parts[4]*+parts[3]):0;
+  const type=parts[2],pk=parts[3].split(" ").map(Number),top3=order.slice(0,3);
+  let win=false;
+  if(type==="tan")win=order[0]===pk[0];
+  else if(type==="fuku")win=top3.includes(pk[0]);
+  else if(type==="wide")win=pk.every(x=>top3.includes(x));
+  else if(type==="umaren")win=top3.slice(0,2).sort().join()===[...pk].sort().join();
+  else if(type==="umatan")win=order[0]===pk[0]&&order[1]===pk[1];
+  else if(type==="sanrentan")win=top3.join()===pk.join();
+  else if(type==="sanrenpuku")win=[...top3].sort().join()===[...pk].sort().join();
+  else if(type==="wakuren")win=top3.slice(0,2).map(x=>Math.floor(x/2)).sort().join()===[...pk].sort().join();
+  return win?Math.floor(+parts[5]*+parts[4]):0;
+}
+
+// === タノ銀行（共有計算） ===
+// 台帳desc: BANK|DEP|額 / BANK|WDR|元本|利息 / BANK|SEND|相手|額 / BANK|RECV|相手|額
+//           BANK|LOAN|額 / BANK|REPAY|額 / BANK|BUY|銘柄|額|価格|口数 / BANK|SELL|銘柄|額|価格|口数
+//           BANK|ORDER|注文ID|BUY/SELL|銘柄|数量|指値|期限ISO（net=0、集計対象外） / BANK|CANCEL|注文ID（net=0）
+//           指値約定は BANK|BUY/SELL|...|ORDER:注文ID / BANK|DIV|HIBANK|額|対象年月（配当、net=+額で手元に入る）
+// 手元(使える残高)=稼いだ分+カジノ収支+銀行現金収支 / 総資産=手元+預金(利息込)+投資評価額-借金(利息込)
+const BANK_DEP_RATE=0.005, BANK_LOAN_RATE=0.01, BANK_LOAN_LIMIT=10000;
+const BANK_SYMS={SP:{label:"タノS&P500",drift:0.0003,vol:0.011},GOLD:{label:"タノゴールド",drift:0.0002,vol:0.008},BTC:{label:"タノビットコイン",drift:0.0005,vol:0.04},NIKKEI:{label:"タノ日経平均",drift:0.00025,vol:0.013},SPACE:{label:"タノ宇宙開発",drift:0.002,vol:0.36,share:true},HIBANK:{label:"廣田避難所バンク",drift:0.0005,vol:0.06,share:true},AINASHI:{label:"あいなしキャリアアップセンター",drift:0.0005,vol:0.06,share:true,base:180,list:[2026,11,25,14]},ISSEI:{label:"一成不動産",drift:0.0005,vol:0.06,share:true,base:2300,list:[2026,11,25,14]},SAKAKI:{label:"榊ゴルフクラブ",drift:0.0005,vol:0.06,share:true,base:200,list:[2026,11,25,14]}};
+const isShareSym=sym=>!!(BANK_SYMS[sym]&&BANK_SYMS[sym].share);
+const _symEpoch=sym=>{const s=BANK_SYMS[sym];if(s&&s.list)return new Date(s.list[0],s.list[1],s.list[2],s.list[3]||0,s.list[4]||0);return (sym==='SPACE'||sym==='HIBANK')?new Date(2026,11,15,20):new Date(2026,11,14);};
+const _symBase=sym=>{const s=BANK_SYMS[sym];return s&&s.base?s.base:(sym==='HIBANK'?35:100);};
+window._btcReal=+localStorage.getItem('tano-btc-real')||0;
+fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd').then(r=>r.json()).then(d=>{
+  const v=d&&d.bitcoin&&d.bitcoin.usd;if(v){window._btcReal=v;localStorage.setItem('tano-btc-real',v);
+  if(typeof showAll==='function')showAll();}
+}).catch(()=>{});
+const PRICE_SWITCH=new Date(2026,11,16,7);
+const _priceCache={};
+function _seededZ(key){
+  let seed=0;for(let j=0;j<key.length;j++)seed=(seed*31+key.charCodeAt(j))>>>0;
+  const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  return (rnd()+rnd()+rnd()-1.5)/1.5;
+}
+function _hourlyPrice(sym,when){
+  const epoch=_symEpoch(sym);
+  const hours=Math.max(0,Math.floor((when-epoch)/3600000));
+  const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[_symBase(sym)],minute:null});
+  while(cache.hourly.length<=hours){
+    const i=cache.hourly.length;
+    const vol=(sym==='BTC'&&i>24)?0.12:BANK_SYMS[sym].vol;
+    cache.hourly.push(cache.hourly[i-1]*(1+BANK_SYMS[sym].drift/24+_seededZ(sym+":"+i)*vol/Math.sqrt(24)));
+  }
+  return cache.hourly[hours];
+}
+const PRICE_LIMITS={SPACE:0.15,HIBANK:0.03,AINASHI:0.03,ISSEI:0.03,SAKAKI:0.03};
+const _prevCloseCache={};
+const GAP_SWITCH=new Date(2026,11,16,9);
+function isTradingTime(when){const h=when.getHours();return h>=9&&h<22;}
+const ALGO_SWITCH_MIN=1560; // 2026-12-17 09:00（PRICE_SWITCH=12/16 07:00から1560分後）。これ以前の価格は従来通り
+const _symHash={};
+function _jumpU(sym,i){
+  if(_symHash[sym]===undefined){let h=0;for(let j=0;j<sym.length;j++)h=(h*31+sym.charCodeAt(j))>>>0;_symHash[sym]=h;}
+  let seed=(Math.imul(i,2654435761)^_symHash[sym])>>>0;
+  seed^=seed>>>15;seed=Math.imul(seed,2246822519);seed^=seed>>>13;
+  return (seed>>>0)/4294967296;
+}
+function _volMult(sym,dayOffset){
+  // 荒さの日替わり：対数倍率が前日の65%を引き継ぐ（荒れた日は数日続く）。倍率は0.6〜1.8に制限
+  if(dayOffset<1)return 1;
+  const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[_symBase(sym)],minute:null});
+  if(cache.volDay===dayOffset)return cache.volMultCache;
+  if(!cache.volLog)cache.volLog=[0];
+  while(cache.volLog.length<=dayOffset){
+    const d=cache.volLog.length;
+    let v=0.65*cache.volLog[d-1]+0.64*_seededZ(sym+":vol:"+d)-0.04;
+    cache.volLog.push(Math.min(Math.log(1.8),Math.max(Math.log(0.6),v)));
+  }
+  cache.volDay=dayOffset;cache.volMultCache=Math.exp(cache.volLog[dayOffset]);
+  return cache.volMultCache;
+}
+function _minuteReturn(sym,i,vol){
+  const z=_seededZ(sym+":m"+i);
+  if(sym==='BTC'||i<=ALGO_SWITCH_MIN)return BANK_SYMS[sym].drift/1440+z*vol/Math.sqrt(1440);
+  // 2026-12-17 09:00以降：大ジャンプ・荒さの日替わり・時間帯の差（U字）を入れる
+  const hour=(7+Math.floor(i/60))%24;
+  const dayOffset=Math.floor((420+i)/1440); // 12/16を0とする日付オフセット
+  let u=(hour>=9&&hour<10)||(hour>=20&&hour<22)?1.4:(hour>=12&&hour<15)?0.7:(hour>=9&&hour<22)?1.0:0.7;
+  u/=0.907; // 1日の平均的な荒さが従来と大きく変わらないよう正規化
+  let ret=BANK_SYMS[sym].drift/1440+z*vol/Math.sqrt(1440)*0.85*u*_volMult(sym,dayOffset);
+  if(_jumpU(sym,i)<1/(5*1440)){
+    const jz=_seededZ(sym+":js"+i);
+    ret+=(jz>=0?1:-1)*(vol/3)*(0.7+0.9*Math.abs(jz)); // 数日に1回程度の大きなジャンプ（銘柄の荒さに比例）
+  }
+  return ret;
+}
+function _rawPrice(sym,when){
+  const meta=BANK_SYMS[sym];
+  if(meta&&meta.list){
+    // 新規上場銘柄：上場時刻の初値（base）から分足で動き始める。上場前は初値のまま
+    const epoch=_symEpoch(sym);
+    if(when<=epoch)return meta.base;
+    let w=when;
+    if(!isTradingTime(w)){
+      const close=new Date(w.getFullYear(),w.getMonth(),w.getDate(),22);
+      if(w.getHours()<9)close.setDate(close.getDate()-1);
+      w=close;
+      if(w<=epoch)return meta.base;
+    }
+    const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[_symBase(sym)],minute:null});
+    if(!cache.listMinute)cache.listMinute=[meta.base];
+    const i0=Math.floor((epoch-PRICE_SWITCH)/60000);
+    const minutes=Math.floor((w-epoch)/60000);
+    while(cache.listMinute.length<=minutes){
+      const k=cache.listMinute.length;
+      cache.listMinute.push(cache.listMinute[k-1]*(1+_minuteReturn(sym,i0+k,meta.vol)));
+    }
+    return cache.listMinute[minutes];
+  }
+  // BTC以外は9:00〜22:00だけ価格が動く。時間外は前日22:00の価格で止まり、翌9:00に夜の変動分がギャップとして出る
+  if(sym!=='BTC'&&when>=GAP_SWITCH&&!isTradingTime(when)){
+    const close=new Date(when.getFullYear(),when.getMonth(),when.getDate(),22);
+    if(when.getHours()<9)close.setDate(close.getDate()-1);
+    when=close;
+  }
+  if(when<=PRICE_SWITCH)return _hourlyPrice(sym,when);
+  const cache=_priceCache[sym]||(_priceCache[sym]={hourly:[_symBase(sym)],minute:null});
+  if(!cache.minute)cache.minute=[_hourlyPrice(sym,PRICE_SWITCH)];
+  const minutes=Math.floor((when-PRICE_SWITCH)/60000);
+  const vol=sym==='BTC'?0.12:BANK_SYMS[sym].vol;
+  while(cache.minute.length<=minutes){
+    const i=cache.minute.length;
+    cache.minute.push(cache.minute[i-1]*(1+_minuteReturn(sym,i,vol)));
+  }
+  return cache.minute[minutes];
+}
+function bankPrice(sym,when){
+  if(sym==='BTC'&&window._btcReal&&Math.abs(Date.now()-when.getTime())<7200000)return window._btcReal/482.27;
+  const raw=_rawPrice(sym,when);
+  const lim=PRICE_LIMITS[sym];
+  if(!lim||when<new Date(2026,11,16))return raw;
+  const dayStart=new Date(when.getFullYear(),when.getMonth(),when.getDate());
+  const key=sym+":"+dayStart.getTime();
+  if(_prevCloseCache[key]===undefined)_prevCloseCache[key]=dayStart<=new Date(2026,11,16)?_rawPrice(sym,dayStart):bankPrice(sym,new Date(dayStart.getTime()-2*3600000));
+  const prev=_prevCloseCache[key];
+  return Math.min(prev*(1+lim),Math.max(prev*(1-lim),raw));
+}
+function priceLimitState(sym,when){
+  const lim=PRICE_LIMITS[sym];
+  if(!lim||when<new Date(2026,11,16))return null;
+  const dayStart=new Date(when.getFullYear(),when.getMonth(),when.getDate());
+  const key=sym+":"+dayStart.getTime();
+  if(_prevCloseCache[key]===undefined)_prevCloseCache[key]=dayStart<=new Date(2026,11,16)?_rawPrice(sym,dayStart):bankPrice(sym,new Date(dayStart.getTime()-2*3600000));
+  const prev=_prevCloseCache[key],raw=_rawPrice(sym,when);
+  if(raw>=prev*(1+lim))return "high";
+  if(raw<=prev*(1-lim))return "low";
+  return null;
+}
+// タノジム: 継続目標の銘柄（1人で複数上場可）。desc BANK|GYM|LIST|週目標|銘柄名|報告時間帯（例 6-8、省略可） / BANK|GYM|REPORT|YYYY-MM-DD|銘柄名 / BANK|GYM|BUY|持ち主|金額|価格|筋数|銘柄名 / BANK|GYM|SELL|...
+// 銘柄名なしの旧形式は「持ち主の筋肉」として扱う。銘柄の識別子は「持ち主|銘柄名|世代」。
+// 14日間報告がない銘柄は自動で上場廃止（台帳に記録は書かず、時刻と既存記録だけで判定）。
+// 自動廃止後は同名で再上場でき、新しい世代として価格・保有を分ける。運営廃止は同名再上場不可。
+// 売買停止ルール（結果確定後は22:00まで停止）の導入時刻。これより前の正規の売買記録は
+// 停止チェックで遡って無効化しない（大塚の筋肉 2026-12-16 10:11・10:12の買いが消えたため）。
+const GYM_HALT_RULE_FROM=new Date(2026,11,16,10,33,0);
+function gymDateStr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function gymKey(owner,symName){return owner+"|"+(symName||owner+"の筋肉");}
+function gymGenKey(owner,symName,gen){return gymKey(owner,symName)+"\u0001"+gen;}
+function gymLastReportDate(inf){
+  const dates=inf?Object.keys(inf.reports||{}).sort():[];
+  return dates.length?dates[dates.length-1]:null;
+}
+function gymAutoDelistTime(inf){
+  // 最後の有効な報告日（報告が一度もなければ上場日）の14日後22:00。
+  // 例：12/16に報告して以降なしなら、12/17〜12/30の14日間報告なしで12/30 22:00に自動廃止。
+  if(!inf)return null;
+  const base=gymLastReportDate(inf)||inf.listDate;
+  const t=new Date(base+"T22:00:00");
+  t.setDate(t.getDate()+14);
+  return t;
+}
+function gymRefreshAutoDelist(inf,when){
+  if(!inf||inf.delistKind==="operator")return false;
+  const t=gymAutoDelistTime(inf);
+  inf.autoDelistTime=t;
+  if(when&&t&&when>=t){inf.delisted=true;inf.delistKind="auto";inf.delistTime=t;return true;}
+  return false;
+}
+function gymIsDelisted(inf,now){
+  if(!inf)return false;
+  now=now||new Date();
+  if(inf.delisted&&inf.delistTime&&now>=inf.delistTime)return true;
+  const t=inf.delistKind==="operator"?null:gymAutoDelistTime(inf);
+  return !!(t&&now>=t);
+}
+function gymDaysUntilAutoDelist(inf,now){
+  if(!inf||gymIsDelisted(inf,now))return null;
+  now=now||new Date();
+  const t=gymAutoDelistTime(inf);
+  const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const d1=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+  return Math.round((d1-d0)/86400000);
+}
+function gymFindListing(info,owner,symName,when){
+  // 売買・報告の記録時刻に有効だった世代を返す（再上場後は新しい世代、廃止後・再上場前は古い世代）
+  let best=null;
+  for(const key in (info||{})){
+    const inf=info[key];
+    if(inf.owner===owner&&inf.name===(symName||owner+"の筋肉")&&inf.listTime<=when
+      &&(!best||inf.listTime>best.listTime||(inf.listTime.getTime()===best.listTime.getTime()&&inf.gen>best.gen)))best=inf;
+  }
+  return best;
+}
+function gymLatestListing(info,owner,symName){
+  let best=null;
+  for(const key in (info||{})){
+    const inf=info[key];
+    if(inf.owner===owner&&inf.name===(symName||owner+"の筋肉")
+      &&(!best||inf.listTime>best.listTime||(inf.listTime.getTime()===best.listTime.getTime()&&inf.gen>best.gen)))best=inf;
+  }
+  return best;
+}
+function gymListings(rows,asOf){
+  asOf=asOf||new Date();
+  const info={},latest={},counts={};
+  const sorted=rows.filter(r=>r.t&&r.t<=asOf&&(r.desc||"").startsWith("BANK|GYM|")).slice().sort((a,b)=>a.t-b.t);
+  for(const r of sorted){
+    const p=r.desc.split("|");
+    if(p[2]==="LIST"){
+      const symName=p[4]||r.name+"の筋肉",baseKey=gymKey(r.name,symName),prev=latest[baseKey];
+      if(prev){
+        gymRefreshAutoDelist(prev,r.t);
+        // 上場中・同名再上場不可（運営廃止）の銘柄は二重上場として無視。自動廃止後だけ同名再上場できる
+        if(!prev.delisted||prev.delistKind!=="auto")continue;
+      }
+      // 報告できる時間帯（任意）: "開始時-終了時"（例 6-8 = 6:00〜7:59に報告可。22-2 のような深夜またぎも可）。なし・不正な値は時間帯なし
+      let winStart=null,winEnd=null;
+      const wm=/^(\d{1,2})-(\d{1,2})$/.exec(p[5]||"");
+      if(wm){const a=+wm[1],b=+wm[2];if(a>=0&&a<=23&&b>=1&&b<=24&&a!==b){winStart=a;winEnd=b;}}
+      const gen=(counts[baseKey]=(counts[baseKey]||0)+1),key=gymGenKey(r.name,symName,gen);
+      const inf={key,baseKey,gen,owner:r.name,name:symName,goal:+p[3]||0,listDate:gymDateStr(r.t),listTime:r.t,reports:{},reportTimes:{},winStart,winEnd,delisted:false,delistTime:null,delistKind:null,autoDelistTime:null,operatorDelistTime:null};
+      info[key]=inf;latest[baseKey]=inf;
+      gymRefreshAutoDelist(inf,r.t);
+    }else if(p[2]==="REPORT"&&p[3]){
+      // 整合性チェック: 上場済み・持ち主本人の銘柄のみ。報告日は記録時刻から決まる有効日と一致するものだけ有効
+      // （過去日・未来日の付け足し、時間帯外の報告、22:00以降の報告の遡り反映、自動廃止後の報告を無効化）
+      const inf=latest[gymKey(r.name,p[4])];
+      if(inf){
+        gymRefreshAutoDelist(inf,r.t);
+        if(!inf.delisted){
+          const eff=gymReportEffDate(inf,r.t);
+          if(eff&&p[3]===eff&&!inf.reports[eff]){inf.reports[eff]=true;inf.reportTimes[eff]=r.t;gymRefreshAutoDelist(inf,r.t);}
+        }
+      }
+    }else if(p[2]==="DELIST"){
+      // 上場廃止: BANK|GYM|DELIST|持ち主|銘柄名（運営PINを通った画面から記録される前提）
+      // 再上場後は新しい世代に効く。自動廃止済みの銘柄への運営廃止は、同名再上場不可への切り替えになる
+      const inf=latest[gymKey(p[3],p[4])];
+      if(inf&&inf.delistKind!=="operator"){
+        gymRefreshAutoDelist(inf,r.t);
+        const wasAuto=inf.delisted&&inf.delistKind==="auto";
+        inf.delisted=true;inf.delistKind="operator";inf.operatorDelistTime=r.t;
+        if(!wasAuto)inf.delistTime=r.t;
+      }
+    }
+  }
+  for(const key in info)gymRefreshAutoDelist(info[key],asOf);
+  return info;
+}
+function gymWindowLabel(inf){
+  return (inf&&inf.winStart!==null&&inf.winStart!==undefined)?inf.winStart+"時〜"+inf.winEnd+"時":null;
+}
+function gymCanReport(inf,now){
+  // 時間帯なしはいつでも報告可。時間帯ありは開始時ちょうど〜終了時の直前まで（深夜またぎ対応）
+  if(!inf||inf.winStart===null||inf.winStart===undefined)return true;
+  const h=(now||new Date()).getHours();
+  return inf.winStart<inf.winEnd?(h>=inf.winStart&&h<inf.winEnd):(h>=inf.winStart||h<inf.winEnd);
+}
+function gymCrosses22(inf){
+  // 22:00以降も報告できる時間帯か（例 20-23、22-2、23-2）
+  return !!(inf&&inf.winStart!==null&&inf.winStart!==undefined&&(inf.winStart>=inf.winEnd||inf.winEnd>22));
+}
+function gymReportEffDate(inf,t){
+  // 報告が何日分として数えられるか。22:00より前の報告はその日分。
+  // 22:00以降の報告は、その日の価格がすでに確定しているためその日分には数えない。
+  // ただし22時をまたぐ時間帯の銘柄では翌日分として数える（価格は翌日22:00に跳ね、翌日は売買停止）。
+  // 時間帯なし・22時までに終わる時間帯では、22:00以降の報告は無効（null）。
+  if(!inf||!t||!gymCanReport(inf,t))return null;
+  const mins=t.getHours()*60+t.getMinutes()+t.getSeconds()/60;
+  if(mins<22*60)return gymDateStr(t);
+  if(!gymCrosses22(inf))return null;
+  return gymDateStr(new Date(t.getFullYear(),t.getMonth(),t.getDate()+1));
+}
+function gymHaltReason(inf,now){
+  // その日の結果が確定した銘柄は、その日の22:00（価格反映）まで売買停止。
+  // 報告済みなら値上がり確定、22:00までに報告できる機会がもう無ければ報告なし（-4%）確定。
+  // 22:00以降は価格に反映済みなので停止しない。ただし22時をまたぐ時間帯で翌日分の報告が
+  // すでに出ている場合は、翌日の値上がりが確定しているため翌日22:00まで停止する。
+  if(!inf)return null;
+  now=now||new Date();
+  if(gymIsDelisted(inf,now))return inf.delistKind==="operator"?"上場廃止のため売買できません":"14日間報告がなかったため上場廃止となり売買できません";
+  const mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+  if(mins>=22*60){
+    const nx=gymDateStr(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1));
+    const rt=inf.reportTimes&&inf.reportTimes[nx];
+    if(inf.reports[nx]&&rt&&rt<=now)return "明日分の報告が出ているため明日の22:00まで売買停止";
+    return null;
+  }
+  const rt=inf.reportTimes&&inf.reportTimes[gymDateStr(now)];
+  if(inf.reports[gymDateStr(now)]&&(!rt||rt<=now))return "本日報告済みのため22:00まで売買停止";
+  // 今日22:00までにまだ報告できる時間があるか（時間帯なしは常にある）
+  let intervals;
+  if(inf.winStart===null||inf.winStart===undefined)intervals=[[0,1440]];
+  else if(inf.winStart<inf.winEnd)intervals=[[inf.winStart*60,inf.winEnd*60]];
+  else intervals=[[0,inf.winEnd*60],[inf.winStart*60,1440]]; // 深夜またぎ
+  const canStillReport=intervals.some(([a,b])=>Math.max(a,mins)<Math.min(b,22*60));
+  return canStillReport?null:"本日は報告なしが確定したため22:00まで売買停止";
+}
+function gymPrice(key,info,asOf){
+  asOf=asOf||new Date();
+  const inf=info&&info[key];
+  if(!inf)return 10;
+  // 上場廃止後は下限1タノに落とす（不正銘柄の益を残さない）。廃止前の時点では従来価格
+  if(gymIsDelisted(inf,asOf))return 1;
+  let price=10;
+  const start=new Date(inf.listDate+"T00:00:00");
+  for(let d=new Date(start);;d=new Date(d.getTime()+86400000)){
+    const boundary=new Date(d.getFullYear(),d.getMonth(),d.getDate(),22,0,0);
+    if(boundary>asOf)break;
+    if(boundary<=inf.listTime)continue; // 22:00以降に上場した銘柄は開始値10タノから始まる
+    const goal=Math.min(7,Math.max(1,inf.goal||3));
+    const up=Math.pow(1.05/Math.pow(0.96,7-goal),1/goal);
+    price*=inf.reports[gymDateStr(d)]?up:0.96;
+    if(price<1)price=1;
+  }
+  return price;
+}
+function bankState(name,rows,asOf){
+  asOf=asOf||new Date();
+  const depLots=[],loanLots=[],hold={SP:{units:0,cost:0},GOLD:{units:0,cost:0},BTC:{units:0,cost:0},NIKKEI:{units:0,cost:0},SPACE:{units:0,cost:0},HIBANK:{units:0,cost:0},AINASHI:{units:0,cost:0},ISSEI:{units:0,cost:0},SAKAKI:{units:0,cost:0}};
+  let cashFlow=0;
+  const gymHold={},gymLotsState={},gymInfo=gymListings(rows,asOf);
+  const sorted=rows.filter(r=>r.name===name&&r.t&&r.t<=asOf&&(r.desc||"").startsWith("BANK|")).slice().sort((a,b)=>a.t-b.t);
+  for(const r of sorted){
+    const p=r.desc.split("|"),kind=p[1];
+    if(kind==="GYM"){
+      // タノジムの整合性チェック: 正しい形の売買記録だけを現金・保有に反映する。
+      // LIST/REPORT/DELIST等のnetは現金に影響させない（net改ざんを無効化）。
+      if(p[2]==="BUY"||p[2]==="SELL"){
+        const owner=p[3],symName=p[7]||(owner?owner+"の筋肉":"");
+        const inf=owner?gymFindListing(gymInfo,owner,symName,r.t):null;
+        const key=inf?inf.key:null;
+        const amt=+p[4],qty=+p[6];
+        let ok=!!inf&&r.t>=inf.listTime&&!gymIsDelisted(inf,r.t)
+          &&Number.isInteger(qty)&&qty>0&&qty%100===0&&Number.isInteger(amt)&&amt>0
+          &&(p[2]==="BUY"?r.net===-amt:r.net===amt)
+          &&(r.t<GYM_HALT_RULE_FROM||!gymHaltReason(inf,r.t));
+        if(ok){
+          const price=gymPrice(key,gymInfo,r.t);
+          const expect=p[2]==="BUY"?Math.ceil(qty*price):Math.floor(qty*price);
+          if(Math.abs(amt-expect)>1)ok=false;
+        }
+        if(ok&&p[2]==="SELL"){
+          const lots=gymLotsState[key]||[];
+          const sellable=lots.reduce((a,l)=>a+(l.t.getTime()+7*86400000<=r.t.getTime()?l.units:0),0);
+          if(qty>sellable)ok=false; // 保有数量と最低保有7日（FIFOロット）の範囲内のみ
+        }
+        if(ok){
+          cashFlow+=r.net;
+          if(!gymHold[key])gymHold[key]={units:0,cost:0,owner,name:symName,gen:inf.gen,listDate:inf.listDate};
+          const h=gymHold[key];
+          if(p[2]==="BUY"){
+            h.units+=qty;h.cost+=amt;
+            (gymLotsState[key]=gymLotsState[key]||[]).push({t:r.t,units:qty});
+          }else{
+            if(h.units>0)h.cost*=Math.max(0,(h.units-qty)/h.units);
+            h.units-=qty;if(h.units<0.5){h.units=0;h.cost=0;}
+            let u=qty;const lots=gymLotsState[key]||[];
+            while(u>0&&lots.length){const take=Math.min(u,lots[0].units);lots[0].units-=take;u-=take;if(lots[0].units<=0)lots.shift();}
+          }
+        }
+      }
+      continue;
+    }
+    cashFlow+=r.net||0;
+    if(kind==="DEP")depLots.push({t:r.t,principal:+p[2]||0});
+    else if(kind==="WDR"){let amt=+p[2]||0;while(amt>0&&depLots.length){const take=Math.min(amt,depLots[0].principal);depLots[0].principal-=take;amt-=take;if(depLots[0].principal<=0.0001)depLots.shift();}}
+    else if(kind==="LOAN")loanLots.push({t:r.t,principal:+p[2]||0});
+    else if(kind==="REPAY"){let amt=+p[2]||0;while(amt>0.0001&&loanLots.length){const lot=loanLots[0];const age=(r.t-lot.t)/86400000;const val=lot.principal*(1+BANK_LOAN_RATE*Math.max(0,age));if(amt>=val){amt-=val;loanLots.shift();}else{lot.principal-=amt/(1+BANK_LOAN_RATE*Math.max(0,age));amt=0;}}}
+    else if(kind==="BUY"&&hold[p[2]]){hold[p[2]].units+=+p[5]||0;hold[p[2]].cost+=+p[3]||0;}
+    else if(kind==="SELL"&&hold[p[2]]){const u=+p[5]||0;const h=hold[p[2]];if(h.units>0)h.cost*=Math.max(0,(h.units-u)/h.units);h.units=Math.max(0,h.units-u);if(h.units<0.000001){h.units=0;h.cost=0;}}
+  }
+  const depPrincipal=depLots.reduce((a,l)=>a+l.principal,0);
+  const dep=depLots.reduce((a,l)=>a+l.principal*(1+BANK_DEP_RATE*Math.max(0,(asOf-l.t)/86400000)),0);
+  const debt=loanLots.reduce((a,l)=>a+l.principal*(1+BANK_LOAN_RATE*Math.max(0,(asOf-l.t)/86400000)),0);
+  let inv=0;for(const s in hold)inv+=hold[s].units*bankPrice(s,asOf);
+  let gym=0;for(const o in gymHold)gym+=gymHold[o].units*gymPrice(o,gymInfo,asOf);
+  return {cashFlow,dep,depPrincipal,depInterest:dep-depPrincipal,debt,inv,hold,depLots,loanLots,gym,gymHold,gymInfo,gymLots:gymLotsState};
+}
+function bankWithdrawInterest(state,principal,when){
+  let amt=principal,interest=0;
+  for(const lot of state.depLots){if(amt<=0)break;const take=Math.min(amt,lot.principal);interest+=take*BANK_DEP_RATE*Math.max(0,(when-lot.t)/86400000);amt-=take;}
+  return Math.floor(interest);
+}
+// === タノ銀行ここまで ===
+// === タノ神社 ===
+// 台帳desc: OMIKUJI|番号|運勢（net=-300） / SAISEN|金額（net=-金額）
+// どちらも手元残高（casinoNet経由）から引かれるが、カジノ収支（casinoOnlyNet）には入れない。
+const parseTime=s=>{const m=String(s||"").match(/(\d+)\/(\d+)\/(\d+)\s+(\d+):(\d+)(?::(\d+))?/);return m?new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)):null};
+const clean=line=>line.split(",").map(x=>x.replace(/^"|"$/g,"").trim());
+
+// みくじ総数と運勢配分。番号→運勢は固定シードの決定的シャッフルで全員共通。
+// ★公開後はシード・配分・並びを絶対に変えない（変えると残りの運勢が変わってしまう）
+const OMIKUJI_TOTAL=200, OMIKUJI_PRICE=300;
+const FORTUNE_COUNTS=[["大タノ吉",2],["タノ吉",6],["大吉",24],["吉",48],["中吉",48],["小吉",40],["末吉",32]];
+const FORTUNE_SCORE={"末吉":0,"小吉":1,"中吉":2,"吉":3,"大吉":4,"タノ吉":5,"大タノ吉":6};
+function mulberry32(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const FORTUNE_OF=(()=>{const arr=[];FORTUNE_COUNTS.forEach(([f,c])=>{for(let i=0;i<c;i++)arr.push(f);});
+  const rnd=mulberry32(20270101); // 固定シード（変更禁止）
+  for(let i=arr.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+  return arr;})(); // FORTUNE_OF[番号-1]
+
+// おみくじ文章: 番号をシードに決定的生成。全200本で文章が重ならない（検算済み）。
+// 運勢スコアが高いほど内容も良くなるよう、項目ごとにスコア帯の文プールから選ぶ。
+const POEMS=[
+ ["冬の枝に まだ芽は見えずとも 根は静かに春を待つ","薄雲の向こうに月はあり 焦らず歩めば道は開く","小さな灯を絶やさず守れ やがて朝の光が差す","急がぬことが近道なり 足元を確かめて進め"],
+ ["若葉の色は薄くとも 日ごとに濃くなるものなり","風は弱くとも帆は張れる 小さな追い風を逃すな","石段を一段ずつ上れば 頂の景色は近づく","今日の小さな実りが 明日の大きな枝になる"],
+ ["川の流れは淀みなく 舟は静かに進みゆく","雲間から差す日の光に 心も部屋も明るくなる","蒔いた種は芽を出し 順調に育つ兆しあり","人との縁が実を結び 笑顔の集まる時なり"],
+ ["朝日は山の端を染め 一日の始まりを告げる","追い風を受けて帆は満ち 望む港へ近づく","花は咲き誇り蝶も集う 努力の実る季節なり","澄んだ空に鳥は高く飛び 願いも高く届く"],
+ ["満開の桜に春風吹きて 幸運の花びら舞い降りる","金色の稲穂は実り豊かで 収穫の喜びに満ちる","澄み渡る空に虹がかかり 願いごとは叶う兆し","太陽は高く昇り輝き 行く手を明るく照らす"],
+ ["タノの神は微笑みて 銅の像を授け給う","千のタノより一つの縁 神社の鈴は高く鳴る","集いし仲間と笑う声に 福の神も寄ってくる","タノ吉の風は暖かく 部屋に銅像がやってくる"],
+ ["大タノ吉の光満ちて 神も驚く大幸運","二百本に二つだけの 特別な運が今ここに","銅像は金色に輝き 部屋の主を祝福する","タノの神様大盤振る舞い 一年分の福が来る"]];
+const ITEM_POOLS={
+ "願望":[["焦らず待てば、少しずつ形になる","今は力をためる時。願いは逃げない","小さく始めるのが吉。大きく望むのは後で","人の助けを借りれば、思ったより早く進む"],
+         ["努力の分だけ近づく。あと一押し","条件が整い始めた。準備を進めよ","身近な人の一言が突破口になる","計画を少し直せば、うまくいく"],
+         ["順調に進む。自信を持ってよい","望みは叶う方向へ動いている","良い知らせが近い。油断だけ注意","周りの応援が力になる"],
+         ["願いは叶う。堂々と進め","思いがけない追い風が吹く","望んだ以上の結果になりそう","今の勢いを大切に。一気に進め"],
+         ["大いに叶う。迷わず進め","願いは最高の形で実る","幸運が重なる。感謝を忘れずに","何をしてもうまくいく時期"],
+         ["タノの神様の後押しで叶う","銅像が見守る中、願いは実る","仲間と分け合うほど運が増える","願いは叶い、部屋も賑わう"],
+         ["願いは想像以上に叶う","神様も太鼓判の大幸運","何を願っても追い風が吹く","一年分の願いが一度に実る"]],
+ "研究・仕事":[["基礎を固める時期。焦りは禁物","分からない所は早めに聞くが吉","小さな進捗を毎日積むのが近道","体調を整えると集中力が戻る"],
+         ["地道な作業が実を結ぶ","先輩の助言が効く。素直に聞け","締切から逆算すると安心できる","道具や環境を整えると捗る"],
+         ["集中力が高まる。難しい所に挑め","アイデアが形になる兆し","相談すると良い反応が返る","計画通りに進み、余裕も生まれる"],
+         ["成果が認められる。発表に吉","難題が解ける。勢いに乗れ","良い協力者に恵まれる","挑戦が評価につながる"],
+         ["大きな成果が期待できる","研究も仕事も絶好調","周囲から頼られる存在になる","新しい挑戦が大成功する"],
+         ["タノの加護で作業が捗る","仲間との共同作業が大成功","銅像の前で考えると閃く","努力が思わぬ形で報われる"],
+         ["歴史に残る成果の兆し","何をやってもうまくいく絶好調","神がかった集中力が訪れる","成果も評価も最高クラス"]],
+ "金運":[["大きな出費は控えめに。貯めるが吉","衝動買いに注意。よく考えて","小さな節約が後で効く","貸し借りは避けるのが無難"],
+         ["堅実に増える。無理な賭けは避けよ","必要な物への出費は吉","お得な情報が入る。比較して選べ","少しずつ貯金が増える"],
+         ["臨時収入の兆しあり","買い物は良い物に巡り会える","お金の巡りが良くなる","投資は勉強してからが吉"],
+         ["金運上昇中。チャンスを逃すな","思わぬ収入がありそう","使うべき所で使うと運が回る","値上がりの恩恵を受ける"],
+         ["大金運。ただし散財に注意","収入も評価も上がる","欲しかった物が手に入る","お金がお金を呼ぶ時期"],
+         ["タノがタノを呼ぶ金運","銅像が金運を呼び込む","仲間との分け合いが福を呼ぶ","お賽銭の御利益が返ってくる"],
+         ["金運は最高潮。神様も驚く","思わぬ大収入の兆し","タノの山が築ける運気","何をしても実りが多い"]],
+ "健康":[["睡眠を大事に。無理は禁物","体を冷やさぬよう注意","軽い運動から始めると良い","食事のリズムを整えよ"],
+         ["体調は安定。姿勢に注意","散歩が良い気分転換になる","疲れは早めに取るが吉","筋トレの継続が効いてくる"],
+         ["体調良好。運動に吉","早起きが運を上げる","食欲も元気も戻ってくる","新しい習慣が身につく"],
+         ["絶好調。体が軽く感じる","運動の成果が出る時期","睡眠の質が上がり元気いっぱい","健康診断も良い結果に"],
+         ["心身ともに最高の状態","何をしても疲れ知らず","周りにも元気を分けられる","長年の不調も改善の兆し"],
+         ["タノの神様が見守る健康運","銅像と一緒に筋トレに吉","笑う門には福と健康が来る","元気いっぱいで一年を過ごせる"],
+         ["健康運は無敵クラス","体も心も神がかった好調","病気知らずの一年になる","元気の源が湧き続ける"]],
+ "人間関係":[["聞き役に回ると良い","小さな誤解は早めに解け","感謝を言葉にすると吉","無理に合わせず自分のペースで"],
+         ["新しい出会いが近い","友人との時間が力になる","頼みごとは素直に伝えるが吉","笑顔が人を集める"],
+         ["良い縁が広がる","相談に乗ると信頼が増す","集まりへの参加が吉","懐かしい人から連絡が来る"],
+         ["人気運上昇。誘いが増える","尊敬できる人と出会う","チームワークが光る","恋愛運も上向き"],
+         ["人望が高まり中心になる","素敵な出会いに恵まれる","誰とでもうまくいく時期","感謝の気持ちが福を呼ぶ"],
+         ["仲間と笑い合う一年になる","銅像が縁結びの神になる","タノの輪が広がっていく","みんなに頼られる存在に"],
+         ["人間関係は最高潮","出会う人すべてが味方になる","神様級の人気運","一生の友と出会う兆し"]],
+ "失せ物・旅行":[["身近な所をもう一度探せ","旅行は近場が吉。無理のない計画を","忘れ物に注意。出発前に確認を","探し物は整理整頓のついでに出る"],
+         ["失せ物は意外な場所から出る","旅行の計画を立てるのに吉","持ち物の点検が運を上げる","寄り道で良い発見がある"],
+         ["失せ物は見つかる。慌てずに","旅行は良い思い出になる","行きたい場所への道が開く","道中で嬉しい出会いがある"],
+         ["失せ物はすぐ見つかる","旅行運は上々。遠出も吉","素晴らしい景色に出会える","旅先で幸運が待っている"],
+         ["失せ物は思わぬ形で戻る","最高の旅になる兆し","行きたい所へ行ける運気","旅の思い出が宝物になる"],
+         ["銅像が失せ物を教えてくれる","タノ神社への参拝が旅の始まり","仲間との旅行が大成功","旅先でもタノの加護あり"],
+         ["失せ物も旅行も大吉以上","神様と行くような旅になる","どこへ行っても幸運がついてくる","一生忘れられない旅の兆し"]]};
+function omikujiText(no){
+  const fortune=FORTUNE_OF[no-1], score=FORTUNE_SCORE[fortune];
+  const rnd=mulberry32(no*7919+13);
+  const pick=a=>a[Math.floor(rnd()*a.length)];
+  const poem=pick(POEMS[score]);
+  const items=Object.keys(ITEM_POOLS).map(k=>[k,pick(ITEM_POOLS[k][score])]);
+  return {fortune,score,poem,items};
+}
+
+// === 台帳の読み込み（残高＋みくじ記録） ===
+let drawn={}, drawRows=[], shrineSpent={};
+async function fetchLedger(){
+  const r=await fetch(BET_CSV+"&t="+Date.now());
+  const prevDrawn=drawn,prevRows=drawRows,prevSpent=shrineSpent;
+  casinoNet={};casinoOnlyNet={};bankRows=[];drawn={};drawRows=[];shrineSpent={};
+  (await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(!c[1])return;
+    const desc=c[3]||"", net=+c[2]||0;
+    if(desc.startsWith("BANK|")){bankRows.push({t:parseTime(c[0]),name:c[1],net,desc});return;}
+    const amt=net+keibaPayout(desc);
+    casinoNet[c[1]]=(casinoNet[c[1]]||0)+amt; // 手元残高には全て反映
+    const isShrine=desc.startsWith("OMIKUJI|")||desc.startsWith("SAISEN|");
+    if(!desc.startsWith("TAX|")&&!isShrine)casinoOnlyNet[c[1]]=(casinoOnlyNet[c[1]]||0)+amt; // カジノ収支には混ぜない
+    if(isShrine)shrineSpent[c[1]]=(shrineSpent[c[1]]||0)-net;
+    if(desc.startsWith("OMIKUJI|")){
+      const p=desc.split("|"), no=+p[1];
+      if(no>=1&&no<=OMIKUJI_TOTAL&&!(no in drawn))drawn[no]={name:c[1],fortune:p[2]||FORTUNE_OF[no-1],t:parseTime(c[0])};
+      drawRows.push({t:parseTime(c[0]),name:c[1],no,fortune:p[2]||""});
+    }});
+  // CSV反映が遅れていても、直前に引いた番号が復活しないよう欠番は和集合で保持する
+  for(const no in prevDrawn)if(!drawn[no])drawn[no]=prevDrawn[no];
+  for(const r0 of prevRows)if(!drawRows.some(r1=>r1.no===r0.no&&r1.name===r0.name))drawRows.push(r0);
+  for(const n0 in prevSpent)shrineSpent[n0]=Math.max(shrineSpent[n0]||0,prevSpent[n0]);
+}
+async function loadAll(){
+  try{const r=await fetch(PIN_CSV+"&t="+Date.now());
+    (await r.text()).trim().split(/\r?\n/).slice(1).forEach(l=>{const c=clean(l);if(c[1])pins[c[1]]=c[2];});}catch(e){}
+  try{await fetchLedger();}catch(e){}
+  const res=await fetch(CSV_URL+"&t="+Date.now());
+  const events=withCorrections((await res.text()).trim().split(/\r?\n/).slice(1).map(l=>l.split(","))
+    .map(c=>({t:parseTime(c[0]),name:(c[1]||"").trim().replace(/（代理：.*）$/,""),type:(c[2]||"").trim()}))
+    .filter(e=>e.t&&e.name).sort((a,b)=>a.t-b.t));
+  const now=new Date(),open={},sessions={};
+  for(const e of events){
+    if(e.type==="入室"){if(e.name in open&&e.t-open[e.name]>16*3600000){(sessions[e.name]=sessions[e.name]||[]).push([open[e.name],new Date(open[e.name].getTime()+16*3600000)]);delete open[e.name];}if(!(e.name in open))open[e.name]=e.t;}
+    else if(e.name in open){(sessions[e.name]=sessions[e.name]||[]).push([open[e.name],e.t]);delete open[e.name];}
+  }
+  for(const n in open)(sessions[n]=sessions[n]||[]).push([open[n],now]);
+  for(const n in sessions){
+    let pay=0;const byDay={};
+    for(const [s,e0] of sessions[n]){
+      const e=new Date(Math.min(e0,s.getTime()+16*3600000));let cur=new Date(s);
+      while(cur<e){
+        const bounds=[6,10,24].map(h=>new Date(cur.getFullYear(),cur.getMonth(),cur.getDate(),h));
+        let segEnd=e;for(const b of bounds)if(b>cur&&b<segEnd)segEnd=b;
+        const day=cur.getFullYear()+"/"+(cur.getMonth()+1)+"/"+cur.getDate(),segH=(segEnd-cur)/3600000,before=byDay[day]||0;
+        const otH=Math.max(before+segH-8,0)-Math.max(before-8,0);
+        const morning=cur.getHours()>=6&&cur.getHours()<10;
+        pay+=(segH-otH)*1200*(morning?1.25:1)+otH*1200*1.5;
+        byDay[day]=before+segH;cur=segEnd;
+      }
+    }
+    earned[n]=Math.floor(pay);
+  }
+  showBalance();renderShrine();
+}
+function balanceOf(n){return (earned[n]||0)+(casinoNet[n]||0)+(bankCash[n]||0);}
+function showBalance(){
+  MEMBERS.forEach(m=>{bankInfo[m]=bankState(m,bankRows);bankCash[m]=bankInfo[m].cashFlow;});
+  const n=sel.value;
+  $("balance").textContent=n+"さん：稼いだ分 "+(earned[n]||0).toLocaleString()+"タノ ／ 神社で使った分 "+(shrineSpent[n]||0).toLocaleString()+"タノ ／ 使える残高 "+balanceOf(n).toLocaleString()+"タノ";
+}
+sel.onchange=()=>{showBalance();renderShrine();};
+
+// === 音（合成音） ===
+let actx=null;
+function audio(){if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();return actx;}
+function tone(freq,dur,type,vol,delay,slideTo){
+  try{const ctx=audio(),t=ctx.currentTime+(delay||0);
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(0.001,t);g.gain.exponentialRampToValueAtTime(vol||0.25,t+0.015);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur+0.05);}catch(e){}
+}
+function noiseBurst(dur,freq,vol,delay){
+  try{const ctx=audio(),t=ctx.currentTime+(delay||0);
+  const len=Math.max(1,ctx.sampleRate*dur),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=ctx.createBufferSource();src.buffer=buf;
+  const f=ctx.createBiquadFilter();f.type="bandpass";f.frequency.value=freq;f.Q.value=1.1;
+  const g=ctx.createGain();g.gain.value=vol||0.3;
+  src.connect(f);f.connect(g);g.connect(ctx.destination);src.start(t);}catch(e){}
+}
+const bellSound=()=>{[1568,2093,2637,3520].forEach((f,i)=>tone(f,1.8-i*0.25,"sine",0.16/(i+1),0));noiseBurst(0.08,5200,0.12,0);};
+const clapSound=()=>{noiseBurst(0.09,1800,0.5,0);noiseBurst(0.07,2400,0.35,0.03);};
+const coinSound=()=>{tone(2637,0.35,"triangle",0.22,0);tone(3520,0.5,"triangle",0.2,0.07);noiseBurst(0.12,6000,0.1,0.55);};
+const rattleSound=()=>{for(let i=0;i<5;i++)noiseBurst(0.05,900+Math.random()*700,0.22,i*0.07);};
+const paperSound=()=>noiseBurst(0.35,3200,0.14,0);
+const fanfareSound=()=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,0.55,"triangle",0.24,i*0.14));bellSound();};
+
+// === 記録送信（送信完了待ちで直列化。競馬・送金・部屋と同じ方式） ===
+let recordQueue=Promise.resolve();
+function recordLedger(name,net,desc){
+  const run=()=>new Promise(resolve=>{
+    const f=$("betform"),fr=$("frame");
+    $("bfname").value=name;$("bfnet").value=net;$("bfdesc").value=desc;
+    let done=false;const finish=()=>{if(!done){done=true;fr.onload=null;resolve();}};
+    fr.onload=finish;f.submit();setTimeout(finish,4000);
+  });
+  recordQueue=recordQueue.then(run,run);return recordQueue;
+}
+async function verifyPin(n){
+  const pin=$("pin").value.trim();
+  if(!/^\d{4}$/.test(pin))return "PINは4桁の数字で入力してね";
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("tano-casino:"+n+":"+pin));
+  const h=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  if(pins[n]&&pins[n]!==h)return "PINが違います";
+  return null;
+}
+let cfResolve=null;
+function confirmPopup(title,amt){
+  $("cf-title").textContent=title;$("cf-amt").textContent=amt;
+  $("cf-overlay").style.display="flex";
+  return new Promise(r=>{cfResolve=r;});
+}
+$("cf-go").onclick=()=>{$("cf-overlay").style.display="none";if(cfResolve)cfResolve(true);};
+$("cf-cancel").onclick=()=>{$("cf-overlay").style.display="none";if(cfResolve)cfResolve(false);};
+function mikoBow(){const m=$("miko");m.classList.remove("bow");void m.getBBox;requestAnimationFrame(()=>m.classList.add("bow"));setTimeout(()=>m.classList.remove("bow"),1300);}
+
+// === 鈴 ===
+$("bell").addEventListener("click",()=>{
+  const b=$("bell");b.classList.remove("swing");void b.getBoundingClientRect();b.classList.add("swing");
+  bellSound();if(navigator.vibrate)navigator.vibrate(30);
+});
+
+// === お賽銭 ===
+const SAISEN_AMOUNTS=[5,10,50,100,500,1000];
+let saisenAmount=50,saisenBusy=false;
+SAISEN_AMOUNTS.forEach(a=>{
+  const b=document.createElement("button");b.textContent=a.toLocaleString()+"タノ";
+  if(a===saisenAmount)b.classList.add("on");
+  b.onclick=()=>{saisenAmount=a;[...$("saisen-chips").children].forEach(x=>x.classList.toggle("on",x===b));};
+  $("saisen-chips").appendChild(b);
+});
+$("saisen-btn").onclick=async()=>{
+  if(saisenBusy)return;
+  const n=sel.value,msg=$("saisen-msg");
+  const err=await verifyPin(n);if(err){msg.textContent=err;return;}
+  if(saisenAmount>balanceOf(n)){msg.textContent="残高が足りません";return;}
+  if(!(await confirmPopup("お賽銭",saisenAmount.toLocaleString()+" タノ")))return;
+  saisenBusy=true;$("saisen-btn").disabled=true;msg.textContent="お賽銭を投げています…";
+  // コインを賽銭箱へ飛ばす
+  const scene=$("scene"),coin=$("coin"),sr=scene.getBoundingClientRect();
+  coin.style.display="flex";coin.style.left=(sr.width*0.72)+"px";coin.style.top=(sr.height*0.62)+"px";
+  coin.style.setProperty("--dx",(-sr.width*0.16)+"px");
+  coin.style.setProperty("--dx2",(-sr.width*0.22)+"px");
+  coin.style.setProperty("--dy",(sr.height*0.16)+"px");
+  coin.classList.remove("throw");void coin.offsetWidth;coin.classList.add("throw");
+  coinSound();if(navigator.vibrate)navigator.vibrate([20,40,20]);
+  await recordLedger(n,-saisenAmount,"SAISEN|"+saisenAmount);
+  casinoNet[n]=(casinoNet[n]||0)-saisenAmount;
+  shrineSpent[n]=(shrineSpent[n]||0)+saisenAmount;
+  setTimeout(()=>{coin.style.display="none";},900);
+  bellSound();mikoBow();
+  msg.textContent=saisenAmount.toLocaleString()+"タノのお賽銭、ありがとうございます。巫女さんがお辞儀しています。";
+  showBalance();
+  saisenBusy=false;$("saisen-btn").disabled=false;
+};
+
+// === 二礼二拍手一礼 ===
+const WORSHIP=[["bow","一礼する","深く一礼…"],["bow","もう一礼する","二礼目…"],["clap","拍手する","パン！"],["clap","もう一度拍手する","パン！"],["bow","最後に一礼する","一礼して、参拝完了"]];
+let worshipStep=0;
+function renderWorship(){
+  [...$("worship-steps").children].forEach((s,i)=>{
+    s.className=i<worshipStep?"done":(i===worshipStep?"now":"");});
+  $("worship-btn").textContent=worshipStep>=WORSHIP.length?"もう一度参拝する":WORSHIP[worshipStep][1];
+}
+$("worship-btn").onclick=()=>{
+  if(worshipStep>=WORSHIP.length){worshipStep=0;$("worship-msg").textContent="ボタンをタップして参拝しよう";renderWorship();return;}
+  const [kind,,label]=WORSHIP[worshipStep];
+  const w=$("worshipper");
+  if(kind==="bow"){w.classList.add("bow");tone(392,0.4,"sine",0.08,0);setTimeout(()=>w.classList.remove("bow"),750);}
+  else{w.classList.add("clap");clapSound();if(navigator.vibrate)navigator.vibrate(25);setTimeout(()=>w.classList.remove("clap"),320);}
+  worshipStep++;
+  $("worship-msg").textContent=worshipStep>=WORSHIP.length?"二礼二拍手一礼、参拝完了。良い一年になりますように。":label;
+  if(worshipStep>=WORSHIP.length){bellSound();mikoBow();}
+  renderWorship();
+};
+renderWorship();
+
+// === みくじ棚・記録表示 ===
+function renderShrine(){
+  const shelf=$("shelf");shelf.innerHTML="";
+  let remaining=0,statueLeft=0;
+  for(let no=1;no<=OMIKUJI_TOTAL;no++){
+    const i=document.createElement("i");i.textContent=no;i.id="shelf-"+no;
+    if(drawn[no]){i.className="gone";i.title=no+"番は欠番（"+drawn[no].name+"さん）";}
+    else{remaining++;if(FORTUNE_SCORE[FORTUNE_OF[no-1]]>=5)statueLeft++;}
+    shelf.appendChild(i);
+  }
+  $("remaining").innerHTML="残り <b>"+remaining+"</b> 本 ／ 引かれた "+(OMIKUJI_TOTAL-remaining)+" 本（欠番） ／ 銅像チャンス（タノ吉・大タノ吉）残り <b>"+statueLeft+"</b> 本";
+  const n=sel.value;
+  const mine=drawRows.filter(r=>r.name===n);
+  $("my-hist").innerHTML=mine.length?mine.map(r=>"第"+r.no+"番 <b>"+r.fortune+"</b>"+(FORTUNE_SCORE[r.fortune]>=5?"（銅像がタノルームに届いています）":"")).join("<br>"):"まだ引いていません。";
+  const recent=drawRows.slice(-10).reverse();
+  $("recent").innerHTML=recent.length?recent.map(r=>r.name+"さん 第"+r.no+"番 <b>"+r.fortune+"</b>").join("<br>"):"まだ誰も引いていません。最初の一本をどうぞ。";
+}
+
+// === みくじを引く ===
+let drawing=false,shakePower=0,shakeTimer=null;
+function setShake(p){
+  shakePower=Math.max(0,Math.min(100,p));
+  $("shake-fill").style.width=shakePower+"%";
+  $("cylinder").classList.toggle("shaking",shakePower>0&&shakePower<100);
+}
+function addShake(amount){
+  if(drawing)return;
+  if(shakePower===0)rattleSound();
+  setShake(shakePower+amount);
+  if(navigator.vibrate)navigator.vibrate(15);
+  clearTimeout(shakeTimer);
+  shakeTimer=setTimeout(()=>{if(!drawing)setShake(0);},1600);
+  if(shakePower>=100)drawOmikuji();
+}
+$("draw-btn").onclick=()=>{ // ボタンは一気に振る
+  if(drawing)return;
+  let p=0;const iv=setInterval(()=>{p+=16;addShake(16);if(p>=112||drawing)clearInterval(iv);},110);
+};
+(()=>{ // 筒のスワイプ／長押し
+  const cyl=$("cylinder");let lastX=null,holdIv=null;
+  cyl.addEventListener("pointerdown",e=>{lastX=e.clientX;cyl.setPointerCapture(e.pointerId);
+    holdIv=setInterval(()=>addShake(7),120);});
+  cyl.addEventListener("pointermove",e=>{if(lastX===null)return;
+    const dx=Math.abs(e.clientX-lastX);if(dx>14){addShake(Math.min(22,dx*0.45));rattleSound();lastX=e.clientX;}});
+  const end=()=>{lastX=null;clearInterval(holdIv);};
+  cyl.addEventListener("pointerup",end);cyl.addEventListener("pointercancel",end);
+})();
+
+async function drawOmikuji(){
+  if(drawing)return;
+  const n=sel.value,msg=$("draw-msg");
+  const err=await verifyPin(n);
+  if(err){msg.textContent=err+"（PINを入れてから振ってね）";setShake(0);return;}
+  if(OMIKUJI_PRICE>balanceOf(n)){msg.textContent="残高が足りません（1回300タノ）";setShake(0);return;}
+  drawing=true;$("draw-btn").disabled=true;
+  $("result").classList.remove("show");
+  msg.textContent="みくじを引いています…";
+  rattleSound();if(navigator.vibrate)navigator.vibrate([40,60,40,60,80]);
+  // 直前に台帳を取り直して欠番を最新化（同時引きの衝突を減らす）
+  try{await fetchLedger();}catch(e){}
+  const remaining=[];
+  for(let no=1;no<=OMIKUJI_TOTAL;no++)if(!drawn[no])remaining.push(no);
+  if(!remaining.length){msg.textContent="みくじは全部引かれました。完売御礼！";drawing=false;$("draw-btn").disabled=false;setShake(0);renderShrine();return;}
+  if(OMIKUJI_PRICE>balanceOf(n)){msg.textContent="残高が足りません（1回300タノ）";drawing=false;$("draw-btn").disabled=false;setShake(0);return;}
+  const no=remaining[Math.floor(Math.random()*remaining.length)];
+  const fortune=FORTUNE_OF[no-1];
+  await recordLedger(n,-OMIKUJI_PRICE,"OMIKUJI|"+no+"|"+fortune);
+  casinoNet[n]=(casinoNet[n]||0)-OMIKUJI_PRICE;
+  shrineSpent[n]=(shrineSpent[n]||0)+OMIKUJI_PRICE;
+  drawn[no]={name:n,fortune,t:new Date()};
+  drawRows.push({t:new Date(),name:n,no,fortune});
+  // 番号棒が飛び出す → 棚が光る → 紙が開く
+  $("stick-no").textContent=no;
+  $("stick").style.transform="translateY(-34px)";
+  tone(880,0.3,"triangle",0.2,0);tone(1175,0.4,"triangle",0.2,0.12);
+  msg.textContent="第"+no+"番が出ました。棚から御神籤を取り出しています…";
+  renderShrine();
+  const cell=$("shelf-"+no);
+  if(cell){cell.classList.add("hit");cell.scrollIntoView({behavior:"smooth",block:"center"});}
+  setTimeout(()=>{
+    const txt=omikujiText(no);
+    $("r-no").textContent="タノ神社 御神籤 第"+no+"番";
+    const f=$("r-fortune");f.textContent=fortune;f.className="fortune"+(txt.score>=5?" tano":"");
+    $("r-poem").textContent=txt.poem;
+    $("r-table").innerHTML=txt.items.map(([k,v])=>"<tr><td>"+k+"</td><td>"+v+"</td></tr>").join("");
+    const sn=$("statue-note");
+    if(txt.score>=5){
+      sn.innerHTML=(fortune==="大タノ吉"?"大タノ吉！二百本に二つだけの特別な運です。":"タノ吉！")+
+        "<br>銅像があなたのタノルームに届きました。部屋を見に行ってみよう。"+
+        '<br><a href="./room.html?name='+encodeURIComponent(n)+'" style="color:#ffe9a8;text-decoration:underline">タノルームへ →</a>';
+      sn.classList.add("show");fanfareSound();
+      if(window.celebrate)celebrate(5000);
+    }else sn.classList.remove("show");
+    paperSound();mikoBow();
+    $("result").classList.add("show");
+    $("result").scrollIntoView({behavior:"smooth",block:"center"});
+    msg.textContent=fortune+"でした。"+(txt.score>=5?"おめでとうございます！":"");
+    showBalance();
+    setTimeout(()=>{$("stick").style.transform="";$("stick-no").textContent="";},1600);
+    drawing=false;$("draw-btn").disabled=false;setShake(0);
+  },1100);
+}
+
+// 雪
+(()=>{const scene=$("scene");
+  for(let i=0;i<26;i++){const s=document.createElement("div");s.className="snow";
+    const size=2+Math.random()*3.5;
+    s.style.width=s.style.height=size+"px";
+    s.style.left=(Math.random()*100)+"%";
+    s.style.animationDuration=(5+Math.random()*6)+"s";
+    s.style.animationDelay=(-Math.random()*8)+"s";
+    scene.appendChild(s);}
+})();
+
+loadAll().catch(()=>{const b=$("balance");if(b)b.textContent="残高の読み込みに失敗しました。再読み込みしてください";});
+</script>
+<style>
+@keyframes tanoFall{0%{transform:translateY(-30px) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(360deg);opacity:0}}
+.tano-coin{position:fixed;top:-24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a8,#e8c96a 60%,#b8912f);animation:tanoFall linear forwards;pointer-events:none;z-index:999}
+</style>
+<script>
+window.celebrate=function(amount){
+  amount=amount||0;
+  const n=amount<1000?8:amount<5000?20:amount<10000?45:70;
+  const size=amount<1000?10:amount<5000?13:amount<10000?16:19;
+  for(let i=0;i<n;i++){
+    const c=document.createElement("div");c.className="tano-coin";
+    const s=size*(0.7+Math.random()*0.6);
+    c.style.width=s+"px";c.style.height=s+"px";
+    c.style.left=(Math.random()*96)+"vw";
+    c.style.animationDuration=(1.4+Math.random())+"s";
+    c.style.animationDelay=(Math.random()*0.5)+"s";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3200);
+  }
+};
+</script>
+</main>
+</body></html>
