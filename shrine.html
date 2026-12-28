@@ -962,7 +962,7 @@ function renderShrine(){
   }
   const statueMax=tanoLeft+(remaining>tanoLeft?1:0); // タノ吉＋ラストワン（大タノ吉）
   const [ey,em]=EDITION.split("-");
-  $("remaining").innerHTML=ey+"年"+(+em)+"月号：残り <b>"+remaining+"</b> 本 ／ 引かれた "+(OMIKUJI_TOTAL-remaining)+" 本（欠番） <span style=\"opacity:.65;font-size:.92em\">🦊 "+tanoLeft+"/4</span>";
+  $("remaining").innerHTML=ey+"年"+(+em)+"月号：残り <b>"+remaining+"</b> 本 ／ 引かれた "+(OMIKUJI_TOTAL-remaining)+" 本（欠番） <span style=\"opacity:.65;font-size:.92em\">タノ吉残り "+tanoLeft+"/4</span>";
   const n=sel.value;
   const label=r=>(pendingReveal&&r.no===pendingReveal.no&&r.edition===EDITION&&r.name===pendingReveal.name)
     ?"第"+r.no+"番 <b>開封待ち</b>"
