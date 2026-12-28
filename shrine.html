@@ -11,8 +11,19 @@ main{max-width:600px;margin:0 auto;padding:18px 14px 70px}
 a{color:#f0dfae;text-decoration:none;font-size:13px;font-weight:700}
 h1{font-family:'Shippori Mincho',serif;color:#fff8ea;text-align:center;letter-spacing:.35em;text-indent:.35em;font-size:34px;margin:14px 0 2px;text-shadow:0 2px 10px rgba(0,0,0,.5)}
 .sub{color:#d8e2ea;text-align:center;font-size:12.5px;margin:0 0 14px;line-height:1.7}
-.scene{position:relative;border:2px solid #8a6d3b;border-radius:20px;overflow:hidden;box-shadow:0 14px 36px rgba(30,20,5,.4);aspect-ratio:16/9;background:#87b5d9}
-.scene img.scene-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.07);transition:transform .25s ease-out;will-change:transform}
+.scene{position:relative;border:2px solid #8a6d3b;border-radius:20px;overflow:hidden;box-shadow:0 14px 36px rgba(30,20,5,.4);aspect-ratio:4/3.4;background:#87b5d9}
+.scene img.scene-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.07);transform-origin:50% 58%;transition:transform 1.15s ease-in-out;will-change:transform}
+#walk-btn{position:absolute;right:12px;bottom:12px;z-index:5;background:linear-gradient(135deg,#b5342a,#7e2019);color:#ffe9b8;border:1.5px solid #c9a227;border-radius:999px;padding:14px 22px;font-size:16px;font-weight:900;box-shadow:0 8px 22px rgba(0,0,0,.4);cursor:pointer}
+#walk-btn:active{transform:scale(.96)}
+#back-btn{position:absolute;left:12px;bottom:12px;z-index:5;display:none;background:rgba(43,25,10,.72);color:#ffe9b8;border:1px solid rgba(255,233,184,.6);border-radius:999px;padding:10px 16px;font-size:13px;font-weight:900;cursor:pointer}
+#scene-msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:5;background:rgba(43,25,10,.72);color:#ffe9b8;font-size:13px;font-weight:900;padding:6px 16px;border-radius:999px;white-space:nowrap;display:none}
+#scene-worship{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:6;display:none;text-align:center}
+#scene-worship .steps{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+#scene-worship .steps i{width:34px;height:34px;border-radius:50%;background:rgba(255,248,234,.85);color:#7e2019;font-style:normal;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px;border:1.5px solid #c9a227}
+#scene-worship .steps i.done{background:#b5342a;color:#ffe9b8}
+#scene-worship .steps i.now{outline:3px solid #ffe9a8}
+#scene-worship button{background:linear-gradient(135deg,#8a6d1f,#5d4300);color:#ffe9b8;border:1.5px solid #c9a227;border-radius:999px;padding:13px 26px;font-size:16px;font-weight:900;box-shadow:0 8px 22px rgba(0,0,0,.4);cursor:pointer}
+#time-label{position:absolute;left:12px;top:12px;z-index:5;background:rgba(43,25,10,.62);color:#ffe9b8;font-size:12px;font-weight:900;padding:5px 12px;border-radius:999px}
 #bell{position:absolute;left:50%;top:57%;width:17%;height:24%;transform:translate(-50%,-50%);cursor:pointer;border-radius:50%}
 #bell .bell-hint{position:absolute;left:50%;top:108%;transform:translateX(-50%);white-space:nowrap;background:rgba(43,25,10,.72);color:#ffe9b8;font-size:12px;font-weight:900;padding:4px 12px;border-radius:999px;pointer-events:none}
 #bell.swing{animation:bellpulse 1.2s ease-in-out}
@@ -136,7 +147,15 @@ button{font-family:inherit;cursor:pointer}
 
 <div class="scene" id="scene">
 <img class="scene-bg" id="scene-bg" src="./shrine-scene.jpg" alt="鳥居越しに見えるタノ神社の拝殿と参道">
-<div id="bell" title="鈴を鳴らす"><span class="bell-hint">拝殿の鈴をタップ</span></div>
+<div id="time-label"></div>
+<div id="scene-msg"></div>
+<div id="bell" title="鈴を鳴らす" style="display:none"><span class="bell-hint">鐘に触れる</span></div>
+<div id="scene-worship">
+  <div class="steps" id="scene-steps"><i>礼</i><i>礼</i><i>拍</i><i>拍</i><i>礼</i></div>
+  <button id="scene-worship-btn">一礼する</button>
+</div>
+<button id="back-btn">← 戻る</button>
+<button id="walk-btn">前へ進む →</button>
 <div id="coin">タ</div>
 </div>
 
@@ -228,7 +247,7 @@ button{font-family:inherit;cursor:pointer}
       </div>
     </div>
     <div id="popup-statue"></div>
-    <div class="popup-actions"><button class="btn" id="popup-close">閉じる</button></div>
+    <div class="popup-actions"><button class="btn gold" id="popup-save">📷 写真で保存・共有</button><button class="btn" id="popup-close">閉じる</button></div>
   </div>
 </div>
 
@@ -255,7 +274,7 @@ button{font-family:inherit;cursor:pointer}
 <input name="entry.1868926729" id="bfname"><input name="entry.1626875731" id="bfnet"><input name="entry.1570598213" id="bfdesc"></form>
 <iframe name="frame" id="frame" hidden></iframe>
 <script>
-const APP_VERSION="2026-12-29-0453";
+const APP_VERSION="2026-12-29-0502";
 async function checkVersion(){try{const r=await fetch(location.pathname+"?check="+Date.now());const t=await r.text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION){const b=document.createElement("div");b.style.cssText="position:fixed;inset:auto 12px 12px 12px;background:#c0392b;color:#fff;padding:14px;border-radius:12px;font-weight:900;text-align:center;z-index:99;cursor:pointer";b.textContent="新しいバージョンがあります。タップして更新";b.onclick=()=>location.reload(true);document.body.appendChild(b);}}catch(e){}}
 checkVersion();setInterval(checkVersion,60000);
 
@@ -906,11 +925,6 @@ $("cf-go").onclick=()=>{$("cf-overlay").style.display="none";if(cfResolve)cfReso
 $("cf-cancel").onclick=()=>{$("cf-overlay").style.display="none";if(cfResolve)cfResolve(false);};
 function mikoBow(){const b=$("bell");if(!b)return;b.classList.remove("swing");void b.getBoundingClientRect();b.classList.add("swing");setTimeout(()=>b.classList.remove("swing"),1300);}
 
-// === 鈴 ===
-$("bell").addEventListener("click",()=>{
-  const b=$("bell");b.classList.remove("swing");void b.getBoundingClientRect();b.classList.add("swing");
-  bellSound();if(navigator.vibrate)navigator.vibrate(30);
-});
 
 // === お賽銭 ===
 const SAISEN_AMOUNTS=[5,10,50,100,500,1000];
@@ -1117,6 +1131,7 @@ function kanjiNo(n){
 $("result-closed").onclick=()=>{
   if(!pendingReveal)return;
   const {no,fortune,name}=pendingReveal;
+  window.lastOmikuji={no,fortune};
   const txt=omikujiText(no,fortune);
   const [ey,em]=EDITION.split("-");
   $("p-no").textContent=kanjiNo(no);
@@ -1145,6 +1160,67 @@ $("result-closed").onclick=()=>{
   renderShrine();
 };
 $("popup-close").onclick=()=>$("omikuji-popup").classList.remove("show");
+// 御神籤を写真（PNG）で保存・共有
+function drawOmikujiCanvas(){
+  const {no,fortune}=window.lastOmikuji;
+  const txt=omikujiText(no,fortune);
+  const [ey,em]=EDITION.split("-");
+  const W=900,H=2620,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const x=cv.getContext("2d");
+  x.fillStyle="#fdf6e9";x.fillRect(0,0,W,H);
+  x.fillStyle="#2b2118";x.textAlign="center";
+  x.font="34px 'Shippori Mincho',serif";
+  x.fillText("◆ ◆ ◆ ◆",W/2,86);
+  // head box
+  x.strokeStyle="#4a3826";x.lineWidth=5;x.strokeRect(90,120,W-180,110);
+  x.lineWidth=2;x.strokeRect(104,134,W-208,82);
+  x.font="bold 62px 'Shippori Mincho',serif";
+  x.fillText("お み く じ",W/2,196);
+  // inner
+  x.lineWidth=5;x.strokeRect(90,270,W-180,H-360);
+  x.lineWidth=2;x.strokeRect(104,284,W-208,H-388);
+  x.font="44px 'Shippori Mincho',serif";
+  x.fillText(kanjiNo(no).split("").join(" "),W/2,372);
+  const vtext=(text,cx,top,size,spacing,color,bold)=>{
+    x.fillStyle=color||"#2b2118";
+    x.font=(bold?"bold ":"")+size+"px 'Shippori Mincho',serif";
+    [...text].forEach((ch,i)=>x.fillText(ch,cx,top+i*(size+spacing)));
+  };
+  const fcolor=fortune==="大タノ吉"||fortune==="大吉"?"#d81f26":fortune==="タノ吉"?"#1450b4":"#2b2118";
+  // fortune with side rules
+  x.strokeStyle="#4a3826";x.lineWidth=3;
+  x.beginPath();x.moveTo(W/2-110,420);x.lineTo(W/2-110,420+fortune.length*128);x.stroke();
+  x.beginPath();x.moveTo(W/2+110,420);x.lineTo(W/2+110,420+fortune.length*128);x.stroke();
+  vtext(fortune,W/2,520,108,22,fcolor,true);
+  // poem columns (right to left)
+  const poem=txt.poem.replace(/ /g,"");
+  const per=12,cols=Math.ceil(poem.length/per);
+  for(let c=0;c<cols;c++){
+    vtext(poem.slice(c*per,(c+1)*per),W/2+(cols-1)*44-c*88,1120,40,10);
+  }
+  // divider
+  x.lineWidth=3;x.beginPath();x.moveTo(150,1780);x.lineTo(W-150,1780);x.stroke();
+  // items
+  txt.items.forEach(([k,v],i)=>{
+    vtext(k+"‥"+v,W-180-i*108,1860,27,4);
+  });
+  x.fillStyle="#8a7648";x.font="30px 'Shippori Mincho',serif";
+  x.fillText("タノ神社 "+ey+"年"+(+em)+"月号",W/2,H-46);
+  return cv;
+}
+$("popup-save").onclick=()=>{
+  if(!window.lastOmikuji)return;
+  const cv=drawOmikujiCanvas();
+  cv.toBlob(async blob=>{
+    const file=new File([blob],"tano-omikuji-"+window.lastOmikuji.no+".png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:"タノ神社 御神籤"});return;}catch(e){if(e.name==="AbortError")return;}
+    }
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);a.download=file.name;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  },"image/png");
+};
 $("omikuji-popup").addEventListener("click",e=>{if(e.target.id==="omikuji-popup")e.target.classList.remove("show");});
 
 // === 拝殿／授与所の表示と解禁ロック ===
@@ -1178,14 +1254,73 @@ function tickLock(){
 }
 renderPlace();tickLock();setInterval(tickLock,1000);
 
-// シーンの視差（カーソル／タッチで少し動いて奥行きを出す）
-(()=>{const scene=$("scene"),bg=$("scene-bg");if(!scene||!bg)return;
-  scene.addEventListener("pointermove",e=>{
-    const r=scene.getBoundingClientRect();
-    const x=(e.clientX-r.left)/r.width-0.5, y=(e.clientY-r.top)/r.height-0.5;
-    bg.style.transform="scale(1.07) translate("+(-x*14)+"px,"+(-y*9)+"px)";
-  });
-  scene.addEventListener("pointerleave",()=>{bg.style.transform="scale(1.07)";});
+// === シーン：時間帯で切り替え＋参道を歩いて近づく ===
+const SCENE_BY_TIME=[
+  {from:5,to:10,label:"朝のタノ神社",src:"./shrine-scene-morning.jpg"},
+  {from:10,to:17,label:"昼のタノ神社",src:"./shrine-scene.jpg"},
+  {from:17,to:22,label:"夜のタノ神社",src:"./shrine-scene-night.jpg"},
+  {from:22,to:29,label:"深夜のタノ神社",src:"./shrine-scene-midnight.jpg"}];
+function sceneForNow(){
+  const h=new Date().getHours();
+  const hh=h<5?h+24:h;
+  return SCENE_BY_TIME.find(t=>hh>=t.from&&hh<t.to)||SCENE_BY_TIME[1];
+}
+let walkStep=0;const WALK_SCALES=[1.07,1.35,1.7,2.15,2.7];
+const WALK_MSGS=["鳥居をくぐって、参道を進もう","灯籠の間を進んでいく…","拝殿が近づいてきた","もう少しで拝殿の前","拝殿の前に着きました"];
+function footstepSound(){noiseBurst(0.09,420,0.28,0);tone(96,0.14,"sine",0.3,0);noiseBurst(0.09,380,0.24,0.34);tone(88,0.14,"sine",0.28,0.34);}
+function renderWalk(){
+  const bg=$("scene-bg");
+  bg.style.transform="scale("+WALK_SCALES[walkStep]+")";
+  const atFront=walkStep>=WALK_SCALES.length-1;
+  $("walk-btn").style.display=atFront?"none":"";
+  $("back-btn").style.display=walkStep>0?"":"none";
+  $("bell").style.display=atFront?"":"none";
+  const msg=$("scene-msg");msg.textContent=WALK_MSGS[walkStep];msg.style.display=walkStep>0?"":"none";
+  if(!atFront)$("scene-worship").style.display="none";
+}
+$("walk-btn").onclick=()=>{
+  if(walkStep>=WALK_SCALES.length-1)return;
+  walkStep++;footstepSound();if(navigator.vibrate)navigator.vibrate([25,70,25]);
+  renderWalk();
+};
+$("back-btn").onclick=()=>{
+  if(walkStep<=0)return;
+  walkStep--;footstepSound();renderWalk();
+};
+// 鐘に触れると、その場で二礼二拍手一礼
+let sceneWorshipStep=0;
+const SCENE_WORSHIP=[["bow","一礼する"],["bow","もう一礼する"],["clap","拍手する"],["clap","もう一度拍手する"],["bow","最後に一礼する"]];
+function renderSceneWorship(){
+  [...$("scene-steps").children].forEach((el,i)=>{
+    el.className=i<sceneWorshipStep?"done":(i===sceneWorshipStep?"now":"");});
+  $("scene-worship-btn").textContent=sceneWorshipStep>=SCENE_WORSHIP.length?"参拝完了。もう一度":""||SCENE_WORSHIP[sceneWorshipStep][1];
+  if(sceneWorshipStep<SCENE_WORSHIP.length)$("scene-worship-btn").textContent=SCENE_WORSHIP[sceneWorshipStep][1];
+}
+$("bell").addEventListener("click",()=>{
+  if(walkStep<WALK_SCALES.length-1)return;
+  const b=$("bell");b.classList.remove("swing");void b.getBoundingClientRect();b.classList.add("swing");
+  bellSound();if(navigator.vibrate)navigator.vibrate(40);
+  $("scene-worship").style.display="block";
+  $("scene-msg").textContent="鈴が鳴りました。二礼二拍手一礼をどうぞ";
+  sceneWorshipStep=0;renderSceneWorship();
+});
+$("scene-worship-btn").onclick=()=>{
+  if(sceneWorshipStep>=SCENE_WORSHIP.length){sceneWorshipStep=0;renderSceneWorship();return;}
+  const kind=SCENE_WORSHIP[sceneWorshipStep][0];
+  if(kind==="bow"){tone(392,0.45,"sine",0.09,0);}
+  else{clapSound();if(navigator.vibrate)navigator.vibrate(25);}
+  sceneWorshipStep++;
+  if(sceneWorshipStep>=SCENE_WORSHIP.length){
+    bellSound();
+    $("scene-msg").textContent="二礼二拍手一礼、参拝完了。良い一年になりますように。";
+  }
+  renderSceneWorship();
+};
+(function initScene(){
+  const t=sceneForNow();
+  $("scene-bg").src=t.src;
+  $("time-label").textContent=t.label;
+  renderWalk();
 })();
 
 loadAll().catch(()=>{const b=$("balance");if(b)b.textContent="残高の読み込みに失敗しました。再読み込みしてください";});
